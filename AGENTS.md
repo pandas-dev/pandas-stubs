@@ -22,6 +22,11 @@ The `pandas-stubs` project is introduced in `README.md`.
 - Before changing an existing stub, confirm the API is listed there. If it is not, do not change the stub: draft the issue text for pandas-dev/pandas in chat, let the user open it, and add its link to the PR body.
 - When a reviewer asks for an issue, draft it the same way. Never act on pandas-dev/pandas yourself.
 
+## Issues and Discussions
+
+- Follow "Issues and discussions" in `docs/README.md`.
+- Never draft a comment that asks whether someone is working on an issue, announces a plan, or restates the issue. Draft only comments that carry a reproducer, a measurement, or a PR link, and let the user post them. The user claims issues with `/take`.
+
 ## Citation & Reference Formatting Rules (Important)
 
 When generating documentation or writing PR descriptions, format all GitHub references as plain text so that GitHub renders them as native autolinks.
@@ -47,7 +52,7 @@ When generating documentation or writing PR descriptions, format all GitHub refe
   - AI agents read the raw body and can consume far more detail than a human reviewer wants to scroll through. Put a comprehensive implementation record at the bottom of the body inside a `<details><summary>AI Implementation Plan</summary>` block: motivation, experiments and attempts (including failures), caveats, outcome, out-of-scope items, and a to-do list. This information lives in a developer's head; an AI agent can write it down cheaply, and later agents (e.g. pandas-dev/pandas-stubs#1926 sub-PRs) can pick it up without re-deriving it.
   - Rules: never put machine-only detail in the visible text; never hide information a human reviewer needs. The `<details>` block stays visible when expanded, so both audiences keep full access.
 - **Keep the PR in sync with its code**: after every push, re-read the title, the visible summary, the template checkboxes, and the `<details><summary>AI Implementation Plan</summary>` block. Update the current-state parts (summary, outcome, to-do, checkboxes) and append new attempts to the history; never erase recorded failed attempts.
-- **After a review round**: follow "After a review round" in `docs/README.md`. If your branch conflicts with `main`, merge the latest `main` of pandas-dev/pandas-stubs into it and push; once review has started, merge rather than rebase. Then wait for green CI and re-request review from each reviewer whose comments you addressed. If your tool cannot re-request, tell the user to do it.
+- **After a review round**: follow "After a review round" in `docs/README.md`. Never resolve a human reviewer's thread (no `resolveReviewThread`); reply with the commit. If your branch conflicts with `main`, merge the latest `main` of pandas-dev/pandas-stubs into it and push; once review has started, merge rather than rebase. Then wait for green CI and re-request review from each reviewer whose comments you addressed. If your tool cannot re-request, tell the user to do it.
 - **Commit messages**: do not add summaries or additional comments to individual commits. The single PR description is sufficient.
 - **Commit signatures**: When AI generates commits, add a `Co-authored-by:` trailer naming the actual model or tool. This applies to any AI-written code, including commits you make yourself. Use the address the provider or GitHub uses, as in these examples:
   - `Co-authored-by: claude-opus-5-5 <noreply@anthropic.com>`

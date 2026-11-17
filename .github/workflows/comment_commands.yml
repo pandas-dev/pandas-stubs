@@ -9,7 +9,7 @@ env:
   # Open issues a contributor may hold at once; owners, members, and
   # collaborators are exempt.
   TAKE_LIMIT: 2
-  DOCS_URL: https://pandas.pydata.org/docs/dev/development/contributing.html#issue-assignment-and-the-pull-request-lifecycle
+  DOCS_URL: https://github.com/pandas-dev/pandas-stubs/blob/main/docs/README.md#issues-and-discussions
   TAKE_BLOCKED: >-
     Thanks for your interest, @{user}! This issue is still labeled
     `{blocking}`, which means it needs another look before work starts — so
@@ -27,8 +27,8 @@ env:
   TAKE_ASSIGNED_OTHER: >-
     Thanks @{user}! This issue is currently assigned to @{assignee}, who's
     already on it — so to avoid two people doing the same work, please pick a
-    different available issue for now. If @{assignee} becomes inactive, the
-    issue is released automatically and you'll be able to `/take` it then.
+    different available issue for now. If @{assignee} releases it with
+    `/untake`, you'll be able to `/take` it then.
     See the [contributing guide]({docs}) for more.
   UNTAKE_NOT_ASSIGNED: >-
     @{user}, you're not currently assigned to this issue, so there's nothing
