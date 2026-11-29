@@ -229,7 +229,6 @@ pandas.core.frame.DataFrame.where
 pandas.core.generic.NDFrame.__abs__
 pandas.core.generic.NDFrame.__init__
 pandas.core.generic.NDFrame.__nonzero__
-pandas.core.generic.NDFrame.convert_dtypes
 pandas.core.generic.NDFrame.equals
 pandas.core.generic.NDFrame.resample
 pandas.core.generic.NDFrame.set_flags

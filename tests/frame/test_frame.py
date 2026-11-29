@@ -4723,6 +4723,43 @@ def test_convert_dtypes_convert_floating() -> None:
     check(assert_type(dfn, pd.DataFrame), pd.DataFrame)
 
 
+def test_convert_dtypes_deprecated_keywords() -> None:
+    df = pd.DataFrame({"A": [1, 2, 3, 4], "B": [3, 4, 5, 6]})
+
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        match="infer_objects keyword in DataFrame.convert_dtypes is deprecated",
+    ):
+        check(
+            assert_type(df.convert_dtypes(infer_objects=False), pd.DataFrame),
+            pd.DataFrame,
+        )
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        match="convert_string keyword in DataFrame.convert_dtypes is deprecated",
+    ):
+        check(
+            assert_type(df.convert_dtypes(convert_string=False), pd.DataFrame),
+            pd.DataFrame,
+        )
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        match="convert_integer keyword in DataFrame.convert_dtypes is deprecated",
+    ):
+        check(
+            assert_type(df.convert_dtypes(convert_integer=False), pd.DataFrame),
+            pd.DataFrame,
+        )
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        match="convert_boolean keyword in DataFrame.convert_dtypes is deprecated",
+    ):
+        check(
+            assert_type(df.convert_dtypes(convert_boolean=False), pd.DataFrame),
+            pd.DataFrame,
+        )
+
+
 def test_convert_dtypes_dtype_backend() -> None:
     df = pd.DataFrame({"A": [1, 2, 3, 4], "B": [3, 4, 5, 6]})
     dfn = df.convert_dtypes(dtype_backend="numpy_nullable")
