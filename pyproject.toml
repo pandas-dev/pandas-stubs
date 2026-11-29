@@ -487,6 +487,10 @@ exclude = [
 # tests/arrays/test_datetime_array.py fails only with numpy < 2.5 (Python 3.11).
 # "." stands for the path separator: on Windows zuban matches these against "\" paths.
 [tool.zuban]
+# mypy does not report func-returns-value for a call inside assert_type()
+# (allow_none_return=True in visit_assert_type_expr), but zuban does, and the
+# tests use assert_type(..., None) for every inplace=True overload.
+disable_error_code = ["func-returns-value"]
 exclude = [
   ".test_(mul|truediv|floordiv|groupby|indexing)\\.py$",
   "pandas-stubs._libs.missing.pyi",
@@ -507,8 +511,6 @@ exclude = [
   "pandas-stubs.core.series.pyi",
   "tests.arrays.test_categorical.py",
   "tests.arrays.test_datetime_array.py",
-  "tests.arrays.test_extension_array.py",
-  "tests.arrays.test_floating.py",
   "tests.arrays.test_string_.py",
   "tests.arrays.test_string_arrow.py",
   "tests.extension.decimal.array.py",
