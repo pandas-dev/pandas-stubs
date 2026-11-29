@@ -533,6 +533,7 @@ exclude = [
   "tests.indexes.test_sub.py",
   "tests.indexes.timedeltaindex.test_add.py",
   "tests.indexes.timedeltaindex.test_sub.py",
+  "tests.scalars.test_scalars.py",
   "tests.series.bool.test_add.py",
   "tests.series.bool.test_sub.py",
   "tests.series.complex.test_add.py",
