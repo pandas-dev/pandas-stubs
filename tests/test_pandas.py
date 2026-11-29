@@ -435,6 +435,28 @@ def test_concat_args() -> None:
             )
 
 
+def test_concat_union_categories() -> None:
+    s1 = pd.Series(["a", "b"], dtype="category")
+    s2 = pd.Series(["c"], dtype="category")
+    check(
+        assert_type(
+            pd.concat([s1, s2], union_categories=True),
+            "pd.Series[pd.CategoricalDtype[str]]",
+        ),
+        pd.Series,
+    )
+    check(
+        assert_type(
+            pd.concat(
+                [pd.DataFrame({"x": s1}), pd.DataFrame({"x": s2})],
+                union_categories=True,
+            ),
+            pd.DataFrame,
+        ),
+        pd.DataFrame,
+    )
+
+
 def test_frame_subclass_concat() -> None:
     """Test concatenate subclass of DataFrame GH1396."""
 
