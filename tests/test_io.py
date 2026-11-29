@@ -367,6 +367,12 @@ def test_sas_xport() -> None:
         pass
 
 
+def test_sas_encoding() -> None:
+    path = Path(CWD, "data", "airline.sas7bdat")
+    check(assert_type(read_sas(path, encoding="infer"), DataFrame), DataFrame)
+    check(assert_type(read_sas(path, encoding=None), DataFrame), DataFrame)
+
+
 def test_hdf(tmp_path: Path) -> None:
     path_str = str(tmp_path / str(uuid.uuid4()))
     check(assert_type(DF.to_hdf(path_str, key="df"), None), type(None))
