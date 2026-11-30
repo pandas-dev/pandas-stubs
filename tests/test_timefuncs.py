@@ -369,6 +369,7 @@ def test_series_dt_accessors() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         "return a BaseOffset object instead of a string from Series.dt.freq",
+        lower="3.1.0",
         upper="4.0.0",
     ):
         check(assert_type(s0.dt.freq, str | None), str)
@@ -561,6 +562,7 @@ def test_series_dt_accessors() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         "The behavior of TimedeltaProperties.to_pytimedelta is deprecated",
+        lower="3.0.0",
         upper="4.0.0",
     ):
         check(
@@ -1198,10 +1200,14 @@ def test_index_types_to_numpy() -> None:
 
 def test_to_timedelta_units() -> None:
     check(assert_type(pd.to_timedelta(1, "W"), pd.Timedelta), pd.Timedelta)
-    with pytest_warns_bounded(Pandas4Warning, "'w' is deprecated"):
+    with pytest_warns_bounded(
+        Pandas4Warning, "'w' is deprecated", lower="3.0.0", upper="4.0.0"
+    ):
         check(assert_type(pd.to_timedelta(1, "w"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.to_timedelta(1, "D"), pd.Timedelta), pd.Timedelta)
-    with pytest_warns_bounded(Pandas4Warning, "'d' is deprecated"):
+    with pytest_warns_bounded(
+        Pandas4Warning, "'d' is deprecated", lower="3.0.0", upper="4.0.0"
+    ):
         check(assert_type(pd.to_timedelta(1, "d"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.to_timedelta(1, "days"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.to_timedelta(1, "day"), pd.Timedelta), pd.Timedelta)
@@ -1987,7 +1993,9 @@ def test_timestamp_to_list_add() -> None:
     tslist = list(pd.to_datetime(["2022-01-01", "2022-01-02"]))
     check(assert_type(tslist, list[pd.Timestamp]), list, pd.Timestamp)
     sseries = pd.Series(tslist)
-    with pytest_warns_bounded(Pandas4Warning, "'d' is deprecated"):
+    with pytest_warns_bounded(
+        Pandas4Warning, "'d' is deprecated", lower="3.0.0", upper="4.0.0"
+    ):
         check(
             assert_type(sseries + pd.Timedelta(1, "d"), "pd.Series[pd.Timestamp]"),
             pd.Series,

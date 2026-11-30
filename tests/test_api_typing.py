@@ -235,6 +235,7 @@ def test_groupby_old_spelling() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         "is deprecated and will be removed in a future version.",
+        lower="3.1.0",
         upper="4.0.0",
         upper_exception=AttributeError,
     ):

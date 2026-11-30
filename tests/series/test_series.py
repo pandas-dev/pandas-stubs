@@ -1517,12 +1517,18 @@ def test_types_describe() -> None:
     check(assert_type(s.describe(), "pd.Series"), pd.Series)
 
     with pytest_warns_bounded(
-        Pandas4Warning, match="arguments are deprecated for Series.describe"
+        Pandas4Warning,
+        match="arguments are deprecated for Series.describe",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         s.describe(percentiles=[0.5], include="all")
 
     with pytest_warns_bounded(
-        Pandas4Warning, match="arguments are deprecated for Series.describe"
+        Pandas4Warning,
+        match="arguments are deprecated for Series.describe",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         s.describe(exclude=np.number)
 
@@ -1619,7 +1625,10 @@ def test_types_values() -> None:
         str,
     )
     with pytest_warns_bounded(
-        Pandas4Warning, match="Series.values returning an ndarray that drops timezone"
+        Pandas4Warning,
+        match="Series.values returning an ndarray that drops timezone",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(
             assert_type(
@@ -3165,6 +3174,8 @@ def test_convert_dtypes_convert_floating() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="convert_floating keyword in Series.convert_dtypes is deprecated",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         dfn = df.convert_dtypes(convert_floating=False)
     check(assert_type(dfn, "pd.Series[int]"), pd.Series, np.integer)
