@@ -117,8 +117,9 @@ def check(
 def pytest_warns_bounded(
     warning: type[Warning],
     match: str,
-    lower: str | None = None,
-    upper: str | None = None,
+    *,
+    lower: str,
+    upper: str,
     version_str: str | None = None,
     upper_exception: type[Exception] | None = None,
 ) -> AbstractContextManager[Any]:
@@ -134,9 +135,9 @@ def pytest_warns_bounded(
         The warning class to check for.
     match : str
         The string to match in the warning message.
-    lower : str, optional
+    lower : str
         The first release that emits the warning (inclusive).
-    upper : str, optional
+    upper : str
         The release that removes or changes the warning (exclusive);
         ``"4.0.0"`` for ``Pandas4Warning``.
     version_str: str, optional
@@ -162,10 +163,10 @@ def pytest_warns_bounded(
         pass
 
     with pytest_warns_bounded(
-        UserWarning, match="foo", lower="3.11",
+        UserWarning, match="foo", lower="3.12", upper="3.14",
         version_str = platform.python_version()
     ):
-        # Python version 3.11 and above will raise an error
+        # Python versions 3.12 and 3.13 will raise an error
         # if the warning is not issued
         pass
 
@@ -178,11 +179,10 @@ def pytest_warns_bounded(
         pass
 
     """
-    lb = Version("0.0.0") if lower is None else Version(lower)
-    ub = Version("9999.0.0") if upper is None else Version(upper)
-    current = Version(pd.__version__ if version_str is None else version_str)
+    version = Version(pd.__version__ if version_str is None else version_str)
+    current = Version(version.base_version)
     return pytest_warns_conditioned(
-        warning, match, lb <= Version(current.base_version) < ub, upper_exception
+        warning, match, Version(lower) <= current < Version(upper), upper_exception
     )
 
 
