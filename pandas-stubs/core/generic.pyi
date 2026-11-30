@@ -460,11 +460,11 @@ class NDFrame:
     @final
     def convert_dtypes(
         self,
-        infer_objects: _bool = True,
-        convert_string: _bool = True,
-        convert_integer: _bool = True,
-        convert_boolean: _bool = True,
-        convert_floating: _bool = True,
+        infer_objects: _bool | NoDefault = ...,
+        convert_string: _bool | NoDefault = ...,
+        convert_integer: _bool | NoDefault = ...,
+        convert_boolean: _bool | NoDefault = ...,
+        convert_floating: _bool | NoDefault = ...,
         dtype_backend: DtypeBackend = "numpy_nullable",
     ) -> Self: ...
     @final
