@@ -117,9 +117,8 @@ the files excluded in `pyproject.toml`.  An exclude glob such as `tests/**/*add.
 a `"!<path>"` entry.
 
 Type checkers read `assert_type()`, but `pytest` does not: it is satisfied by any
-expression.  So every `assert_type()` in a test is wrapped in the `check` helper from
-`tests/__init__.py`, which is imported as `from tests import check` and asserts the
-runtime type as the test runs:
+expression.  The `check` helper from `tests/__init__.py`, imported as
+`from tests import check`, also asserts the runtime type as the test runs:
 
 ```python
 check(assert_type(left + right, "pd.Series[int]"), pd.Series, int)
@@ -149,6 +148,7 @@ def test_multiindex_from_product_forbid_strings() -> None:
 
 New tests follow these conventions:
 
+- Wrap each `assert_type()` in `check`; a bare `assert_type()` is only for `Never`.
 - Test types, not values: do not `assert` runtime values.  Checking values is
   pandas' job.
 - Do not choose operands at runtime (`pytest.mark.parametrize`, `random.choice`):
