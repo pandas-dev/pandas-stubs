@@ -466,6 +466,23 @@ def test_json(tmp_path: Path) -> None:
     path_str = str(tmp_path / str(uuid.uuid4()))
     check(assert_type(DF.to_json(path_str), None), type(None))
     check(assert_type(read_json(path_str), DataFrame), DataFrame)
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        match="The 'convert_dates' keyword in read_json is deprecated",
+        lower="3.0.99",
+    ):
+        check(
+            assert_type(read_json(path_str, convert_dates=False), DataFrame), DataFrame
+        )
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        match="The 'keep_default_dates' keyword in read_json is deprecated",
+        lower="3.0.99",
+    ):
+        check(
+            assert_type(read_json(path_str, keep_default_dates=False), DataFrame),
+            DataFrame,
+        )
     json_str = DF.to_json()
     check(assert_type(json_str, str), str)
     bin_json = io.StringIO(json_str)
@@ -547,28 +564,6 @@ def test_json_chunk(tmp_path: Path) -> None:
     for sub_df in json_reader:
         check(assert_type(sub_df, DataFrame), DataFrame)
     check(assert_type(DF.to_json(), str), str)
-
-
-def test_json_deprecated_date_keywords(tmp_path: Path) -> None:
-    path_str = str(tmp_path / str(uuid.uuid4()))
-    DF.to_json(path_str)
-    with pytest_warns_bounded(
-        Pandas4Warning,
-        match="The 'convert_dates' keyword in read_json is deprecated",
-        lower="3.0.99",
-    ):
-        check(
-            assert_type(read_json(path_str, convert_dates=False), DataFrame), DataFrame
-        )
-    with pytest_warns_bounded(
-        Pandas4Warning,
-        match="The 'keep_default_dates' keyword in read_json is deprecated",
-        lower="3.0.99",
-    ):
-        check(
-            assert_type(read_json(path_str, keep_default_dates=False), DataFrame),
-            DataFrame,
-        )
 
 
 def test_json_reader_init(tmp_path: Path) -> None:
