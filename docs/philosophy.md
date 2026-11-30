@@ -199,6 +199,21 @@ block, and put
 on each deprecated call. Removed methods are not restored; deprecated arguments
 get no `@deprecated`.
 
+Set `lower` to the pandas release that first emits the warning (inclusive) and
+`upper` to the release that removes it (exclusive, `"4.0.0"` for
+`Pandas4Warning`). Both are compared against the base version of the installed
+pandas, so development builds count as the release they lead to:
+
+```python
+with pytest_warns_bounded(
+    Pandas4Warning,
+    match="The 'lsuffix' and 'rsuffix' keywords in DataFrame.join are deprecated",
+    lower="3.1.0",
+    upper="4.0.0",
+):
+    df1.join(df2, lsuffix="_left", rsuffix="_right")
+```
+
 ## Using ignore comments
 
 Type checkers report errors

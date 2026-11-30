@@ -231,7 +231,7 @@ def test_groupby_old_spelling() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         "is deprecated and will be removed in a future version.",
-        upper="3.99.99",
+        upper="4.0.0",
         upper_exception=AttributeError,
     ):
         _ = api_typing.RollingGroupby  # type: ignore[attr-defined,unused-ignore] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[missing-attribute] # ty: ignore[missing-attribute]

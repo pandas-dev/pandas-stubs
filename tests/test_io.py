@@ -471,7 +471,7 @@ def test_json(tmp_path: Path) -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="The 'convert_dates' keyword in read_json is deprecated",
-        lower="3.0.99",
+        lower="3.1.0",
     ):
         check(
             assert_type(read_json(path_str, convert_dates=False), DataFrame), DataFrame
@@ -479,7 +479,7 @@ def test_json(tmp_path: Path) -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="The 'keep_default_dates' keyword in read_json is deprecated",
-        lower="3.0.99",
+        lower="3.1.0",
     ):
         check(
             assert_type(read_json(path_str, keep_default_dates=False), DataFrame),
@@ -1345,14 +1345,14 @@ def test_excel_writer(tmp_path: Path) -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         "ExcelFile.parse is deprecated",
-        upper="3.99",
+        upper="4.0.0",
     ):
         check(assert_type(ef.parse(sheet_name=0), DataFrame), DataFrame)
 
     with pytest_warns_bounded(
         Pandas4Warning,
         "ExcelFile.parse is deprecated",
-        upper="3.99",
+        upper="4.0.0",
     ):
         check(
             assert_type(ef.parse(sheet_name=[0]), dict[str | int, DataFrame]),

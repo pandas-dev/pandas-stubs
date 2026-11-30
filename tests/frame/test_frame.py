@@ -1187,11 +1187,11 @@ def test_types_median() -> None:
 def test_types_iterrows() -> None:
     df = pd.DataFrame(data={"col1": [2, 1], "col2": [3, 4]})
     with pytest_warns_bounded(
-        Pandas4Warning, "iterrows is deprecated", lower="3.1.99", upper="3.99.99"
+        Pandas4Warning, "iterrows is deprecated", lower="3.2.0", upper="4.0.0"
     ):
         check(assert_type(df.iterrows(), "Iterator[tuple[Hashable, pd.Series]]"), Iterable, tuple)  # type: ignore[deprecated] # pyright: ignore[reportDeprecated] # pyrefly: ignore[deprecated] # ty: ignore[deprecated]
     with pytest_warns_bounded(
-        Pandas4Warning, "iterrows is deprecated", lower="3.1.99", upper="3.99.99"
+        Pandas4Warning, "iterrows is deprecated", lower="3.2.0", upper="4.0.0"
     ):
         t1, t2 = next(df.iterrows())  # type: ignore[deprecated] # pyright: ignore[reportDeprecated] # pyrefly: ignore[deprecated] # ty: ignore[deprecated]
     check(assert_type(t1, Hashable), Hashable)
@@ -1254,7 +1254,7 @@ def test_frame_iterator() -> None:
 
     check(assert_type(next(df.items()), tuple[Hashable, pd.Series]), tuple)
     with pytest_warns_bounded(
-        Pandas4Warning, "iterrows is deprecated", lower="3.1.99", upper="3.99.99"
+        Pandas4Warning, "iterrows is deprecated", lower="3.2.0", upper="4.0.0"
     ):
         check(assert_type(next(df.iterrows()), tuple[Hashable, pd.Series]), tuple)  # type: ignore[deprecated] # pyright: ignore[reportDeprecated] # pyrefly: ignore[deprecated] # ty: ignore[deprecated]
     check(assert_type(next(df.itertuples()), PandasNamedTuple), tuple)
@@ -3792,8 +3792,8 @@ def test_types_join() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="The 'lsuffix' and 'rsuffix' keywords in DataFrame.join are deprecated",
-        lower="3.0.99",
-        upper="3.99.99",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(
             assert_type(

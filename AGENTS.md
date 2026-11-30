@@ -166,9 +166,11 @@ This applies to any expression that would trigger warnings about unused results 
 Use the `pytest_warns_bounded` / `pytest_warns_conditioned` helpers from `tests/__init__.py` when a runtime warning only exists in a certain pandas (or Python) version range, so tests pass on all supported versions (pandas-dev/pandas-stubs#1927, pandas-dev/pandas-stubs#1802):
 
 ```python
-with pytest_warns_bounded(UserWarning, match="foo", lower="1.2.99", upper="1.5.99"):
+with pytest_warns_bounded(Pandas4Warning, match="foo", lower="3.1.0", upper="4.0.0"):
     ...
 ```
+
+`lower` is the first release that emits the warning (inclusive), `upper` the release that removes it (exclusive, `"4.0.0"` for `Pandas4Warning`).
 
 See `docs/philosophy.md` sections "Testing the Type Stubs" and "Narrow vs. Wide Arguments" for full details.
 

@@ -1316,19 +1316,19 @@ def test_groupby_cumulative() -> None:
     )
 
     with pytest_warns_bounded(
-        Pandas4Warning, "Passing additional arguments to GroupBy.cummin", lower="3.0.99"
+        Pandas4Warning, "Passing additional arguments to GroupBy.cummin", lower="3.1.0"
     ):
         check(assert_type(GB_DF.cummin(axis=0), DataFrame), DataFrame)
     with pytest_warns_bounded(
-        Pandas4Warning, "Passing additional arguments to GroupBy.cummax", lower="3.0.99"
+        Pandas4Warning, "Passing additional arguments to GroupBy.cummax", lower="3.1.0"
     ):
         check(assert_type(GB_DF.cummax(axis=0), DataFrame), DataFrame)
     with pytest_warns_bounded(
-        Pandas4Warning, "Passing additional arguments to GroupBy.cummin", lower="3.0.99"
+        Pandas4Warning, "Passing additional arguments to GroupBy.cummin", lower="3.1.0"
     ):
         check(assert_type(GB_S.cummin(axis=0), "Series[float]"), Series, float)
     with pytest_warns_bounded(
-        Pandas4Warning, "Passing additional arguments to GroupBy.cummax", lower="3.0.99"
+        Pandas4Warning, "Passing additional arguments to GroupBy.cummax", lower="3.1.0"
     ):
         check(assert_type(GB_S.cummax(axis=0), "Series[float]"), Series, float)
 
