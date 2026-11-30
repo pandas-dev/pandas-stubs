@@ -176,7 +176,8 @@ class DecimalArray(OpsMixin, ExtensionArray):
     ) -> np_1darray:
         result = cast(np_1darray, np.asarray(self, dtype=dtype))
         if decimals is not None:
-            result = cast(np_1darray, np.asarray([round(x, decimals) for x in result]))
+            values: Iterable[Any] = result
+            result = cast(np_1darray, np.asarray([round(x, decimals) for x in values]))
         return result
 
     @override
@@ -215,7 +216,7 @@ class DecimalArray(OpsMixin, ExtensionArray):
 
     @override
     def __getitem__(self, item: ScalarIndexer | SequenceIndexer) -> Any:
-        if isinstance(item, numbers.Integral):
+        if isinstance(item, numbers.Integral):  # zuban: ignore[unreachable]
             return self._data[item]  # type: ignore[unreachable]
         # array, slice.
         item = check_array_indexer(self, item)
