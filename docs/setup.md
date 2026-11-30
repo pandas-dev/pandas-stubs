@@ -6,5 +6,5 @@
 - Install the project dependencies: `poetry update`
 - Enter the virtual environment: `eval $(poetry env activate)`, or prefix each command with `poetry run`
 - Run all tests: `poe test_all`
-- Enable pre-commit:  `pre-commit install`
+- Enable pre-commit: `pre-commit install`
 - Do you want to add a new dependency? `poetry add foo-pkg --group dev`

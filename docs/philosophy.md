@@ -2,7 +2,8 @@
 
 The goal of the pandas-stubs project is to provide type stubs for the public API
 that represent the recommended ways of using pandas.  This is opposed to the
-philosophy within the pandas source, as described [here](https://pandas.pydata.org/docs/development/contributing_codebase.html?highlight=typing#type-hints), which
+philosophy within the pandas source, as described in the
+[pandas type hints guide](https://pandas.pydata.org/docs/development/contributing_codebase.html#type-hints), which
 is to assist with the development of the pandas source code to ensure type safety within
 that source.
 
@@ -28,9 +29,8 @@ lt = s < 3
 ```
 
 In the pandas source, `lt` is a `Series` with a `dtype` of `bool`.  In the pandas-stubs,
-the type of `lt` is `Series[bool]`.  This allows further type checking to occur in other
-pandas methods.  Note that in the above example, `s` is just typed as `Series` (which
-defaults to `Series[Any]`) because its type cannot be statically inferred.
+`s` is `Series[int]` and `lt` is `Series[bool]`.  This allows further type checking to
+occur in other pandas methods.
 
 This also allows type checking for operations on series that contain date/time data.  Consider
 the following example that creates two series of datetimes with corresponding arithmetic.
@@ -69,8 +69,7 @@ Consider the following Series from a DataFrame:
 
 ```python
 import pandas as pd
-from typing_extensions import reveal_type
-
+from typing import reveal_type
 
 frame = pd.DataFrame({"timestamp": [pd.Timestamp(2025, 9, 15)], "tag": ["one"], "value": [1.0]})
 values = frame["value"]
@@ -78,7 +77,7 @@ reveal_type(values)  # type checker: Series[Any], runtime: Series
 new_values = values + 2
 
 timestamps = frame["timestamp"]
-reveal_type(timestamps - pd.Timestamp(2025, 7, 12))  # type checker: TimedeltaSeries, runtime: Series
+reveal_type(timestamps - pd.Timestamp(2025, 7, 12))  # type checker: Series[Timedelta], runtime: Series
 
 tags = frame["tag"]
 reveal_type("suffix" + tags)  # type checker: Series[str], runtime: Series
@@ -89,13 +88,12 @@ and `tags`, are recognized by type checkers as `Series[Any]`.  The code snippet
 runs fine at runtime.  In the stub for type checking, when there is only one
 valid outcome, we provide the typing of this outcome as the result.  For
 example, if a `Timestamp` is subtracted from a `Series[Any]`, or a `str`
-is added to a `Series[Any]`, valid outcomes can only be `TimedeltaSeries` and
+is added to a `Series[Any]`, valid outcomes can only be `Series[Timedelta]` and
 `Series[str]`, respectively, which will be realized when the left operands
 are actually `Series[Timestamp]` and `Series[str]`, respectively.
 
-Note that static type checkers cannot determine the contents of a `Series[Any]`
-at runtime.  Users are invited to verify the results provided progressivly by the
-type checkers and be warned if they are unreasonable.
+Type checkers cannot see what a `Series[Any]` holds at runtime, so check that
+these inferred types match your data.
 
 When there are several possible valid outcomes of an arithmetic expression,
 for example numeric types `Series[bool]`, `Series[int]`, etc., `Series[Any]`
@@ -103,24 +101,20 @@ will be given as the resulting type of the arithmetic operation.
 
 ### Interval is Generic
 
-A pandas `Interval` can be a time interval, an interval of integers, or an interval of
-time, represented as having endpoints with the `Timestamp` class.  pandas-stubs tracks
-the type of an `Interval`, based on the arguments passed to the `Interval` constructor.
+A pandas `Interval` can have `int`, `float`, `Timestamp` or `Timedelta` endpoints.
+pandas-stubs tracks the type of an `Interval`, based on the arguments passed to the
+`Interval` constructor.
 This allows detecting inappropriate operations, such as adding an integer to an
 interval of `Timestamp`s.
 
 ## Testing the Type Stubs
 
-A set of (most likely incomplete) tests for testing the type stubs is in the pandas-stubs
-repository in the `tests` directory.  The tests are used with `mypy`, `pyright`,
-`pyrefly`, `ty` and `zuban` (`ty` and `zuban` skip the files excluded in `pyproject.toml`) to
-validate correct typing, and also with `pytest` to validate that the provided code
-actually executes.  An exclude glob such as `tests/**/*add.py` (for `ty`) also matches
-new files: once `ty` passes on a new file, re-include it with a `"!<path>"` entry.
-The recent decision for Python 3.11 to include `assert_type()`,
-which is supported by `typing_extensions` version 4.2 and beyond makes it easier
-to test to validate the return types of functions and methods.  Future work
-is intended to expand the use of `assert_type()` in the test code.
+The tests in the `tests` directory are checked with `mypy`, `pyright`, `pyrefly`,
+`ty` and `zuban` to validate the typing, and run with `pytest` to validate that the
+code executes.  They assert return types with `assert_type()`.  `ty` and `zuban` skip
+the files excluded in `pyproject.toml`.  An exclude glob such as `tests/**/*add.py`
+(for `ty`) also matches new files: once `ty` passes on a new file, re-include it with
+a `"!<path>"` entry.
 
 Type checkers read `assert_type()`, but `pytest` does not: it is satisfied by any
 expression.  So every `assert_type()` in a test is wrapped in the `check` helper from
@@ -167,39 +161,27 @@ New tests follow these conventions:
 
 ## Narrow vs. Wide Arguments
 
-A consideration in creating stubs is to make the set of type annotations for
-function arguments "just right", i.e.,
-not too narrow and not too wide.  A type annotation to an argument to a function or
-method is too narrow if it disallows valid arguments.  A type annotation to
-an argument to a function or method is too wide if
-it allows invalid arguments.  Testing for type annotations that are too narrow is rather
-straightforward.  It is easy to create an example for which the type checker indicates
-the argument is incorrect, and add it to the set of tests in the pandas-stubs
-repository after fixing the appropriate stub.  However, testing for when type annotations
-are too wide is a bit more complicated.
-In this case, the test will fail when using `pytest`, but it is also desirable to
-have type checkers report errors for code that is expected to fail type checking.
+Argument annotations should be neither too narrow (rejecting valid arguments) nor
+too wide (accepting invalid ones).  A too-narrow annotation is easy to test: fix the
+stub and add the valid call that the type checker rejected to the tests.  A too-wide
+annotation needs a test with invalid code, which type checkers must reject and
+`pytest` must not run.
 
 Here is an example that illustrates this concept, from `tests/scalars/test_interval.py`:
 
 ```python
-    i1 = pd.Interval(
-        pd.Timestamp("2000-01-01"), pd.Timestamp("2000-01-03"), closed="both"
-    )
-    if TYPE_CHECKING_INVALID_USAGE:
-        _01 = i1 + pd.Timestamp("2000-03-03")  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-
+i1 = pd.Interval(
+    pd.Timestamp("2000-01-01"), pd.Timestamp("2000-01-03"), closed="both"
+)
+if TYPE_CHECKING_INVALID_USAGE:
+    _01 = i1 + pd.Timestamp("2000-03-03")  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
 ```
 
-In this particular example, the stubs consider that `i1` will have the type
-`pd.Interval[pd.Timestamp]`.  It is incorrect code to add a `Timestamp` to a
-time-based interval.  Without the `if TYPE_CHECKING_INVALID_USAGE` construct, the
-code would fail at runtime.  Further, type checkers should report an error for this
-incorrect code.  By placing the canonical ignore sequence on the line
-(`# type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]`),
-type checkers are told to ignore the type error.  To ensure that the
-pandas-stubs annotations are not too wide (allow adding a `Timestamp` to a
-time-based interval), mypy, pyright and ty report unused ignore statements.
+Here `i1` is `pd.Interval[pd.Timestamp]`, and adding a `Timestamp` to it is
+invalid.  The `if TYPE_CHECKING_INVALID_USAGE` guard keeps `pytest` from running the
+line, and the canonical ignore sequence silences the expected errors.  If the stub
+became too wide and accepted the addition, the ignores would be unused: mypy,
+pyright and ty report unused ignore statements.
 pyrefly (`unused-ignore = false`) and zuban (zubanls/zuban#300) do not.
 
 ## Deprecated methods

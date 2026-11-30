@@ -41,13 +41,13 @@ When generating documentation or writing PR descriptions, format all GitHub refe
   - PERF: Performance improvement
   - TYP: Type annotations
   - CLN: Code cleanup
-- **PR descriptions**: follow the template; keep the visible text succinct (usually a few sentences). PRs resolving an existing issue should include a link to it in the description.
+- **PR descriptions**: follow the template; keep the visible text succinct (usually a few sentences).
 - **PR body — concise for humans, comprehensive for agents**:
   - Humans read the rendered page: lead with a concise summary, checklist, and links.
-  - AI agents read the raw body and can consume far more detail than a human reviewer wants to scroll through. Put a comprehensive implementation record at the bottom of the body inside a `<details><summary>AI Implementation Plan</summary>` block: motivation, experiments and attempts (including failures), caveats, outcome, out-of-scope items, and a to-do list. This information lives in a developer's head; an AI agent can write it down cheaply, and later agents (e.g. pandas-dev/pandas-stubs#1926 sub-PRs) can pick it up without re-deriving it.
+  - AI agents read the raw body and can consume far more detail than a human reviewer wants to scroll through. Put a comprehensive implementation record at the bottom of the body inside a `<details><summary>AI Implementation Plan</summary>` block: motivation, experiments and attempts (including failures), caveats, outcome, out-of-scope items, and a to-do list, so later agents can pick it up without re-deriving it.
   - Rules: never put machine-only detail in the visible text; never hide information a human reviewer needs. The `<details>` block stays visible when expanded, so both audiences keep full access.
 - **Keep the PR in sync with its code**: after every push, re-read the title, the visible summary, the template checkboxes, and the `<details><summary>AI Implementation Plan</summary>` block. Update the current-state parts (summary, outcome, to-do, checkboxes) and append new attempts to the history; never erase recorded failed attempts.
-- **After a review round**: follow "After a review round" in `docs/README.md`. If your branch conflicts with `main`, merge the latest `main` of pandas-dev/pandas-stubs into it and push; once review has started, merge rather than rebase. Then wait for green CI and re-request review from each reviewer whose comments you addressed. If your tool cannot re-request, tell the user to do it.
+- **After a review round**: follow "After a review round" in `docs/README.md`. If your tool cannot re-request review, tell the user to do it.
 - **Commit messages**: do not add summaries or additional comments to individual commits. The single PR description is sufficient.
 - **Commit signatures**: When AI generates commits, add a `Co-authored-by:` trailer naming the actual model or tool. This applies to any AI-written code, including commits you make yourself. Use the address the provider or GitHub uses, as in these examples:
   - `Co-authored-by: claude-opus-5-5 <noreply@anthropic.com>`
@@ -69,8 +69,6 @@ When generating documentation or writing PR descriptions, format all GitHub refe
 ## Testing Philosophy: Static Type Checking Focus (The Multi-Checker Paradigm)
 
 This project prioritizes **static type checking** over runtime error testing and enforces a multi-checker CI pipeline: `mypy`, `pyright` and `pyrefly` check every file; `ty` and `zuban` skip the files in their exclude lists (see `docs/philosophy.md`).
-
-When designing stubs and tests:
 
 ### Invalid Usage Testing Pattern
 
@@ -107,43 +105,11 @@ if TYPE_CHECKING_INVALID_USAGE:
 
 **Why:** The goal is to catch errors at **type-check time**, not runtime. The `TYPE_CHECKING_INVALID_USAGE` guard (which is `False` at runtime) prevents runtime execution while `assert_type(expr, Never)` verifies the stub really returns `Never` — no ignore comments needed.
 
-**Example 3: Guarding `Never`-returning calls with an uncalled function**
-Some `Never`-returning calls make everything after them unreachable, so type checkers stop checking the rest of the block. Confine such an assertion to an uncalled function (tested in `tests/indexes/test_indexes.py`):
-
-```python
-def test_multiindex_from_product_forbid_strings() -> None:
-    """Test that passing strings directly to `MultiIndex.from_product` is forbidden."""
-    if TYPE_CHECKING_INVALID_USAGE:
-
-        def _0() -> None:  # pyright: ignore[reportUnusedFunction]
-            assert_type(pd.MultiIndex.from_product(["12", "34"]), Never)
-```
-
-`# pyright: ignore[reportUnusedFunction]` silences pyright's unused-function diagnostic. When in doubt, the wrapper is always safe.
+**Example 3**: a `Never`-returning call that makes the rest of the block unreachable goes in an uncalled function, as shown in "Testing the Type Stubs" in `docs/philosophy.md`. When in doubt, the wrapper is always safe.
 
 **Note on `ty`**: Report `ty` bugs to astral-sh/ty, as for `mypy`, `pyright` and `pyrefly`.
 
 **Note on `zuban`**: Never draft issues or comments for zubanls/zuban: its maintainer does not accept LLM-written text. Give the user a minimal reproducer.
-
-### Do NOT use pytest.raises for type checking
-
-**Incorrect pattern:**
-
-```python
-with pytest.raises(TypeError):
-    s1 + s2  # adding two timestamps
-```
-
-**Correct pattern:**
-
-```python
-import pandas as pd
-
-s1 = pd.Series([pd.Timestamp("2000-01-01")])
-s2 = pd.Series([pd.Timestamp("2000-01-02")])
-if TYPE_CHECKING_INVALID_USAGE:
-    _0 = s1 + s2  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-```
 
 ### Avoiding ruff useless-comparison warnings
 
@@ -169,8 +135,6 @@ Use the `pytest_warns_bounded` / `pytest_warns_conditioned` helpers from `tests/
 with pytest_warns_bounded(UserWarning, match="foo", lower="1.2.99", upper="1.5.99"):
     ...
 ```
-
-See `docs/philosophy.md` sections "Testing the Type Stubs" and "Narrow vs. Wide Arguments" for full details.
 
 For a deprecated method, also add `@deprecated` (see `docs/philosophy.md`, "Deprecated methods").
 
