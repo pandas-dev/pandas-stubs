@@ -331,6 +331,18 @@ def test_concat_args() -> None:
         pd.DataFrame,
     )
     check(
+        assert_type(pd.concat([df, df2], union_categories=True), pd.DataFrame),
+        pd.DataFrame,
+    )
+    cat = pd.Series(["a", "b"], dtype="category")
+    check(
+        assert_type(
+            pd.concat([cat, cat], union_categories=True),
+            "pd.Series[pd.CategoricalDtype[str]]",
+        ),
+        pd.Series,
+    )
+    check(
         assert_type(
             pd.concat([df, df2], keys=["df1", "df2"], names=["one"]), pd.DataFrame
         ),
@@ -433,28 +445,6 @@ def test_concat_args() -> None:
             assert_type(
                 pd.concat([df, df2], ignore_index=True, keys=["df1", "df2"]), Never
             )
-
-
-def test_concat_union_categories() -> None:
-    s1 = pd.Series(["a", "b"], dtype="category")
-    s2 = pd.Series(["c"], dtype="category")
-    check(
-        assert_type(
-            pd.concat([s1, s2], union_categories=True),
-            "pd.Series[pd.CategoricalDtype[str]]",
-        ),
-        pd.Series,
-    )
-    check(
-        assert_type(
-            pd.concat(
-                [pd.DataFrame({"x": s1}), pd.DataFrame({"x": s2})],
-                union_categories=True,
-            ),
-            pd.DataFrame,
-        ),
-        pd.DataFrame,
-    )
 
 
 def test_frame_subclass_concat() -> None:
