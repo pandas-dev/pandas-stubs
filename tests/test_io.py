@@ -503,6 +503,7 @@ def test_json(tmp_path: Path) -> None:
         Pandas4Warning,
         match="The 'convert_dates' keyword in read_json is deprecated",
         lower="3.1.0",
+        upper="4.0.0",
     ):
         check(
             assert_type(read_json(path_str, convert_dates=False), DataFrame), DataFrame
@@ -511,6 +512,7 @@ def test_json(tmp_path: Path) -> None:
         Pandas4Warning,
         match="The 'keep_default_dates' keyword in read_json is deprecated",
         lower="3.1.0",
+        upper="4.0.0",
     ):
         check(
             assert_type(read_json(path_str, keep_default_dates=False), DataFrame),
@@ -1399,16 +1401,12 @@ def test_excel_writer(tmp_path: Path) -> None:
     check(assert_type(read_excel(ef), DataFrame), DataFrame)
 
     with pytest_warns_bounded(
-        Pandas4Warning,
-        "ExcelFile.parse is deprecated",
-        upper="4.0.0",
+        Pandas4Warning, "ExcelFile.parse is deprecated", lower="3.1.0", upper="4.0.0"
     ):
         check(assert_type(ef.parse(sheet_name=0), DataFrame), DataFrame)
 
     with pytest_warns_bounded(
-        Pandas4Warning,
-        "ExcelFile.parse is deprecated",
-        upper="4.0.0",
+        Pandas4Warning, "ExcelFile.parse is deprecated", lower="3.1.0", upper="4.0.0"
     ):
         check(
             assert_type(ef.parse(sheet_name=[0]), dict[str | int, DataFrame]),
@@ -2210,7 +2208,7 @@ def test_iceberg(tmp_path: Path) -> None:
 
         table_identifier = "default.test_table"
 
-        with pytest_warns_bounded(UserWarning, match="Delete operation"):
+        with pytest.warns(UserWarning, match="Delete operation"):
             check(
                 assert_type(
                     DF.to_iceberg(
@@ -2291,7 +2289,7 @@ def test_iceberg(tmp_path: Path) -> None:
         )
 
         # Test to_iceberg with snapshot_properties and location
-        with pytest_warns_bounded(UserWarning, match="Delete operation"):
+        with pytest.warns(UserWarning, match="Delete operation"):
             check(
                 assert_type(
                     DF.to_iceberg(

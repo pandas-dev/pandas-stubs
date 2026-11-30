@@ -58,13 +58,17 @@ def test_add_py_sequence(left: "pd.Series[str]") -> None:
     if TYPE_CHECKING_INVALID_USAGE:
         _0 = left + i  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
     check(assert_type(left + r0, "pd.Series[str]"), pd.Series, str)
-    with pytest_warns_bounded(Pandas4Warning, "Operation with tuple", upper="4.0.0"):
+    with pytest_warns_bounded(
+        Pandas4Warning, "Operation with tuple", lower="3.1.0", upper="4.0.0"
+    ):
         check(assert_type(left + r1, "pd.Series[str]"), pd.Series, str)
 
     if TYPE_CHECKING_INVALID_USAGE:
         _1 = i + left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
     check(assert_type(r0 + left, "pd.Series[str]"), pd.Series, str)
-    with pytest_warns_bounded(Pandas4Warning, "Operation with tuple", upper="4.0.0"):
+    with pytest_warns_bounded(
+        Pandas4Warning, "Operation with tuple", lower="3.1.0", upper="4.0.0"
+    ):
         check(assert_type(r1 + left, "pd.Series[str]"), pd.Series, str)
 
     if TYPE_CHECKING_INVALID_USAGE:
@@ -75,6 +79,7 @@ def test_add_py_sequence(left: "pd.Series[str]") -> None:
         pytest_warns_bounded(
             Pandas4Warning,
             "Series.add with a tuple is deprecated and will be treated as scalar-like in a future version",
+            lower="3.1.0",
             upper="4.0.0",
         ),
     ):
@@ -87,6 +92,7 @@ def test_add_py_sequence(left: "pd.Series[str]") -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         "Series.radd with a tuple is deprecated and will be treated as scalar-like in a future version",
+        lower="3.1.0",
         upper="4.0.0",
     ):
         check(assert_type(left.radd(r1), "pd.Series[str]"), pd.Series, str)

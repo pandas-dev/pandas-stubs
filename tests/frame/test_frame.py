@@ -151,6 +151,8 @@ def test_types_init() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         r"Constructing a DataFrame from a list of sequences with mismatched",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(
             assert_type(pd.DataFrame(data=(range(i) for i in range(5))), pd.DataFrame),
@@ -4616,7 +4618,10 @@ def test_align() -> None:
     )
 
     with pytest_warns_bounded(
-        Pandas4Warning, "'int' is not supported as a fill value for str dtype. In"
+        Pandas4Warning,
+        "'int' is not supported as a fill value for str dtype. In",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         aligned_df0, aligned_s0 = df0.align(s0, axis="index", fill_value=0)
         check(assert_type(aligned_df0, pd.DataFrame), pd.DataFrame)
@@ -4716,6 +4721,8 @@ def test_convert_dtypes_convert_floating() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="convert_floating keyword in DataFrame.convert_dtypes is deprecated",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         dfn = df.convert_dtypes(convert_floating=False)
     check(assert_type(dfn, pd.DataFrame), pd.DataFrame)
