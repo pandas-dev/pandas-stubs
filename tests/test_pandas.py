@@ -331,6 +331,18 @@ def test_concat_args() -> None:
         pd.DataFrame,
     )
     check(
+        assert_type(pd.concat([df, df2], union_categories=True), pd.DataFrame),
+        pd.DataFrame,
+    )
+    cat = pd.Series(["a", "b"], dtype="category")
+    check(
+        assert_type(
+            pd.concat([cat, cat], union_categories=True),
+            "pd.Series[pd.CategoricalDtype[str]]",
+        ),
+        pd.Series,
+    )
+    check(
         assert_type(
             pd.concat([df, df2], keys=["df1", "df2"], names=["one"]), pd.DataFrame
         ),
