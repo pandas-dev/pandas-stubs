@@ -2,7 +2,7 @@
 
 [Poe](https://github.com/nat-n/poethepoet) is used to run all tests.
 
-Here are the most important options. Fore more details, please use `poe --help`.
+Here are the most important options. For more details, please use `poe --help`.
 
 - Run all tests (against both source and installed stubs): `poe test_all`
 - Run tests against the source code: `poe test`

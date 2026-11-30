@@ -66,9 +66,9 @@ When generating documentation or writing PR descriptions, format all GitHub refe
 - Add tests for behavioral changes.
 - If new code is clear from naming and references, do not add detailed comments. Keep code self-documenting.
 
-## Testing Philosophy: Static Type Checking Focus (The 4-Checker Paradigm)
+## Testing Philosophy: Static Type Checking Focus (The Multi-Checker Paradigm)
 
-This project prioritizes **static type checking** over runtime error testing and enforces a 4-checker CI pipeline: `mypy`, `pyright`, `pyrefly`, and `ty`. `zuban` is being added gradually (see the note on `zuban` below).
+This project prioritizes **static type checking** over runtime error testing and enforces a multi-checker CI pipeline: `mypy`, `pyright` and `pyrefly` check every file; `ty` and `zuban` skip the files in their exclude lists (see `docs/philosophy.md`).
 
 When designing stubs and tests:
 
@@ -121,9 +121,9 @@ def test_multiindex_from_product_forbid_strings() -> None:
 
 `# pyright: ignore[reportUnusedFunction]` silences pyright's unused-function diagnostic. When in doubt, the wrapper is always safe.
 
-**Note on `ty`**: `ty` is being gradually integrated into `pandas-stubs`, fully parallel with the other three type checkers. It is currently in beta; we actively report bugs to `astral-sh/ty` (and similarly to `mypy`, `pyright`, and `pyrefly`).
+**Note on `ty`**: Report `ty` bugs to astral-sh/ty, as for `mypy`, `pyright` and `pyrefly`.
 
-**Note on `zuban`**: `zuban` runs in CI on every file not listed in `[tool.zuban] exclude` in `pyproject.toml`; remove a file's entry once `zuban` passes on it. `zuban` also honours `# type: ignore[<code>]`, so a line ignored for mypy with the same code is hidden from `zuban` too. When only `zuban` reports an error, append `# zuban: ignore[<code>]` at the end of the ignore chain. `zuban` does not report unused ignores (zubanls/zuban#300).
+**Note on `zuban`**: Never draft issues or comments for zubanls/zuban: its maintainer does not accept LLM-written text. Give the user a minimal reproducer.
 
 ### Do NOT use pytest.raises for type checking
 
@@ -185,6 +185,6 @@ poetry run poe stubtest
 
 All checks must pass before submitting changes. These commands verify:
 
-- Type stubs are correctly annotated (`mypy`, `pyright`, `pyrefly`, `ty`)
+- Type stubs are correctly annotated (`mypy`, `pyright`, `pyrefly`, `ty`, `zuban`)
 - Tests execute successfully at runtime (`pytest`)
 - Stubs match the pandas runtime, and no allowlist entry is stale (`stubtest`). `test_all` does not run it. Run it on Python 3.15, as CI does: the burn-down allowlist is pinned to that version. When a stub change fixes a mismatch, delete its entry from `scripts/test/stubtest-allowlist-burndown.txt`.

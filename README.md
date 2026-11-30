@@ -21,8 +21,9 @@ but follow a convention of suggesting best recommended practices for using panda
 The stubs are likely incomplete in terms of covering the published API of pandas.
 
 The stubs are tested with [mypy](http://mypy-lang.org/),
-[pyright](https://github.com/microsoft/pyright#readme) and
-[pyrefly](https://pyrefly.org/), and are currently shipped with the Visual Studio Code extension
+[pyright](https://github.com/microsoft/pyright#readme),
+[pyrefly](https://pyrefly.org/), [ty](https://docs.astral.sh/ty/) and
+[zuban](https://zubanls.com/), and are currently shipped with the Visual Studio Code extension
 [pylance](https://github.com/microsoft/pylance-release#readme).
 
 ## Usage

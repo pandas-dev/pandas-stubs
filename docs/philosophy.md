@@ -113,17 +113,19 @@ interval of `Timestamp`s.
 
 A set of (most likely incomplete) tests for testing the type stubs is in the pandas-stubs
 repository in the `tests` directory.  The tests are used with `mypy`, `pyright`,
-`pyrefly`, and `ty` to
+`pyrefly`, `ty` and `zuban` (`ty` and `zuban` skip the files excluded in `pyproject.toml`) to
 validate correct typing, and also with `pytest` to validate that the provided code
-actually executes.  The recent decision for Python 3.11 to include `assert_type()`,
+actually executes.  An exclude glob such as `tests/**/*add.py` (for `ty`) also matches
+new files: once `ty` passes on a new file, re-include it with a `"!<path>"` entry.
+The recent decision for Python 3.11 to include `assert_type()`,
 which is supported by `typing_extensions` version 4.2 and beyond makes it easier
 to test to validate the return types of functions and methods.  Future work
 is intended to expand the use of `assert_type()` in the test code.
 
 Type checkers read `assert_type()`, but `pytest` does not: it is satisfied by any
-expression.  When a test also needs to confirm the runtime type, wrap it in the
-`check` helper from `tests/__init__.py`, which is imported as `from tests import check`
-and asserts the runtime type as the test runs:
+expression.  So every `assert_type()` in a test is wrapped in the `check` helper from
+`tests/__init__.py`, which is imported as `from tests import check` and asserts the
+runtime type as the test runs:
 
 ```python
 check(assert_type(left + right, "pd.Series[int]"), pd.Series, int)
@@ -150,6 +152,18 @@ def test_multiindex_from_product_forbid_strings() -> None:
         def _0() -> None:  # pyright: ignore[reportUnusedFunction]
             assert_type(pd.MultiIndex.from_product(["12", "34"]), Never)
 ```
+
+New tests follow these conventions:
+
+- Test types, not values: do not `assert` runtime values.  Checking values is
+  pandas' job.
+- Do not choose operands at runtime (`pytest.mark.parametrize`, `random.choice`):
+  the type checkers then see only the union or alias.  Write one literal operand
+  per line.
+- Let the type checkers infer the inputs.  Do not annotate them or use `cast`:
+  that hides an inference regression.
+- Add cases to the method family's existing test file; create a file only for a
+  new family or dtype, following `docs/tests.md`.  No section comments.
 
 ## Narrow vs. Wide Arguments
 
@@ -185,8 +199,8 @@ incorrect code.  By placing the canonical ignore sequence on the line
 (`# type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]`),
 type checkers are told to ignore the type error.  To ensure that the
 pandas-stubs annotations are not too wide (allow adding a `Timestamp` to a
-time-based interval), mypy and pyright are configured to report unused ignore
-statements.
+time-based interval), mypy, pyright and ty report unused ignore statements.
+pyrefly (`unused-ignore = false`) and zuban (zubanls/zuban#300) do not.
 
 ## Deprecated methods
 
@@ -215,11 +229,16 @@ for them.
 - If `pyright` reports an error, please use `# pyright: ignore[<error code>]`
 - If `pyrefly` reports an error, please use `# pyrefly: ignore[<error code>]`
 - If `ty` reports an error, please use `# ty: ignore[<error code>]`
-- If `zuban` reports an error that `# type: ignore[<error code>]` does not already cover, please use `# zuban: ignore[<error code>]`, placed last
+- If `zuban` reports an error that `# type: ignore[<error code>]` does not already cover, please use `# zuban: ignore[<error code>]`, placed last, with `# TODO: zubanls/zuban#<N>` on the line above.  An existing issue is fine, e.g. zubanls/zuban#150 for `func-returns-value` on `assert_type(<call returning None>, None)`.  When the stub and the test are right, do not exclude the file again or rewrite the test to please `zuban`.
 
 If type checkers report errors, for example, inside a `TYPE_CHECKING_INVALID_USAGE`
 block, please ensure that the comment for mypy comes first:
-`# type: ignore[<error code>] # pyright: ignore[<error code>] # pyrefly: ignore[<error code>] # ty: ignore[<error code>]`.
+`# type: ignore[<error code>] # pyright: ignore[<error code>] # pyrefly: ignore[<error code>] # ty: ignore[<error code>]`,
+optionally followed by `# zuban: ignore[<error code>]`.
+
+To remove an entry from `[tool.zuban] exclude` in `pyproject.toml`, run both
+`poe zuban` and `poe zuban_dist`, and check Python 3.11, where CI installs
+numpy < 2.5 (pandas-dev/pandas-stubs#2142).
 
 One special case: an uncalled helper function that contains a `Never` assertion
 needs `# pyright: ignore[reportUnusedFunction]` on its `def` line.  This is not

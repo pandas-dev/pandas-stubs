@@ -89,11 +89,11 @@ help = "Run all tests"
 script = "scripts.test:run_tests(src=True, dist=True)"
 
 [tool.poe.tasks.test]
-help = "Run local tests (includes 'mypy', 'pyright', 'pyrefly', 'ty', 'pytest', 'pytest_architecture', and 'style')"
+help = "Run local tests (includes 'mypy', 'pyright', 'pyrefly', 'ty', 'zuban', 'pytest', 'pytest_architecture', and 'style')"
 script = "scripts.test:run_tests(src=True)"
 
 [tool.poe.tasks.test_dist]
-help = "Run tests on the installed stubs (includes 'mypy_dist', 'pyright_dist', 'pyrefly_dist' and 'ty_dist')"
+help = "Run tests on the installed stubs (includes 'mypy_dist', 'pyright_dist', 'pyrefly_dist', 'ty_dist' and 'zuban_dist')"
 script = "scripts.test:run_tests(dist=True)"
 
 [tool.poe.tasks.pytest]
