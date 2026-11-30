@@ -403,7 +403,6 @@ pandas.io.orc.read_orc
 pandas.io.parquet.read_parquet
 pandas.io.parsers.readers.read_csv
 pandas.io.parsers.readers.read_table
-pandas.io.pytables.HDFStore.put
 pandas.io.pytables.TableIterator.__init__
 pandas.io.sas.sas7bdat.SAS7BDATReader.__init__
 pandas.io.sas.sas_xport.XportReader.__init__

@@ -191,7 +191,7 @@ class HDFStore:
             "backslashreplace",
             "namereplace",
         ] = "strict",
-        track_times: bool = True,
+        track_times: bool | NoDefault = ...,
         dropna: bool | NoDefault = ...,
     ) -> None: ...
     def append(
