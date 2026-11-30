@@ -320,6 +320,8 @@ def test_clipboard_iterator() -> None:
 def test_sas_bdat() -> None:
     path = Path(CWD, "data", "airline.sas7bdat")
     check(assert_type(read_sas(path), DataFrame), DataFrame)
+    check(assert_type(read_sas(path, encoding="infer"), DataFrame), DataFrame)
+    check(assert_type(read_sas(path, encoding=None), DataFrame), DataFrame)
     with check(
         assert_type(read_sas(path, iterator=True), SAS7BDATReader | XportReader),
         SAS7BDATReader,
@@ -365,12 +367,6 @@ def test_sas_xport() -> None:
         XportReader,
     ):
         pass
-
-
-def test_sas_encoding() -> None:
-    path = Path(CWD, "data", "airline.sas7bdat")
-    check(assert_type(read_sas(path, encoding="infer"), DataFrame), DataFrame)
-    check(assert_type(read_sas(path, encoding=None), DataFrame), DataFrame)
 
 
 def test_hdf(tmp_path: Path) -> None:
