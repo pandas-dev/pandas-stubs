@@ -4721,11 +4721,6 @@ def test_convert_dtypes_convert_floating() -> None:
     ):
         dfn = df.convert_dtypes(convert_floating=False)
     check(assert_type(dfn, pd.DataFrame), pd.DataFrame)
-
-
-def test_convert_dtypes_deprecated_keywords() -> None:
-    df = pd.DataFrame({"A": [1, 2, 3, 4], "B": [3, 4, 5, 6]})
-
     with pytest_warns_bounded(
         Pandas4Warning,
         match="infer_objects keyword in DataFrame.convert_dtypes is deprecated",
