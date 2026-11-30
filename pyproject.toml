@@ -511,6 +511,7 @@ exclude = [
   "tests.arrays.test_floating.py",
   "tests.arrays.test_string_.py",
   "tests.arrays.test_string_arrow.py",
+  "tests.extension.decimal.array.py",
   "tests.frame.test_arithmetic.py",
   "tests.frame.test_frame.py",
   "tests.indexes.bool.test_add.py",
