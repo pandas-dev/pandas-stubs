@@ -176,8 +176,12 @@ class DecimalArray(OpsMixin, ExtensionArray):
     ) -> np_1darray:
         result = cast(np_1darray, np.asarray(self, dtype=dtype))
         if decimals is not None:
-            values: Iterable[Any] = result
-            result = cast(np_1darray, np.asarray([round(x, decimals) for x in values]))
+            result = cast(
+                np_1darray,
+                np.asarray(
+                    [round(x, decimals) for x in result]  # zuban: ignore[var-annotated]
+                ),
+            )
         return result
 
     @override
