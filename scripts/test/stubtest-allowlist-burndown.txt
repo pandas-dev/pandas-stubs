@@ -234,7 +234,6 @@ pandas.core.generic.NDFrame.equals
 pandas.core.generic.NDFrame.resample
 pandas.core.generic.NDFrame.set_flags
 pandas.core.generic.NDFrame.to_csv
-pandas.core.generic.NDFrame.to_hdf
 pandas.core.generic.NDFrame.to_markdown
 pandas.core.generic.NDFrame.xs
 pandas.core.groupby.generic.DataFrameGroupBy.agg
@@ -401,8 +400,6 @@ pandas.io.orc.read_orc
 pandas.io.parquet.read_parquet
 pandas.io.parsers.readers.read_csv
 pandas.io.parsers.readers.read_table
-pandas.io.pytables.HDFStore.append
-pandas.io.pytables.HDFStore.put
 pandas.io.pytables.TableIterator.__init__
 pandas.io.sas.sas7bdat.SAS7BDATReader.__init__
 pandas.io.sas.sas_xport.XportReader.__init__

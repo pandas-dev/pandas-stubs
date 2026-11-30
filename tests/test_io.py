@@ -373,6 +373,13 @@ def test_hdf(tmp_path: Path) -> None:
     path_str = str(tmp_path / str(uuid.uuid4()))
     check(assert_type(DF.to_hdf(path_str, key="df"), None), type(None))
     check(assert_type(read_hdf(path_str), DataFrame | Series), DataFrame)
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        match="The 'dropna' keyword in HDFStore.put is deprecated",
+        lower="3.0.99",
+        upper="3.99.99",
+    ):
+        check(assert_type(DF.to_hdf(path_str, key="df", dropna=True), None), type(None))
 
 
 def test_hdfstore(tmp_path: Path) -> None:
@@ -383,6 +390,30 @@ def test_hdfstore(tmp_path: Path) -> None:
         assert_type(store.put("df", DF, "table", track_times=False), None), type(None)
     )
     check(assert_type(store.append("df2", DF, "table"), None), type(None))
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        match="The default value of 'track_times' in HDFStore.put will change",
+        lower="3.0.99",
+        upper="3.99.99",
+    ):
+        check(assert_type(store.put("df5", DF), None), type(None))
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        match="The 'dropna' keyword in HDFStore.put is deprecated",
+        lower="3.0.99",
+        upper="3.99.99",
+    ):
+        check(
+            assert_type(store.put("df3", DF, track_times=False, dropna=True), None),
+            type(None),
+        )
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        match="The 'dropna' keyword in HDFStore.append is deprecated",
+        lower="3.0.99",
+        upper="3.99.99",
+    ):
+        check(assert_type(store.append("df4", DF, dropna=True), None), type(None))
     check(assert_type(store.keys(), list[str]), list)
     check(assert_type(store.info(), str), str)
     check(
