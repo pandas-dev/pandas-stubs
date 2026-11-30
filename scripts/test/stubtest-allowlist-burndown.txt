@@ -409,7 +409,6 @@ pandas.io.pytables.HDFStore.put
 pandas.io.pytables.TableIterator.__init__
 pandas.io.sas.sas7bdat.SAS7BDATReader.__init__
 pandas.io.sas.sas_xport.XportReader.__init__
-pandas.io.sas.sasreader.read_sas
 pandas.io.spss.read_spss
 pandas.io.sql.PandasSQL
 pandas.io.sql.PandasSQL.to_sql
