@@ -201,15 +201,16 @@ def pytest_warns_conditioned(
 
 def pytest_warns_excel_pandas4() -> AbstractContextManager[Any]:
     return pytest_warns_bounded(
-        Pandas4Warning, "The default engine for reading 'xlsx' files will ch"
+        Pandas4Warning,
+        "The default engine for reading 'xlsx' files will ch",
+        lower="3.1.0",
+        upper="4.0.0",
     )
 
 
 def pytest_warns_complex_pandas4() -> AbstractContextManager[Any]:
     return pytest_warns_bounded(
-        Pandas4Warning,
-        r"deprecated on complex data",
-        lower="3.2.0",
+        Pandas4Warning, r"deprecated on complex data", lower="3.2.0", upper="4.0.0"
     )
 
 
@@ -217,6 +218,7 @@ def pytest_warns_dt_alias_pandas4() -> AbstractContextManager[Any]:
     return pytest_warns_bounded(
         Pandas4Warning,
         "is deprecated and will be removed in a future version.",
+        lower="3.1.0",
         upper="4.0.0",
         upper_exception=AttributeError,
     )
@@ -226,7 +228,7 @@ def pytest_warns_inplace_pandas4(
     cls: Literal["Series", "DataFrame"],
 ) -> AbstractContextManager[Any]:
     return pytest_warns_bounded(
-        Pandas4Warning, f"The inplace keyword in {cls}", upper="4.0.0"
+        Pandas4Warning, f"The inplace keyword in {cls}", lower="3.1.0", upper="4.0.0"
     )
 
 
@@ -234,7 +236,10 @@ def pytest_warns_listlike_pandas4(
     kind: Literal["tuple", "range"],
 ) -> AbstractContextManager[Any]:
     return pytest_warns_bounded(
-        Pandas4Warning, f"Operation with {kind} is deprecated", upper="4.0.0"
+        Pandas4Warning,
+        f"Operation with {kind} is deprecated",
+        lower="3.1.0",
+        upper="4.0.0",
     )
 
 
