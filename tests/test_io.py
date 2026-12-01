@@ -780,7 +780,12 @@ def test_types_read_csv_num(tmp_path: Path) -> None:
         assert_type(pd.read_csv(path_str, sep=None, engine="python"), pd.DataFrame),
         pd.DataFrame,
     )
-    check(assert_type(pd.read_csv(path_str, delimiter=","), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(
+            pd.read_csv(path_str, delimiter=None, engine="python"), pd.DataFrame
+        ),
+        pd.DataFrame,
+    )
     check(assert_type(pd.read_csv(path_str, header=None), pd.DataFrame), pd.DataFrame)
     check(
         assert_type(
@@ -969,7 +974,10 @@ def test_read_table(tmp_path: Path) -> None:
         assert_type(read_table(path_str, sep=None, engine="python"), DataFrame),
         DataFrame,
     )
-    check(assert_type(read_table(path_str, delimiter="\t"), DataFrame), DataFrame)
+    check(
+        assert_type(read_table(path_str, delimiter=None, engine="python"), DataFrame),
+        DataFrame,
+    )
     check(assert_type(read_table(path_str, iterator=False), DataFrame), DataFrame)
     check(assert_type(read_table(path_str, chunksize=None), DataFrame), DataFrame)
     check(
