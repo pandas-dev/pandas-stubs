@@ -666,6 +666,13 @@ def test_parquet(tmp_path: Path) -> None:
     check(assert_type(DF.to_parquet(), bytes), bytes)
     check(assert_type(read_parquet(path_str), DataFrame), DataFrame)
     check(assert_type(read_parquet(path_str, "pyarrow"), DataFrame), DataFrame)
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        match="engine='auto' is deprecated",
+        lower="3.0.99",
+        upper="3.99.99",
+    ):
+        check(assert_type(read_parquet(path_str, "auto"), DataFrame), DataFrame)
     check(
         assert_type(
             read_parquet(

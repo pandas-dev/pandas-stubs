@@ -396,7 +396,6 @@ pandas.io.formats.style_render.StylerRenderer.columns
 pandas.io.formats.style_render.StylerRenderer.index
 pandas.io.json._table_schema.build_table_schema
 pandas.io.orc.read_orc
-pandas.io.parquet.read_parquet
 pandas.io.parsers.readers.read_csv
 pandas.io.parsers.readers.read_table
 pandas.io.pytables.TableIterator.__init__
