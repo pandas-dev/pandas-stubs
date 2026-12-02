@@ -126,8 +126,7 @@ def pytest_warns_bounded(
     Version conditional pytest.warns context manager
 
     Returns a context manager that will raise an error if
-    the warning is not issued when pandas version is
-    between the lower and upper version given (bounds are excluded).
+    the warning is not issued when ``lower <= version < upper``.
 
     Parameters
     ----------
@@ -136,9 +135,10 @@ def pytest_warns_bounded(
     match : str
         The string to match in the warning message.
     lower : str, optional
-        The lower bound of the version to check for the warning.
+        The first release that emits the warning (inclusive).
     upper : str, optional
-        The upper bound of the version to check for the warning.
+        The release that removes or changes the warning (exclusive);
+        ``"4.0.0"`` for ``Pandas4Warning``.
     version_str: str, optional
         The version string to use.  If None, then uses the pandas version.
         Can be used to check a python version as well
@@ -148,25 +148,17 @@ def pytest_warns_bounded(
 
     Notes
     -----
-    The lower and upper bounds are exclusive so that a pytest.warns context
-    manager is returned if lower < version_str < upper.
+    The bounds are compared against the base version, so that development
+    builds and release candidates count as the release they lead to
+    (``3.2.0.dev0`` and ``3.2.0rc1`` count as ``3.2.0``).
 
     Examples
     --------
-    with pytest_warns_bounded(UserWarning, match="foo", lower="1.2.99"):
-        # Versions 1.3.0 and above will raise an error
-        # if the warning is not issued
-        pass
-
-    with pytest_warns_bounded(UserWarning, match="foo", upper="1.5.99"):
-        # Versions 1.6.0 and below will raise an error
-        # if the warning is not issued
-        pass
-
     with pytest_warns_bounded(
-        UserWarning, match="foo", lower="1.2.99", upper="1.5.99"
+        Pandas4Warning, match="foo", lower="3.1.0", upper="4.0.0"
     ):
-        # Versions between 1.3.x and 1.5.x will raise an error
+        # Versions 3.1.0 up to, but excluding, 4.0.0 will raise an error
+        # if the warning is not issued
         pass
 
     with pytest_warns_bounded(
@@ -178,21 +170,20 @@ def pytest_warns_bounded(
         pass
 
     with pytest_warns_bounded(
-        UserWarning, match="foo", lower="1.2.99", upper="1.5.99",
+        Pandas4Warning, match="foo", lower="3.1.0", upper="4.0.0",
         upper_exception=AttributeError
     ):
-        # Versions between 1.3.x and 1.5.x will raise an error
-        # Above 1.5.x, we expect an `AttributeError` to be raised
+        # Versions 3.1.0 up to, but excluding, 4.0.0 will raise an error
+        # From 4.0.0 on, we expect an `AttributeError` to be raised
         pass
 
     """
     lb = Version("0.0.0") if lower is None else Version(lower)
     ub = Version("9999.0.0") if upper is None else Version(upper)
-    if version_str is None:
-        current = Version(pd.__version__)
-    else:
-        current = Version(version_str)
-    return pytest_warns_conditioned(warning, match, lb < current < ub, upper_exception)
+    current = Version(pd.__version__ if version_str is None else version_str)
+    return pytest_warns_conditioned(
+        warning, match, lb <= Version(current.base_version) < ub, upper_exception
+    )
 
 
 def pytest_warns_conditioned(
@@ -218,7 +209,7 @@ def pytest_warns_complex_pandas4() -> AbstractContextManager[Any]:
     return pytest_warns_bounded(
         Pandas4Warning,
         r"deprecated on complex data",
-        lower="3.1.99",
+        lower="3.2.0",
     )
 
 
@@ -226,7 +217,7 @@ def pytest_warns_dt_alias_pandas4() -> AbstractContextManager[Any]:
     return pytest_warns_bounded(
         Pandas4Warning,
         "is deprecated and will be removed in a future version.",
-        upper="3.99.99",
+        upper="4.0.0",
         upper_exception=AttributeError,
     )
 
@@ -235,7 +226,7 @@ def pytest_warns_inplace_pandas4(
     cls: Literal["Series", "DataFrame"],
 ) -> AbstractContextManager[Any]:
     return pytest_warns_bounded(
-        Pandas4Warning, f"The inplace keyword in {cls}", upper="3.99"
+        Pandas4Warning, f"The inplace keyword in {cls}", upper="4.0.0"
     )
 
 
@@ -243,7 +234,7 @@ def pytest_warns_listlike_pandas4(
     kind: Literal["tuple", "range"],
 ) -> AbstractContextManager[Any]:
     return pytest_warns_bounded(
-        Pandas4Warning, f"Operation with {kind} is deprecated", upper="3.99.99"
+        Pandas4Warning, f"Operation with {kind} is deprecated", upper="4.0.0"
     )
 
 

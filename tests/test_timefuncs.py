@@ -369,7 +369,7 @@ def test_series_dt_accessors() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         "return a BaseOffset object instead of a string from Series.dt.freq",
-        upper="3.99.99",
+        upper="4.0.0",
     ):
         check(assert_type(s0.dt.freq, str | None), str)
 
@@ -561,7 +561,7 @@ def test_series_dt_accessors() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         "The behavior of TimedeltaProperties.to_pytimedelta is deprecated",
-        upper="3.99.99",
+        upper="4.0.0",
     ):
         check(
             assert_type(s2.dt.to_pytimedelta(), np_1darray_object),
