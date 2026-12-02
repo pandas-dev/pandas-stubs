@@ -16,7 +16,8 @@ Instructions for working with the code are found here:
 ## Issues and discussions
 
 - To work on an unassigned issue, post a comment that is only `/take`; you are assigned. Comment `/untake` to release it; this does not work while you have an open PR for that issue.
-- A contributor can hold at most 2 open issues at a time; organization members and repository collaborators are exempt. Issues labeled `Needs Discussion`, `Needs Info` or `Closing Candidate` cannot be taken until the label is removed.
+- A contributor can hold at most 2 open issues at a time. Issues labeled `Needs Discussion`, `Needs Info` or `Closing Candidate` cannot be taken until the label is removed.
+- Organization members and repository collaborators are exempt from the limit of 2 and from the open-PR check of `/untake`.
 - Assignments are not released automatically. If you stop working on an issue, `/untake` it so that someone else can `/take` it.
 - We review code, not plans. Post a plan only when a maintainer asks for one.
 - Comment on an issue when you add something new: a reproducer, a measured type-checker or runtime result, or a link to your PR. Comments that restate the issue or ask for general guidance may go unanswered.
