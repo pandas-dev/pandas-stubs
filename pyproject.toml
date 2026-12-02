@@ -34,7 +34,7 @@ Documentation = "https://pandas.pydata.org/pandas-docs/stable"
 dev = [
   # TODO: lift the cap once mypy 2.5 accepts the reflected-operand `Never` overloads
   "mypy>=2.2.0,<2.5",
-  "pandas==3.1.0",
+  "pandas==3.1.2",
   "numpy>=2.5.2;python_version>='3.12'",
   "pyarrow>=10.0.1",
   "pytest>=8.4.2",
