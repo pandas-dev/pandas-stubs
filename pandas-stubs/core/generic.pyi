@@ -29,6 +29,7 @@ from pandas.core.series import Series
 from sqlalchemy.engine import Connectable
 from sqlalchemy.sql.type_api import TypeEngineMixin
 
+from pandas._libs.lib import NoDefault
 from pandas._typing import (
     Axis,
     CompressionOptions,
@@ -143,7 +144,7 @@ class NDFrame:
         index: _bool = ...,
         min_itemsize: int | dict[HashableT1, int] | None = ...,
         nan_rep: _str | None = ...,
-        dropna: _bool | None = ...,
+        dropna: _bool | NoDefault | None = ...,
         data_columns: Literal[True] | list[HashableT2] | None = ...,
         errors: OpenFileErrors = ...,
         encoding: _str = ...,
@@ -459,11 +460,11 @@ class NDFrame:
     @final
     def convert_dtypes(
         self,
-        infer_objects: _bool = True,
-        convert_string: _bool = True,
-        convert_integer: _bool = True,
-        convert_boolean: _bool = True,
-        convert_floating: _bool = True,
+        infer_objects: _bool | NoDefault = ...,
+        convert_string: _bool | NoDefault = ...,
+        convert_integer: _bool | NoDefault = ...,
+        convert_boolean: _bool | NoDefault = ...,
+        convert_floating: _bool | NoDefault = ...,
         dtype_backend: DtypeBackend = "numpy_nullable",
     ) -> Self: ...
     @final

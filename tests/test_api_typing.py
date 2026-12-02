@@ -160,7 +160,11 @@ def test_json_reader(tmp_path: Path) -> None:
         check(gb, JsonReader)
 
     path_str = str(tmp_path / str(uuid.uuid4()))
-    check(assert_type(df.to_json(path_str), None), type(None))
+    # TODO: zubanls/zuban#693
+    check(
+        assert_type(df.to_json(path_str), None),  # zuban: ignore[func-returns-value]
+        type(None),
+    )
     json_reader = read_json(path_str, chunksize=1, lines=True)
     f1(json_reader)
     json_reader.close()
