@@ -21,8 +21,9 @@ but follow a convention of suggesting best recommended practices for using panda
 The stubs are likely incomplete in terms of covering the published API of pandas.
 
 The stubs are tested with [mypy](http://mypy-lang.org/),
-[pyright](https://github.com/microsoft/pyright#readme) and
-[pyrefly](https://pyrefly.org/), and are currently shipped with the Visual Studio Code extension
+[pyright](https://github.com/microsoft/pyright#readme),
+[pyrefly](https://pyrefly.org/), [ty](https://docs.astral.sh/ty/) and
+[zuban](https://zubanls.com/), and are currently shipped with the Visual Studio Code extension
 [pylance](https://github.com/microsoft/pylance-release#readme).
 
 ## Usage
@@ -47,7 +48,7 @@ mypy round.py
 we get the following error message:
 
 ```text
-round.py:6: error: Argument "decimals" to "round" of "DataFrame" has incompatible type "DataFrame"; expected "Union[int, Dict[Any, Any], Series]"  [arg-type]
+round.py:6: error: Argument "decimals" to "round" of "DataFrame" has incompatible type "DataFrame"; expected "int | dict[Any, Any] | Series[Any]"  [arg-type]
 Found 1 error in 1 file (checked 1 source file)
 ```
 
@@ -60,11 +61,11 @@ pyright round.py
 you get the following error message:
 
 ```text
- round.py:6:40 - error: Argument of type "DataFrame" cannot be assigned to parameter "decimals" of type "int | Dict[Unknown, Unknown] | Series[Unknown]" in function "round"
-    Type "DataFrame" cannot be assigned to type "int | Dict[Unknown, Unknown] | Series[Unknown]"
-      "DataFrame" is incompatible with "int"
-      "DataFrame" is incompatible with "Dict[Unknown, Unknown]"
-      "DataFrame" is incompatible with "Series[Unknown]" (reportGeneralTypeIssues)
+ round.py:6:40 - error: Argument of type "DataFrame" cannot be assigned to parameter "decimals" of type "int | dict[Any, Any] | Series[Any]" in function "round"
+    Type "DataFrame" is not assignable to type "int | dict[Any, Any] | Series[Any]"
+      "DataFrame" is not assignable to "int"
+      "DataFrame" is not assignable to "dict[Any, Any]"
+      "DataFrame" is not assignable to "Series[Any]" (reportArgumentType)
 ```
 
 And after confirming with the [docs](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.round.html)
@@ -89,16 +90,14 @@ public visibility.
 - **No strict dependency**: `pandas-stubs` does **not** enforce a dependency on a specific pandas version. This allows you to use newer stubs with older pandas versions for forward compatibility.
 - **Recommended usage**:
   - Use the **latest `pandas-stubs`** to catch deprecations and API changes early, even if your pandas version is older.
-  - If you **pin pandas**, pin `pandas-stubs` to the **same major/minor version** (e.g., `pandas==2.3.3` → `pandas-stubs==2.3.3.*`) to avoid inconsistencies.
+  - If you **pin pandas**, pin `pandas-stubs` to the **same `x.y.z` version** (e.g., `pandas==2.3.3` → `pandas-stubs==2.3.3.*`) to avoid inconsistencies.
 - **Why?**
   The stubs help you write code compatible with future pandas versions. Type checkers will flag deprecated or removed APIs based on the pandas version the stubs were tested against.
 
 > [!NOTE]
 >
-> Using a newer version of the stubs in conjunction with an older version of pandas
-> - Will cause type checkers to allow you to see which APIs will be deprecated or removed in a future version
-> - Will cause type checkers to consider code to be acceptable that uses newer or changed API's in current versions of pandas, such that the code would fail at runtime with an older version of
->   pandas
+> With newer stubs and an older pandas, type checkers also accept code that uses newer
+> or changed APIs, which then fails at runtime.
 
 
 ## Where to get it
@@ -141,7 +140,7 @@ pip install 'poetry>=2.0'
 - Install the project dependencies
 
 ```sh
-poetry update -vvv
+poetry update
 ```
 
 - Build and install the distribution
@@ -155,13 +154,9 @@ poetry run poe install_dist
 
 [BSD 3](LICENSE)
 
-## Documentation
-
-Documentation is a work-in-progress.
-
 ## Background
 
-These stubs are the result of a strategic effort led by the core pandas team to integrate [Microsoft type stub repository](https://github.com/microsoft/python-type-stubs) with the [VirtusLabs pandas_stubs repository](https://github.com/VirtusLab/pandas-stubs).
+These stubs are the result of a strategic effort led by the core pandas team to integrate [Microsoft type stub repository](https://github.com/microsoft/python-type-stubs) with the [VirtusLab pandas-stubs repository](https://github.com/VirtusLab/pandas-stubs).
 
 These stubs were initially forked from the Microsoft project at <https://github.com/microsoft/python-type-stubs> as of [this commit](https://github.com/microsoft/python-type-stubs/tree/6b800063bde687cd1846122431e2a729a9de625a).
 
@@ -169,9 +164,9 @@ We are indebted to Microsoft and that project for providing the initial set of p
 
 ## Differences between type declarations in pandas and pandas-stubs
 
-The <https://github.com/pandas-dev/pandas/> project has type declarations for some parts of pandas, both for the internal and public API's.  Those type declarations are used to make sure that the pandas code is _internally_ consistent.
+The <https://github.com/pandas-dev/pandas/> project has type declarations for some parts of pandas, both for the internal and public APIs.  Those type declarations are used to make sure that the pandas code is _internally_ consistent.
 
-The <https://github.com/pandas-dev/pandas-stubs/> project provides type declarations for the pandas _public_ API.  The philosophy of these stubs can be found at <https://github.com/pandas-dev/pandas-stubs/blob/main/docs/philosophy.md/>. While it would be ideal if the `pyi` files in this project would be part of the `pandas` distribution, this would require consistency between the internal type declarations and the public declarations, and the scope of a project to create that consistency is quite large.  That is a long term goal.  Finally, another goal is to do more frequent releases of the pandas-stubs than is done for pandas, in order to make the stubs more useful.
+The <https://github.com/pandas-dev/pandas-stubs/> project provides type declarations for the pandas _public_ API.  The philosophy of these stubs can be found at <https://github.com/pandas-dev/pandas-stubs/blob/main/docs/philosophy.md>. While it would be ideal if the `pyi` files in this project would be part of the `pandas` distribution, this would require consistency between the internal type declarations and the public declarations, and the scope of a project to create that consistency is quite large.  That is a long term goal.  Finally, another goal is to do more frequent releases of the pandas-stubs than is done for pandas, in order to make the stubs more useful.
 
 If issues are found with the public stubs, pull requests to correct those issues are welcome.  In addition, pull requests on the pandas repository to fix the same issue are welcome there as well.  However, since the goals of typing in the two projects are different (internal consistency vs. public usage), it may be a challenge to create consistent type declarations across both projects.  See <https://pandas.pydata.org/docs/development/contributing_codebase.html#type-hints> for a discussion of typing standards used within the pandas code.
 
