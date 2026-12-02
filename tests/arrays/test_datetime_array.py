@@ -222,11 +222,14 @@ def test_construction_dtype(
         assert_type(pd.array([], "<M8[ms]"), DatetimeArray)
         assert_type(pd.array([], "<M8[us]"), DatetimeArray)
         assert_type(pd.array([], "<M8[ns]"), DatetimeArray)
-        assert_type(  # zuban: ignore[assert-type]
-            pd.array([], np.dtype("<M8[ns]")), DatetimeArray
+        # numpy < 2.5: zuban infers dtype[float64] here (zubanls/zuban#627)
+        assert_type(  # zuban: ignore[misc]
+            pd.array([], np.dtype("<M8[ns]")),  # zuban: ignore[arg-type]
+            DatetimeArray,
         )
-        assert_type(  # zuban: ignore[assert-type]
-            pd.array([], np.dtype("datetime64[ns]")), DatetimeArray
+        assert_type(  # zuban: ignore[misc]
+            pd.array([], np.dtype("datetime64[ns]")),  # zuban: ignore[arg-type]
+            DatetimeArray,
         )
 
     if TYPE_CHECKING_INVALID_USAGE:
