@@ -233,7 +233,7 @@ jobs:
             if (context.payload.comment.body.trim() !== '/untake') return;
             const msg = (name, vars) => process.env[name].replace(
               /{(\w+)}/g, (_, key) => ({ docs: process.env.DOCS_URL, ...vars })[key]);
-            // Avoid race condition between two different `/take` submissions
+            // Re-read the issue: a concurrent `/take` or `/untake` may have changed it
             const { data: issue } = await github.rest.issues.get({
               owner: context.repo.owner, repo: context.repo.repo, issue_number: context.payload.issue.number,
             });
