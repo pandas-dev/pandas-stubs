@@ -1,6 +1,6 @@
 [project]
 name = "pandas-stubs"
-version = "3.1.0.261029"
+version = "3.1.2.261202"
 description = "Type annotations for pandas"
 authors = [{name = "The Pandas Development Team", email = "pandas-dev@python.org"}]
 license = "BSD-3-Clause"
