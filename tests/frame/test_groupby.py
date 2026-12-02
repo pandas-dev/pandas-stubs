@@ -465,7 +465,7 @@ def test_groupby_series_methods() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         "GroupBy.nth",
-        upper="3.99",
+        upper="4.0.0",
     ):
         check(assert_type(gb.nth[0, 1, 2], pd.DataFrame | pd.Series), pd.Series)
     check(assert_type(gb.nth((0, 1, 2)), pd.DataFrame | pd.Series), pd.Series)

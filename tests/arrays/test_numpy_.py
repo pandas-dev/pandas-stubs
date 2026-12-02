@@ -99,8 +99,8 @@ def test_construction_dtype(
         with pytest_warns_bounded(
             Pandas4Warning,
             r"Passing a compound \(structured or void\) dtype to pd\.array is deprecated",
-            lower="3.1.99",
-            upper="3.99.99",
+            lower="3.2.0",
+            upper="4.0.0",
         ):
             check(
                 assert_type(pd.array([b"1"], dtype=dtype), NumpyExtensionArray),

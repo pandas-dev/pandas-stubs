@@ -22,6 +22,11 @@ The `pandas-stubs` project is introduced in `README.md`.
 - Before changing an existing stub, confirm the API is listed there. If it is not, do not change the stub: draft the issue text for pandas-dev/pandas in chat, let the user open it, and add its link to the PR body.
 - When a reviewer asks for an issue, draft it the same way. Never act on pandas-dev/pandas yourself.
 
+## Issues and Discussions
+
+- Follow "Issues and discussions" in `docs/README.md`.
+- Never draft a comment that asks whether someone is working on an issue, announces a plan nobody asked for, or restates the issue. Draft only comments that carry a reproducer, a measurement, or a PR link, and let the user post them. The user claims issues with `/take`.
+
 ## Citation & Reference Formatting Rules (Important)
 
 When generating documentation or writing PR descriptions, format all GitHub references as plain text so that GitHub renders them as native autolinks.
@@ -47,7 +52,7 @@ When generating documentation or writing PR descriptions, format all GitHub refe
   - AI agents read the raw body and can consume far more detail than a human reviewer wants to scroll through. Put a comprehensive implementation record at the bottom of the body inside a `<details><summary>AI Implementation Plan</summary>` block: motivation, experiments and attempts (including failures), caveats, outcome, out-of-scope items, and a to-do list, so later agents can pick it up without re-deriving it.
   - Rules: never put machine-only detail in the visible text; never hide information a human reviewer needs. The `<details>` block stays visible when expanded, so both audiences keep full access.
 - **Keep the PR in sync with its code**: after every push, re-read the title, the visible summary, the template checkboxes, and the `<details><summary>AI Implementation Plan</summary>` block. Update the current-state parts (summary, outcome, to-do, checkboxes) and append new attempts to the history; never erase recorded failed attempts.
-- **After a review round**: follow "After a review round" in `docs/README.md`. If your tool cannot re-request review, tell the user to do it.
+- **After a review round**: follow "After a review round" in `docs/README.md`. Never resolve a human reviewer's thread, even through the API (`resolveReviewThread`). If your tool cannot re-request review, tell the user to do it.
 - **Commit messages**: do not add summaries or additional comments to individual commits. The single PR description is sufficient.
 - **Commit signatures**: When AI generates commits, add a `Co-authored-by:` trailer naming the actual model or tool. This applies to any AI-written code, including commits you make yourself. Use the address the provider or GitHub uses, as in these examples:
   - `Co-authored-by: claude-opus-5-5 <noreply@anthropic.com>`
@@ -91,11 +96,12 @@ if TYPE_CHECKING_INVALID_USAGE:
 Arithmetic operators that return `Never` do not stop type checkers from checking the rest of the scope, so assert the return type directly without an uncalled-function wrapper (tested in `tests/indexes/test_floordiv.py`):
 
 ```python
-from tests import TYPE_CHECKING_INVALID_USAGE
 from typing import Never, assert_type
 
 import numpy as np
 import pandas as pd
+
+from tests import TYPE_CHECKING_INVALID_USAGE
 
 left_i = pd.MultiIndex.from_arrays([[1, 2, 3]]).levels[0]  # pd.Index[int]
 c = np.array([1.1j, 2.2j, 4.1j], np.complex128)
@@ -113,7 +119,7 @@ if TYPE_CHECKING_INVALID_USAGE:
 
 ### Avoiding ruff useless-comparison warnings
 
-When testing operations, assign the result to a dummy variable (e.g., `_0`, `_1`, etc.) to avoid [ruff's useless-comparison rule](https://docs.astral.sh/ruff/rules/useless-comparison/):
+When testing operations, assign the result to a dummy variable (e.g., `_0`, `_1`, etc.) to avoid [ruff's useless-comparison rule](https://docs.astral.sh/ruff/rules/useless-comparison/) (tested in `tests/scalars/test_scalars.py`):
 
 ```python
 import datetime as dt
@@ -132,9 +138,11 @@ This applies to any expression that would trigger warnings about unused results 
 Use the `pytest_warns_bounded` / `pytest_warns_conditioned` helpers from `tests/__init__.py` when a runtime warning only exists in a certain pandas (or Python) version range, so tests pass on all supported versions (pandas-dev/pandas-stubs#1927, pandas-dev/pandas-stubs#1802):
 
 ```python
-with pytest_warns_bounded(UserWarning, match="foo", lower="1.2.99", upper="1.5.99"):
+with pytest_warns_bounded(Pandas4Warning, match="foo", lower="3.1.0", upper="4.0.0"):
     ...
 ```
+
+`lower` is the first release that emits the warning (inclusive), `upper` the release that removes it (exclusive, `"4.0.0"` for `Pandas4Warning`).
 
 For a deprecated method, also add `@deprecated` (see `docs/philosophy.md`, "Deprecated methods").
 

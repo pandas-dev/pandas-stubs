@@ -350,8 +350,21 @@ def test_boxplot(close_figures: None) -> None:
 
 
 def test_reg_dereg(close_figures: None) -> None:
-    check(assert_type(register_matplotlib_converters(), None), type(None))
-    check(assert_type(deregister_matplotlib_converters(), None), type(None))
+    # TODO: zubanls/zuban#693
+    check(
+        assert_type(
+            register_matplotlib_converters(),  # zuban: ignore[func-returns-value]
+            None,
+        ),
+        type(None),
+    )
+    check(
+        assert_type(
+            deregister_matplotlib_converters(),  # zuban: ignore[func-returns-value]
+            None,
+        ),
+        type(None),
+    )
 
 
 def test_lag_plot(close_figures: None) -> None:
