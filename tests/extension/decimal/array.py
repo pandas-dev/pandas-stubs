@@ -179,6 +179,7 @@ class DecimalArray(OpsMixin, ExtensionArray):
             result = cast(
                 np_1darray,
                 np.asarray(
+                    # numpy < 2.5: zuban cannot infer x here (zubanls/zuban#627)
                     [round(x, decimals) for x in result]  # zuban: ignore[var-annotated]
                 ),
             )
