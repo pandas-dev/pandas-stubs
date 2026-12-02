@@ -267,6 +267,10 @@ def test_types_filter() -> None:
     check(assert_type(s.filter(items=["cow"]), "pd.Series[int]"), pd.Series, np.integer)
     check(assert_type(s.filter(regex="co.*"), "pd.Series[int]"), pd.Series, np.integer)
     check(assert_type(s.filter(like="al"), "pd.Series[int]"), pd.Series, np.integer)
+    result = assert_type(
+        s.filter(cond=lambda values: values > 2, na="raise"), "pd.Series[int]"
+    )
+    assert result.equals(s.iloc[2:])
 
 
 def test_types_setting() -> None:
