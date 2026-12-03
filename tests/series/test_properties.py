@@ -1,15 +1,14 @@
 import datetime as dt
 from typing import (
     TYPE_CHECKING,
+    Any,
     assert_type,
 )
-from typing import Any  # noqa: F401
 
 import numpy as np
 import pandas as pd
 from pandas.api.typing.aliases import TimeUnit
 from pandas.core.indexes.accessors import (
-    CombinedDatetimelikeProperties,
     DatetimeProperties,
     PeriodProperties,
     TimedeltaProperties,
@@ -27,53 +26,66 @@ from tests import (
 from tests._typing import np_1darray_object
 
 if TYPE_CHECKING:
-    from pandas.core.indexes.accessors import TimestampProperties  # noqa: F401
+    from pandas.core.indexes.accessors import SeriesDtProperties  # noqa: F401
 
 
 def test_property_dt() -> None:
     """Test the Series.dt property"""
     check(
-        assert_type(pd.Series([pd.Timestamp(2025, 9, 28)]).dt, "TimestampProperties"),
+        assert_type(
+            pd.Series([pd.Timestamp(2025, 9, 28)]).dt,
+            "SeriesDtProperties[pd.Timestamp]",
+        ),
         DatetimeProperties,
     )
     check(
-        assert_type(pd.Series([pd.Timedelta(1, "s")]).dt, TimedeltaProperties),
+        assert_type(
+            pd.Series([pd.Timedelta(1, "s")]).dt, "SeriesDtProperties[pd.Timedelta]"
+        ),
         TimedeltaProperties,
     )
     check(
         assert_type(
             pd.period_range(start="2022-06-01", periods=10).to_series().dt,
-            "PeriodProperties[Any]",
+            "SeriesDtProperties[pd.Period]",
         ),
         PeriodProperties,
     )
 
     df = pd.DataFrame({"ts": [pd.Timestamp(2025, 12, 6)], "td": [pd.Timedelta(1, "s")]})
-    # TODO: pandas-dev/pandas-stubs#1987: fix Series[Any].dt accessor inference
-    # and remove both assert-type and unknown-attribute-access suppressions.
     check(
-        assert_type(df["ts"].dt, CombinedDatetimelikeProperties),  # type: ignore[assert-type] # pyrefly: ignore[assert-type,unknown-attribute-access] # ty: ignore[type-assertion-failure]
+        assert_type(df["ts"].dt, "SeriesDtProperties[Any]"),
         DatetimeProperties,
     )
     check(
-        assert_type(df["td"].dt, CombinedDatetimelikeProperties),  # type: ignore[assert-type] # pyrefly: ignore[assert-type,unknown-attribute-access] # ty: ignore[type-assertion-failure]
+        assert_type(df["td"].dt, "SeriesDtProperties[Any]"),
         TimedeltaProperties,
     )
 
     check(
-        assert_type(df["ts"].dt.year, "pd.Series[int]"),  # type: ignore[assert-type] # pyrefly: ignore[assert-type,unknown-attribute-access] # ty: ignore[type-assertion-failure]
+        assert_type(df["ts"].dt.year, "pd.Series[int]"),
         pd.Series,
         np.integer,
     )
     check(
-        assert_type(df["td"].dt.total_seconds(), "pd.Series[float]"),  # type: ignore[assert-type] # pyrefly: ignore[assert-type,unknown-attribute-access] # ty: ignore[type-assertion-failure]
+        assert_type(df["td"].dt.total_seconds(), "pd.Series[float]"),
         pd.Series,
         np.floating,
     )
+    check(
+        assert_type(df["ts"].dt.ceil("D"), "pd.Series[Any]"),
+        pd.Series,
+        pd.Timestamp,
+    )
+    df_p = pd.DataFrame({"p": pd.period_range(start="2022-06-01", periods=2)})
+    check(assert_type(df_p["p"].dt.freq, Any), pd.offsets.BaseOffset)
 
     if TYPE_CHECKING_INVALID_USAGE:
-        _0 = pd.Series([1]).dt  # type: ignore[arg-type] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[no-matching-overload] # ty: ignore[invalid-attribute-access]
-        _1 = pd.Series(["2025-01-01"]).dt  # type: ignore[arg-type] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[no-matching-overload] # ty: ignore[invalid-attribute-access]
+        _0 = pd.Series([1]).dt  # type: ignore[type-var] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[bad-specialization] # ty: ignore[invalid-attribute-access]
+        _1 = pd.Series(["2025-01-01"]).dt  # type: ignore[type-var] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[bad-specialization] # ty: ignore[invalid-attribute-access]
+        _2 = pd.Series([pd.Timedelta(1, "s")]).dt.year  # type: ignore[misc] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-attribute-access]
+        _3 = pd.Series([pd.Timestamp(2025, 9, 28)]).dt.total_seconds()  # type: ignore[misc] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        _4 = pd.period_range(start="2022-06-01", periods=10).to_series().dt.ceil("D")  # type: ignore[misc] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
 
 def test_series_dt_accessors() -> None:

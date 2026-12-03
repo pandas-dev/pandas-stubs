@@ -1,3 +1,4 @@
+import datetime as dt
 from datetime import (
     date,
     time,
@@ -376,21 +377,6 @@ class CombinedDatetimelikeProperties(
     _PeriodProperties[Series[Timestamp], Series[int], Series[str], Series[Period]],
 ): ...
 
-@type_check_only
-class TimestampProperties(
-    DatetimeProperties[
-        Series[int],
-        Series[bool],
-        Series[Timestamp],
-        Series[date],
-        Series[time],
-        str,
-        Series[Timestamp],
-        Series[str],
-        Series[Period],
-    ]
-): ...
-
 class DatetimeIndexProperties(
     Properties,
     _DatetimeNoTZProperties[
@@ -425,24 +411,212 @@ class TimedeltaIndexProperties(
     _DatetimeRoundingMethods[TimedeltaIndex],
 ): ...
 
+_DtS = TypeVar("_DtS", bound=Timestamp | Timedelta | Period)
+
+# Without the `Never` overload, pyright takes the first match for `Series[Any].dt.freq`
+# (microsoft/pyright#12091); the other checkers already infer `Any`.
+@type_check_only
+class _DtFreqDescriptor:
+    @overload
+    def __get__(
+        self,
+        instance: SeriesDtProperties[Never],
+        owner: type[SeriesDtProperties[Any]],
+        /,
+    ) -> Any: ...
+    @overload
+    def __get__(
+        self,
+        instance: SeriesDtProperties[Period],
+        owner: type[SeriesDtProperties[Any]],
+        /,
+    ) -> BaseOffset | None: ...
+    @overload
+    def __get__(
+        self,
+        instance: SeriesDtProperties[Timestamp] | SeriesDtProperties[Timedelta],
+        owner: type[SeriesDtProperties[Any]],
+        /,
+    ) -> str | None: ...
+
+# Like SeriesStringMethods: each member's `self` names the dtypes that have it,
+# so `Series[Any].dt` is checked leniently and needs no `Series[Never]` overload.
+@type_check_only
+class SeriesDtProperties(Properties, Generic[_DtS]):
+    @property
+    def year(
+        self: SeriesDtProperties[Timestamp] | SeriesDtProperties[Period],
+    ) -> Series[int]: ...
+    @property
+    def month(
+        self: SeriesDtProperties[Timestamp] | SeriesDtProperties[Period],
+    ) -> Series[int]: ...
+    @property
+    def day(
+        self: SeriesDtProperties[Timestamp] | SeriesDtProperties[Period],
+    ) -> Series[int]: ...
+    @property
+    def hour(
+        self: SeriesDtProperties[Timestamp] | SeriesDtProperties[Period],
+    ) -> Series[int]: ...
+    @property
+    def minute(
+        self: SeriesDtProperties[Timestamp] | SeriesDtProperties[Period],
+    ) -> Series[int]: ...
+    @property
+    def second(
+        self: SeriesDtProperties[Timestamp] | SeriesDtProperties[Period],
+    ) -> Series[int]: ...
+    # TODO: remove weekday once pandas removes it; use day_of_week (pandas-dev/pandas#12816)
+    @property
+    def weekday(
+        self: SeriesDtProperties[Timestamp] | SeriesDtProperties[Period],
+    ) -> Series[int]: ...
+    # TODO: remove dayofweek once pandas removes it; use day_of_week (pandas-dev/pandas#64729)
+    @property
+    def dayofweek(
+        self: SeriesDtProperties[Timestamp] | SeriesDtProperties[Period],
+    ) -> Series[int]: ...
+    @property
+    def day_of_week(
+        self: SeriesDtProperties[Timestamp] | SeriesDtProperties[Period],
+    ) -> Series[int]: ...
+    # TODO: remove dayofyear once pandas removes it; use day_of_year (pandas-dev/pandas#64729)
+    @property
+    def dayofyear(
+        self: SeriesDtProperties[Timestamp] | SeriesDtProperties[Period],
+    ) -> Series[int]: ...
+    @property
+    def day_of_year(
+        self: SeriesDtProperties[Timestamp] | SeriesDtProperties[Period],
+    ) -> Series[int]: ...
+    @property
+    def quarter(
+        self: SeriesDtProperties[Timestamp] | SeriesDtProperties[Period],
+    ) -> Series[int]: ...
+    @property
+    def days_in_month(
+        self: SeriesDtProperties[Timestamp] | SeriesDtProperties[Period],
+    ) -> Series[int]: ...
+    # TODO: remove daysinmonth once pandas removes it; use days_in_month (pandas-dev/pandas#64729)
+    @property
+    def daysinmonth(
+        self: SeriesDtProperties[Timestamp] | SeriesDtProperties[Period],
+    ) -> Series[int]: ...
+    @property
+    def is_leap_year(
+        self: SeriesDtProperties[Timestamp] | SeriesDtProperties[Period],
+    ) -> Series[bool]: ...
+    def strftime(
+        self: SeriesDtProperties[Timestamp] | SeriesDtProperties[Period],
+        date_format: str,
+    ) -> Series[str]: ...
+    freq: _DtFreqDescriptor
+    @property
+    def microsecond(self: SeriesDtProperties[Timestamp]) -> Series[int]: ...
+    @property
+    def nanosecond(self: SeriesDtProperties[Timestamp]) -> Series[int]: ...
+    @property
+    def is_month_start(self: SeriesDtProperties[Timestamp]) -> Series[bool]: ...
+    @property
+    def is_month_end(self: SeriesDtProperties[Timestamp]) -> Series[bool]: ...
+    @property
+    def is_quarter_start(self: SeriesDtProperties[Timestamp]) -> Series[bool]: ...
+    @property
+    def is_quarter_end(self: SeriesDtProperties[Timestamp]) -> Series[bool]: ...
+    @property
+    def is_year_start(self: SeriesDtProperties[Timestamp]) -> Series[bool]: ...
+    @property
+    def is_year_end(self: SeriesDtProperties[Timestamp]) -> Series[bool]: ...
+    @property
+    def tz(self: SeriesDtProperties[Timestamp]) -> _tzinfo | None: ...
+    @property
+    def date(self: SeriesDtProperties[Timestamp]) -> Series[dt.date]: ...
+    @property
+    def time(self: SeriesDtProperties[Timestamp]) -> Series[dt.time]: ...
+    @property
+    def timetz(self: SeriesDtProperties[Timestamp]) -> Series[dt.time]: ...
+    def to_period(
+        self: SeriesDtProperties[Timestamp], freq: PeriodFrequency | None = None
+    ) -> Series[Period]: ...
+    def tz_localize(
+        self: SeriesDtProperties[Timestamp],
+        tz: TimeZones,
+        ambiguous: TimeAmbiguous = "raise",
+        nonexistent: TimeNonexistent = "raise",
+    ) -> Series[Timestamp]: ...
+    def tz_convert(
+        self: SeriesDtProperties[Timestamp], tz: TimeZones
+    ) -> Series[Timestamp]: ...
+    def normalize(self: SeriesDtProperties[Timestamp]) -> Series[Timestamp]: ...
+    def month_name(
+        self: SeriesDtProperties[Timestamp], locale: str | None = None
+    ) -> Series[str]: ...
+    def day_name(
+        self: SeriesDtProperties[Timestamp], locale: str | None = None
+    ) -> Series[str]: ...
+    def to_pydatetime(self: SeriesDtProperties[Timestamp]) -> Series: ...
+    def isocalendar(self: SeriesDtProperties[Timestamp]) -> DataFrame: ...
+    def round(
+        self: SeriesDtProperties[Timestamp] | SeriesDtProperties[Timedelta],
+        freq: Frequency | timedelta | None,
+        ambiguous: TimeAmbiguous = "raise",
+        nonexistent: TimeNonexistent = "raise",
+    ) -> Series[_DtS]: ...
+    def floor(
+        self: SeriesDtProperties[Timestamp] | SeriesDtProperties[Timedelta],
+        freq: Frequency | timedelta | None,
+        ambiguous: TimeAmbiguous = "raise",
+        nonexistent: TimeNonexistent = "raise",
+    ) -> Series[_DtS]: ...
+    def ceil(
+        self: SeriesDtProperties[Timestamp] | SeriesDtProperties[Timedelta],
+        freq: Frequency | timedelta | None,
+        ambiguous: TimeAmbiguous = "raise",
+        nonexistent: TimeNonexistent = "raise",
+    ) -> Series[_DtS]: ...
+    @property
+    def unit(
+        self: SeriesDtProperties[Timestamp] | SeriesDtProperties[Timedelta],
+    ) -> TimeUnit: ...
+    def as_unit(
+        self: SeriesDtProperties[Timestamp] | SeriesDtProperties[Timedelta],
+        unit: TimeUnit,
+    ) -> Series[_DtS]: ...
+    def to_pytimedelta(self: SeriesDtProperties[Timedelta]) -> np_1darray_object: ...
+    @property
+    def components(self: SeriesDtProperties[Timedelta]) -> DataFrame: ...
+    @property
+    def days(self: SeriesDtProperties[Timedelta]) -> Series[int]: ...
+    @property
+    def seconds(self: SeriesDtProperties[Timedelta]) -> Series[int]: ...
+    @property
+    def microseconds(self: SeriesDtProperties[Timedelta]) -> Series[int]: ...
+    @property
+    def nanoseconds(self: SeriesDtProperties[Timedelta]) -> Series[int]: ...
+    def total_seconds(self: SeriesDtProperties[Timedelta]) -> Series[float]: ...
+    @property
+    def start_time(self: SeriesDtProperties[Period]) -> Series[Timestamp]: ...
+    @property
+    def end_time(self: SeriesDtProperties[Period]) -> Series[Timestamp]: ...
+    @property
+    def qyear(self: SeriesDtProperties[Period]) -> Series[int]: ...
+    def to_timestamp(
+        self: SeriesDtProperties[Period],
+        freq: PeriodFrequency | None = None,
+        how: TimestampConvention = "start",
+    ) -> Series[Timestamp]: ...
+    def asfreq(
+        self: SeriesDtProperties[Period],
+        freq: PeriodFrequency | None = None,
+        how: Literal["E", "END", "FINISH", "S", "START", "BEGIN"] = "E",
+    ) -> Series[Period]: ...
+
 @type_check_only
 class DtDescriptor:
-    @overload
     def __get__(
-        self, instance: Series[Never], owner: type[Series], /
-    ) -> CombinedDatetimelikeProperties: ...
-    @overload
-    def __get__(
-        self, instance: Series[Timestamp], owner: type[Series], /
-    ) -> TimestampProperties: ...
-    @overload
-    def __get__(
-        self, instance: Series[Timedelta], owner: type[Series], /
-    ) -> TimedeltaProperties: ...
-    @overload
-    def __get__(
-        self, instance: Series[Period], owner: type[Series], /
-    ) -> PeriodProperties[Any]: ...
+        self, instance: Series[_DtS], owner: type[Series], /
+    ) -> SeriesDtProperties[_DtS]: ...
 
 @type_check_only
 class ArrayDescriptor:
