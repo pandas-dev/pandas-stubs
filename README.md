@@ -18,7 +18,7 @@ convention of providing stubs in a separate package, as specified in [PEP 561](h
 pandas.  In general, these stubs are narrower than what is possibly allowed by pandas,
 but follow a convention of suggesting best recommended practices for using pandas.
 
-The stubs are likely incomplete in terms of covering the published API of pandas.
+The stubs may not yet cover the entire published pandas API.
 
 The stubs are tested with [mypy](http://mypy-lang.org/),
 [pyright](https://github.com/microsoft/pyright#readme),
@@ -140,7 +140,7 @@ pip install 'poetry>=2.0'
 - Install the project dependencies
 
 ```sh
-poetry update
+poetry install
 ```
 
 - Build and install the distribution
@@ -158,7 +158,7 @@ poetry run poe install_dist
 
 These stubs are the result of a strategic effort led by the core pandas team to integrate [Microsoft type stub repository](https://github.com/microsoft/python-type-stubs) with the [VirtusLab pandas-stubs repository](https://github.com/VirtusLab/pandas-stubs).
 
-These stubs were initially forked from the Microsoft project at <https://github.com/microsoft/python-type-stubs> as of [this commit](https://github.com/microsoft/python-type-stubs/tree/6b800063bde687cd1846122431e2a729a9de625a).
+These stubs were originally forked from Microsoft's project at<https://github.com/microsoft/python-type-stubs> as of [this commit](https://github.com/microsoft/python-type-stubs/tree/6b800063bde687cd1846122431e2a729a9de625a).
 
 We are indebted to Microsoft and that project for providing the initial set of public type stubs.  We are also grateful for the original pandas-stubs project at <https://github.com/VirtusLab/pandas-stubs>, which created the framework for testing the stubs.
 
