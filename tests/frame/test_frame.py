@@ -4724,8 +4724,8 @@ def test_convert_dtypes_convert_floating() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="infer_objects keyword in DataFrame.convert_dtypes is deprecated",
-        lower="3.0.99",
-        upper="3.99.99",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(
             assert_type(df.convert_dtypes(infer_objects=False), pd.DataFrame),
@@ -4734,8 +4734,8 @@ def test_convert_dtypes_convert_floating() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="convert_string keyword in DataFrame.convert_dtypes is deprecated",
-        lower="3.0.99",
-        upper="3.99.99",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(
             assert_type(df.convert_dtypes(convert_string=False), pd.DataFrame),
@@ -4744,8 +4744,8 @@ def test_convert_dtypes_convert_floating() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="convert_integer keyword in DataFrame.convert_dtypes is deprecated",
-        lower="3.0.99",
-        upper="3.99.99",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(
             assert_type(df.convert_dtypes(convert_integer=False), pd.DataFrame),
@@ -4754,8 +4754,8 @@ def test_convert_dtypes_convert_floating() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="convert_boolean keyword in DataFrame.convert_dtypes is deprecated",
-        lower="3.0.99",
-        upper="3.99.99",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(
             assert_type(df.convert_dtypes(convert_boolean=False), pd.DataFrame),

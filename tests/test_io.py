@@ -376,8 +376,8 @@ def test_hdf(tmp_path: Path) -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="The 'dropna' keyword in HDFStore.put is deprecated",
-        lower="3.0.99",
-        upper="3.99.99",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(assert_type(DF.to_hdf(path_str, key="df", dropna=True), None), type(None))
 
@@ -393,15 +393,15 @@ def test_hdfstore(tmp_path: Path) -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="The default value of 'track_times' in HDFStore.put will change",
-        lower="3.0.99",
-        upper="3.99.99",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(assert_type(store.put("df5", DF), None), type(None))
     with pytest_warns_bounded(
         Pandas4Warning,
         match="The 'dropna' keyword in HDFStore.put is deprecated",
-        lower="3.0.99",
-        upper="3.99.99",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(
             assert_type(store.put("df3", DF, track_times=False, dropna=True), None),
@@ -410,8 +410,8 @@ def test_hdfstore(tmp_path: Path) -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="The 'dropna' keyword in HDFStore.append is deprecated",
-        lower="3.0.99",
-        upper="3.99.99",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(assert_type(store.append("df4", DF, dropna=True), None), type(None))
     check(assert_type(store.keys(), list[str]), list)
@@ -669,8 +669,8 @@ def test_parquet(tmp_path: Path) -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="engine='auto' is deprecated",
-        lower="3.0.99",
-        upper="3.99.99",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(assert_type(read_parquet(path_str, "auto"), DataFrame), DataFrame)
     check(
