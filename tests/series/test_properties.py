@@ -14,7 +14,6 @@ from pandas.core.arrays.interval import IntervalArray
 from pandas.core.arrays.timedeltas import TimedeltaArray
 from pandas.core.frame import DataFrame
 from pandas.core.indexes.accessors import (
-    CombinedDatetimelikeProperties,
     DatetimeProperties,
     PeriodProperties,
     TimedeltaProperties,
@@ -55,27 +54,13 @@ def test_property_dt() -> None:
     )
 
     df = DataFrame({"ts": [Timestamp(2025, 12, 6)], "td": [Timedelta(1, "s")]})
-    # TODO: pandas-dev/pandas-stubs#1987: fix Series[Any].dt accessor inference
-    # and remove both assert-type and unknown-attribute-access suppressions.
-    check(
-        assert_type(df["ts"].dt, CombinedDatetimelikeProperties),  # type: ignore[assert-type] # pyrefly: ignore[assert-type,unknown-attribute-access] # ty: ignore[type-assertion-failure]
-        DatetimeProperties,
-    )
-    check(
-        assert_type(df["td"].dt, CombinedDatetimelikeProperties),  # type: ignore[assert-type] # pyrefly: ignore[assert-type,unknown-attribute-access] # ty: ignore[type-assertion-failure]
-        TimedeltaProperties,
-    )
-
-    check(
-        assert_type(df["ts"].dt.year, "Series[int]"),  # type: ignore[assert-type] # pyrefly: ignore[assert-type,unknown-attribute-access] # ty: ignore[type-assertion-failure]
-        Series,
-        np.integer,
-    )
-    check(
-        assert_type(df["td"].dt.total_seconds(), "Series[float]"),  # type: ignore[assert-type] # pyrefly: ignore[assert-type,unknown-attribute-access] # ty: ignore[type-assertion-failure]
-        Series,
-        np.floating,
-    )
+    # `Series[Any].dt` is `CombinedDatetimelikeProperties` on pyright and `Any`
+    # elsewhere, so no `assert_type`; every checker accepts these uses.
+    check(df["ts"].dt, DatetimeProperties)
+    check(df["td"].dt, TimedeltaProperties)
+    check(df["ts"].dt.year, Series, np.integer)
+    check(df["ts"].dt.ceil("D"), Series, Timestamp)
+    check(df["td"].dt.total_seconds(), Series, np.floating)
 
     if TYPE_CHECKING_INVALID_USAGE:
         _0 = Series([1]).dt  # type: ignore[arg-type] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[no-matching-overload] # ty: ignore[invalid-attribute-access]
