@@ -52,6 +52,12 @@ from pandas.core.dtypes.dtypes import (
 )
 
 class Properties(PandasDelegate): ...
+class DatetimeProperties(Properties): ...
+class TimedeltaProperties(Properties): ...
+class PeriodProperties(Properties): ...
+class CombinedDatetimelikeProperties(
+    DatetimeProperties, TimedeltaProperties, PeriodProperties
+): ...
 
 _DTFieldOpsReturnType = TypeVar("_DTFieldOpsReturnType", bound=Series[int] | Index[int])
 
@@ -252,37 +258,6 @@ class _DatetimeNoTZProperties(
     ],
 ): ...
 
-class DatetimeProperties(
-    Properties,
-    _DatetimeNoTZProperties[
-        _DTFieldOpsReturnType,
-        _DTBoolOpsReturnType,
-        _DTTimestampTimedeltaReturnType,
-        _DTOtherOpsDateReturnType,
-        _DTOtherOpsTimeReturnType,
-        _DTFreqReturnType,
-        _DTNormalizeReturnType,
-        _DTStrKindReturnType,
-        _DTToPeriodReturnType,
-    ],
-    Generic[
-        _DTFieldOpsReturnType,
-        _DTBoolOpsReturnType,
-        _DTTimestampTimedeltaReturnType,
-        _DTOtherOpsDateReturnType,
-        _DTOtherOpsTimeReturnType,
-        _DTFreqReturnType,
-        _DTNormalizeReturnType,
-        _DTStrKindReturnType,
-        _DTToPeriodReturnType,
-    ],
-):
-    def to_pydatetime(self) -> Series: ...
-    def isocalendar(self) -> DataFrame: ...
-    @property
-    def unit(self) -> TimeUnit: ...
-    def as_unit(self, unit: TimeUnit) -> _DTTimestampTimedeltaReturnType: ...
-
 _TDNoRoundingMethodReturnType = TypeVar(
     "_TDNoRoundingMethodReturnType", bound=Series[int] | Index
 )
@@ -305,15 +280,6 @@ class _TimedeltaPropertiesNoRounding(
     @property
     def nanoseconds(self) -> _TDNoRoundingMethodReturnType: ...
     def total_seconds(self) -> _TDTotalSecondsReturnType: ...
-
-class TimedeltaProperties(
-    Properties,
-    _TimedeltaPropertiesNoRounding[Series[int], Series[float]],
-    _DatetimeRoundingMethods[Series[Timedelta]],
-):
-    @property
-    def unit(self) -> TimeUnit: ...
-    def as_unit(self, unit: TimeUnit) -> Series[Timedelta]: ...
 
 _PeriodDTReturnTypes = TypeVar(
     "_PeriodDTReturnTypes", bound=Series[Timestamp] | DatetimeIndex
@@ -353,28 +319,6 @@ class _PeriodProperties(
 class PeriodIndexFieldOps(
     _DayLikeFieldOps[Index[int]],
     _PeriodProperties[DatetimeIndex, Index[int], Index, PeriodIndex],
-): ...
-class PeriodProperties(
-    Properties,
-    _PeriodProperties[Series[Timestamp], Series[int], Series[str], Series[Period]],
-    _DatetimeFieldOps[Series[int]],
-    _IsLeapYearProperty[_DTBoolOpsReturnType],
-    _FreqProperty[BaseOffset],
-): ...
-class CombinedDatetimelikeProperties(
-    DatetimeProperties[
-        Series[int],
-        Series[bool],
-        Series,
-        Series[_date],
-        Series[_time],
-        str,
-        Series[Timestamp],
-        Series[str],
-        Series[Period],
-    ],
-    _TimedeltaPropertiesNoRounding[Series[int], Series[float]],
-    _PeriodProperties[Series[Timestamp], Series[int], Series[str], Series[Period]],
 ): ...
 
 class DatetimeIndexProperties(
