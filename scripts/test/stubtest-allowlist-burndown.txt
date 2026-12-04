@@ -196,7 +196,6 @@ pandas.core.frame.DataFrame.dropna
 pandas.core.frame.DataFrame.eval
 pandas.core.frame.DataFrame.ffill
 pandas.core.frame.DataFrame.fillna
-pandas.core.frame.DataFrame.filter
 pandas.core.frame.DataFrame.hist
 pandas.core.frame.DataFrame.infer_objects
 pandas.core.frame.DataFrame.interpolate
@@ -335,7 +334,6 @@ pandas.core.series.Series.drop_duplicates
 pandas.core.series.Series.dropna
 pandas.core.series.Series.ffill
 pandas.core.series.Series.fillna
-pandas.core.series.Series.filter
 pandas.core.series.Series.infer_objects
 pandas.core.series.Series.info
 pandas.core.series.Series.interpolate

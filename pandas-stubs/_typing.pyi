@@ -1039,6 +1039,7 @@ DTypeLike: TypeAlias = type[Any] | tuple[Any, Any] | list[Any] | str
 if TYPE_CHECKING:
     IndexType: TypeAlias = slice | np_ndarray_anyint | Index | list[int] | Series[int]
     MaskType: TypeAlias = Series[bool] | np_ndarray_bool | list[bool]
+    FilterMask: TypeAlias = MaskType | Index[bool] | pd.arrays.BooleanArray
 
 # Scratch types for generics
 
