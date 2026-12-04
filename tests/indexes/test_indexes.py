@@ -448,24 +448,6 @@ def test_types_to_numpy() -> None:
     )
 
 
-def test_range_index_union() -> None:
-    check(
-        assert_type(
-            pd.RangeIndex(0, 10).union(pd.RangeIndex(10, 20)),
-            "pd.Index[int] | pd.RangeIndex",
-        ),
-        pd.RangeIndex,
-    )
-    check(
-        assert_type(
-            pd.RangeIndex(0, 10).union([11, 12, 13]), "pd.Index[int] | pd.RangeIndex"
-        ),
-        pd.Index,
-        np.integer,
-    )
-    check(assert_type(pd.RangeIndex(0, 10).union(["a", "b", "c"]), pd.Index), pd.Index)
-
-
 def test_index_union_sort() -> None:
     """Test sort argument in pd.Index.union GH1264."""
     check(
@@ -482,13 +464,6 @@ def test_index_union_sort() -> None:
         pd.Index,
         str,
     )
-
-
-def test_range_index_start_stop_step() -> None:
-    idx = pd.RangeIndex(3)
-    check(assert_type(idx.start, int), int)
-    check(assert_type(idx.stop, int), int)
-    check(assert_type(idx.step, int), int)
 
 
 def test_interval_range() -> None:
@@ -1318,12 +1293,6 @@ def test_append_timedelta() -> None:
         pd.Timedelta,
     )
     check(assert_type(first.append(pd.Index([1])), pd.Index), pd.Index)
-
-
-def test_range_index_range() -> None:
-    """Test that pd.RangeIndex can be initialized from range."""
-    iri = pd.RangeIndex(range(5))
-    check(assert_type(iri, pd.RangeIndex), pd.RangeIndex, int)
 
 
 def test_multiindex_dtypes() -> None:

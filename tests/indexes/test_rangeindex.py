@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import assert_type
 
+import numpy as np
 import pandas as pd
 
 from tests import check
@@ -49,3 +50,34 @@ def test_rangeindex_join() -> None:
         ),
         tuple[pd.Index, np_1darray_intp | None, np_1darray_intp | None],
     )
+
+
+def test_range_index_union() -> None:
+    check(
+        assert_type(
+            pd.RangeIndex(0, 10).union(pd.RangeIndex(10, 20)),
+            "pd.Index[int] | pd.RangeIndex",
+        ),
+        pd.RangeIndex,
+    )
+    check(
+        assert_type(
+            pd.RangeIndex(0, 10).union([11, 12, 13]), "pd.Index[int] | pd.RangeIndex"
+        ),
+        pd.Index,
+        np.integer,
+    )
+    check(assert_type(pd.RangeIndex(0, 10).union(["a", "b", "c"]), pd.Index), pd.Index)
+
+
+def test_range_index_start_stop_step() -> None:
+    idx = pd.RangeIndex(3)
+    check(assert_type(idx.start, int), int)
+    check(assert_type(idx.stop, int), int)
+    check(assert_type(idx.step, int), int)
+
+
+def test_range_index_range() -> None:
+    """Test that pd.RangeIndex can be initialized from range."""
+    iri = pd.RangeIndex(range(5))
+    check(assert_type(iri, pd.RangeIndex), pd.RangeIndex, int)
