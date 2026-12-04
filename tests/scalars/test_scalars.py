@@ -2000,6 +2000,12 @@ def test_nat_asm8() -> None:
         _0 = pd.NaT.asm8()  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportUnknownVariableType] # pyrefly: ignore[not-callable] # ty: ignore[not-callable]
 
 
+def test_nat_unit() -> None:
+    check(assert_type(pd.NaT.as_unit("s"), NaTType), NaTType)
+    if TYPE_CHECKING_INVALID_USAGE:
+        _0 = pd.NaT.unit  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[missing-attribute] # ty: ignore[missing-attribute]
+
+
 def test_nattype_dunder_methods() -> None:
     # GH 827
     check(assert_type(pd.NaT.__hash__(), int), int)
