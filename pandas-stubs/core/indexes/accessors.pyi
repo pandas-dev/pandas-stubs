@@ -367,7 +367,7 @@ class CombinedDatetimelikeProperties(
         Series,
         Series[date],
         Series[time],
-        Any,
+        str,
         Series[Timestamp],
         Series[str],
         Series[Period],
