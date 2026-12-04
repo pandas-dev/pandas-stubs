@@ -61,7 +61,7 @@ class RangeIndex(IndexSubclassBase[int, np.int64]):
     @override
     def union(  # pyrefly: ignore[bad-override]
         self, other: Sequence[int] | Index[int] | Self, sort: bool | None = None
-    ) -> Index[int] | Self: ...
+    ) -> Index[int]: ...
     @overload
     def union(  # ty: ignore[incompatible-method-override]
         self, other: Sequence[HashableT] | Index, sort: bool | None = None
