@@ -9,6 +9,7 @@ from typing import (
     Generic,
     Literal,
     Never,
+    Self,
     TypeAlias,
     TypeVar,
     overload,
@@ -26,7 +27,6 @@ from pandas.core.frame import DataFrame
 from pandas.core.indexes.base import Index
 from pandas.core.indexes.datetimes import DatetimeIndex
 from pandas.core.indexes.period import PeriodIndex
-from pandas.core.indexes.timedeltas import TimedeltaIndex
 from pandas.core.series import Series
 
 from pandas._libs.interval import Interval
@@ -59,283 +59,101 @@ class CombinedDatetimelikeProperties(
     DatetimeProperties, TimedeltaProperties, PeriodProperties
 ): ...
 
-_DTFieldOpsReturnType = TypeVar("_DTFieldOpsReturnType", bound=Series[int] | Index[int])
-
-class _DayLikeFieldOps(Generic[_DTFieldOpsReturnType]):
+class _DayLikeFieldOps:
     @property
-    def year(self) -> _DTFieldOpsReturnType: ...
+    def year(self) -> Index[int]: ...
     @property
-    def month(self) -> _DTFieldOpsReturnType: ...
+    def month(self) -> Index[int]: ...
     @property
-    def day(self) -> _DTFieldOpsReturnType: ...
+    def day(self) -> Index[int]: ...
     @property
-    def hour(self) -> _DTFieldOpsReturnType: ...
+    def hour(self) -> Index[int]: ...
     @property
-    def minute(self) -> _DTFieldOpsReturnType: ...
+    def minute(self) -> Index[int]: ...
     @property
-    def second(self) -> _DTFieldOpsReturnType: ...
+    def second(self) -> Index[int]: ...
     # TODO: remove weekday once pandas removes it; use day_of_week (pandas-dev/pandas#12816)
     @property
-    def weekday(self) -> _DTFieldOpsReturnType: ...
+    def weekday(self) -> Index[int]: ...
     # TODO: remove dayofweek once pandas removes it; use day_of_week (pandas-dev/pandas#64729)
     @property
-    def dayofweek(self) -> _DTFieldOpsReturnType: ...
+    def dayofweek(self) -> Index[int]: ...
     @property
-    def day_of_week(self) -> _DTFieldOpsReturnType: ...
+    def day_of_week(self) -> Index[int]: ...
     # TODO: remove dayofyear once pandas removes it; use day_of_year (pandas-dev/pandas#64729)
     @property
-    def dayofyear(self) -> _DTFieldOpsReturnType: ...
+    def dayofyear(self) -> Index[int]: ...
     @property
-    def day_of_year(self) -> _DTFieldOpsReturnType: ...
+    def day_of_year(self) -> Index[int]: ...
     @property
-    def quarter(self) -> _DTFieldOpsReturnType: ...
+    def quarter(self) -> Index[int]: ...
     @property
-    def days_in_month(self) -> _DTFieldOpsReturnType: ...
+    def days_in_month(self) -> Index[int]: ...
     # TODO: remove daysinmonth once pandas removes it; use days_in_month (pandas-dev/pandas#64729)
     @property
-    def daysinmonth(self) -> _DTFieldOpsReturnType: ...
+    def daysinmonth(self) -> Index[int]: ...
 
-class _MiniSeconds(Generic[_DTFieldOpsReturnType]):
-    @property
-    def microsecond(self) -> _DTFieldOpsReturnType: ...
-    @property
-    def nanosecond(self) -> _DTFieldOpsReturnType: ...
-
-class _DatetimeFieldOps(
-    _DayLikeFieldOps[_DTFieldOpsReturnType], _MiniSeconds[_DTFieldOpsReturnType]
-): ...
-
-_DTBoolOpsReturnType = TypeVar(
-    "_DTBoolOpsReturnType", bound=Series[bool] | np_1darray_bool
-)
-
-class _IsLeapYearProperty(Generic[_DTBoolOpsReturnType]):
-    @property
-    def is_leap_year(self) -> _DTBoolOpsReturnType: ...
-
-class _DatetimeBoolOps(
-    _IsLeapYearProperty[_DTBoolOpsReturnType], Generic[_DTBoolOpsReturnType]
-):
-    @property
-    def is_month_start(self) -> _DTBoolOpsReturnType: ...
-    @property
-    def is_month_end(self) -> _DTBoolOpsReturnType: ...
-    @property
-    def is_quarter_start(self) -> _DTBoolOpsReturnType: ...
-    @property
-    def is_quarter_end(self) -> _DTBoolOpsReturnType: ...
-    @property
-    def is_year_start(self) -> _DTBoolOpsReturnType: ...
-    @property
-    def is_year_end(self) -> _DTBoolOpsReturnType: ...
-
-_DTFreqReturnType = TypeVar("_DTFreqReturnType", bound=str | BaseOffset)
-
-class _FreqProperty(Generic[_DTFreqReturnType]):
-    @property
-    def freq(self) -> _DTFreqReturnType | None: ...
-
-class _TZProperty:
-    @property
-    def tz(self) -> _tzinfo | None: ...
-
-class _DatetimeObjectOps(
-    _FreqProperty[_DTFreqReturnType], _TZProperty, Generic[_DTFreqReturnType]
-): ...
-
-_DTOtherOpsDateReturnType = TypeVar(
-    "_DTOtherOpsDateReturnType", bound=Series[_date] | np_1darray_object
-)
-_DTOtherOpsTimeReturnType = TypeVar(
-    "_DTOtherOpsTimeReturnType", bound=Series[_time] | np_1darray_object
-)
-
-class _DatetimeOtherOps(Generic[_DTOtherOpsDateReturnType, _DTOtherOpsTimeReturnType]):
-    @property
-    def date(self) -> _DTOtherOpsDateReturnType: ...
-    @property
-    def time(self) -> _DTOtherOpsTimeReturnType: ...
-    @property
-    def timetz(self) -> _DTOtherOpsTimeReturnType: ...
-
-class _DatetimeLikeOps(
-    _DatetimeFieldOps[_DTFieldOpsReturnType],
-    _DatetimeObjectOps[_DTFreqReturnType],
-    _DatetimeBoolOps[_DTBoolOpsReturnType],
-    _DatetimeOtherOps[_DTOtherOpsDateReturnType, _DTOtherOpsTimeReturnType],
-    Generic[
-        _DTFieldOpsReturnType,
-        _DTBoolOpsReturnType,
-        _DTOtherOpsDateReturnType,
-        _DTOtherOpsTimeReturnType,
-        _DTFreqReturnType,
-    ],
-): ...
-
-# Using DatetimeIndex or TimedeltaIndex in the bound makes Pyright's inference depend
-# on file order because both inherit from _DatetimeRoundingMethods
-# (microsoft/pyright#6009).
-_DTTimestampTimedeltaReturnType = TypeVar(
-    "_DTTimestampTimedeltaReturnType", bound=Series | Index
-)
-
-class _DatetimeRoundingMethods(Generic[_DTTimestampTimedeltaReturnType]):
+class _DatetimeRoundingMethods:
     def round(
         self,
         freq: Frequency | timedelta | None,
         ambiguous: TimeAmbiguous = "raise",
         nonexistent: TimeNonexistent = "raise",
-    ) -> _DTTimestampTimedeltaReturnType: ...
+    ) -> Self: ...
     def floor(
         self,
         freq: Frequency | timedelta | None,
         ambiguous: TimeAmbiguous = "raise",
         nonexistent: TimeNonexistent = "raise",
-    ) -> _DTTimestampTimedeltaReturnType: ...
+    ) -> Self: ...
     def ceil(
         self,
         freq: Frequency | timedelta | None,
         ambiguous: TimeAmbiguous = "raise",
         nonexistent: TimeNonexistent = "raise",
-    ) -> _DTTimestampTimedeltaReturnType: ...
+    ) -> Self: ...
 
-_DTNormalizeReturnType = TypeVar(
-    "_DTNormalizeReturnType", Series[Timestamp], DatetimeIndex
-)
-_DTStrKindReturnType = TypeVar("_DTStrKindReturnType", bound=Series[str] | Index)
-_DTToPeriodReturnType = TypeVar(
-    "_DTToPeriodReturnType", bound=Series[Period] | PeriodIndex
-)
-
-class _DatetimeLikeNoTZMethods(
-    _DatetimeRoundingMethods[_DTTimestampTimedeltaReturnType],
-    Generic[
-        _DTTimestampTimedeltaReturnType,
-        _DTNormalizeReturnType,
-        _DTStrKindReturnType,
-        _DTToPeriodReturnType,
-    ],
-):
-    def to_period(
-        self, freq: PeriodFrequency | None = None
-    ) -> _DTToPeriodReturnType: ...
+class DatetimeIndexProperties(Properties, _DayLikeFieldOps, _DatetimeRoundingMethods):
+    @property
+    def microsecond(self) -> Index[int]: ...
+    @property
+    def nanosecond(self) -> Index[int]: ...
+    @property
+    def freq(self) -> BaseOffset | None: ...
+    @property
+    def tz(self) -> _tzinfo | None: ...
+    @property
+    def is_leap_year(self) -> np_1darray_bool: ...
+    @property
+    def is_month_start(self) -> np_1darray_bool: ...
+    @property
+    def is_month_end(self) -> np_1darray_bool: ...
+    @property
+    def is_quarter_start(self) -> np_1darray_bool: ...
+    @property
+    def is_quarter_end(self) -> np_1darray_bool: ...
+    @property
+    def is_year_start(self) -> np_1darray_bool: ...
+    @property
+    def is_year_end(self) -> np_1darray_bool: ...
+    @property
+    def date(self) -> np_1darray_object: ...
+    @property
+    def time(self) -> np_1darray_object: ...
+    @property
+    def timetz(self) -> np_1darray_object: ...
+    def to_period(self, freq: PeriodFrequency | None = None) -> PeriodIndex: ...
     def tz_localize(
         self,
         tz: TimeZones,
         ambiguous: TimeAmbiguous = "raise",
         nonexistent: TimeNonexistent = "raise",
-    ) -> _DTNormalizeReturnType: ...
-    def tz_convert(self, tz: TimeZones) -> _DTNormalizeReturnType: ...
-    def normalize(self) -> _DTNormalizeReturnType: ...
-    def strftime(self, date_format: str) -> _DTStrKindReturnType: ...
-    def month_name(self, locale: str | None = None) -> _DTStrKindReturnType: ...
-    def day_name(self, locale: str | None = None) -> _DTStrKindReturnType: ...
-
-class _DatetimeNoTZProperties(
-    _DatetimeLikeOps[
-        _DTFieldOpsReturnType,
-        _DTBoolOpsReturnType,
-        _DTOtherOpsDateReturnType,
-        _DTOtherOpsTimeReturnType,
-        _DTFreqReturnType,
-    ],
-    _DatetimeLikeNoTZMethods[
-        _DTTimestampTimedeltaReturnType,
-        _DTNormalizeReturnType,
-        _DTStrKindReturnType,
-        _DTToPeriodReturnType,
-    ],
-    Generic[
-        _DTFieldOpsReturnType,
-        _DTBoolOpsReturnType,
-        _DTTimestampTimedeltaReturnType,
-        _DTOtherOpsDateReturnType,
-        _DTOtherOpsTimeReturnType,
-        _DTFreqReturnType,
-        _DTNormalizeReturnType,
-        _DTStrKindReturnType,
-        _DTToPeriodReturnType,
-    ],
-): ...
-
-_TDNoRoundingMethodReturnType = TypeVar(
-    "_TDNoRoundingMethodReturnType", bound=Series[int] | Index
-)
-_TDTotalSecondsReturnType = TypeVar(
-    "_TDTotalSecondsReturnType", bound=Series[float] | Index
-)
-
-class _TimedeltaPropertiesNoRounding(
-    Generic[_TDNoRoundingMethodReturnType, _TDTotalSecondsReturnType]
-):
-    def to_pytimedelta(self) -> np_1darray_object: ...
-    @property
-    def components(self) -> DataFrame: ...
-    @property
-    def days(self) -> _TDNoRoundingMethodReturnType: ...
-    @property
-    def seconds(self) -> _TDNoRoundingMethodReturnType: ...
-    @property
-    def microseconds(self) -> _TDNoRoundingMethodReturnType: ...
-    @property
-    def nanoseconds(self) -> _TDNoRoundingMethodReturnType: ...
-    def total_seconds(self) -> _TDTotalSecondsReturnType: ...
-
-_PeriodDTReturnTypes = TypeVar(
-    "_PeriodDTReturnTypes", bound=Series[Timestamp] | DatetimeIndex
-)
-_PeriodIntReturnTypes = TypeVar("_PeriodIntReturnTypes", bound=Series[int] | Index[int])
-_PeriodStrReturnTypes = TypeVar("_PeriodStrReturnTypes", bound=Series[str] | Index)
-_PeriodPAReturnTypes = TypeVar(
-    "_PeriodPAReturnTypes", bound=Series[Period] | PeriodIndex
-)
-
-class _PeriodProperties(
-    Generic[
-        _PeriodDTReturnTypes,
-        _PeriodIntReturnTypes,
-        _PeriodStrReturnTypes,
-        _PeriodPAReturnTypes,
-    ]
-):
-    @property
-    def start_time(self) -> _PeriodDTReturnTypes: ...
-    @property
-    def end_time(self) -> _PeriodDTReturnTypes: ...
-    @property
-    def qyear(self) -> _PeriodIntReturnTypes: ...
-    def strftime(self, date_format: str) -> _PeriodStrReturnTypes: ...
-    def to_timestamp(
-        self,
-        freq: PeriodFrequency | None = None,
-        how: TimestampConvention = "start",
-    ) -> _PeriodDTReturnTypes: ...
-    def asfreq(
-        self,
-        freq: PeriodFrequency | None = None,
-        how: Literal["E", "END", "FINISH", "S", "START", "BEGIN"] = "E",
-    ) -> _PeriodPAReturnTypes: ...
-
-class PeriodIndexFieldOps(
-    _DayLikeFieldOps[Index[int]],
-    _PeriodProperties[DatetimeIndex, Index[int], Index, PeriodIndex],
-): ...
-
-class DatetimeIndexProperties(
-    Properties,
-    _DatetimeNoTZProperties[
-        Index[int],
-        np_1darray_bool,
-        DatetimeIndex,
-        np_1darray_object,
-        np_1darray_object,
-        BaseOffset,
-        DatetimeIndex,
-        Index,
-        PeriodIndex,
-    ],
-    _TZProperty,
-):
+    ) -> DatetimeIndex: ...
+    def tz_convert(self, tz: TimeZones) -> DatetimeIndex: ...
+    def normalize(self) -> DatetimeIndex: ...
+    def strftime(self, date_format: str) -> Index: ...
+    def month_name(self, locale: str | None = None) -> Index: ...
+    def day_name(self, locale: str | None = None) -> Index: ...
     @property
     def is_normalized(self) -> bool: ...
     @property
@@ -349,11 +167,38 @@ class DatetimeIndexProperties(
         skipna: bool = True,
     ) -> Timedelta: ...
 
-class TimedeltaIndexProperties(
-    Properties,
-    _TimedeltaPropertiesNoRounding[Index, Index],
-    _DatetimeRoundingMethods[TimedeltaIndex],
-): ...
+class TimedeltaIndexProperties(Properties, _DatetimeRoundingMethods):
+    def to_pytimedelta(self) -> np_1darray_object: ...
+    @property
+    def components(self) -> DataFrame: ...
+    @property
+    def days(self) -> Index: ...
+    @property
+    def seconds(self) -> Index: ...
+    @property
+    def microseconds(self) -> Index: ...
+    @property
+    def nanoseconds(self) -> Index: ...
+    def total_seconds(self) -> Index: ...
+
+class PeriodIndexFieldOps(_DayLikeFieldOps):
+    @property
+    def start_time(self) -> DatetimeIndex: ...
+    @property
+    def end_time(self) -> DatetimeIndex: ...
+    @property
+    def qyear(self) -> Index[int]: ...
+    def strftime(self, date_format: str) -> Index: ...
+    def to_timestamp(
+        self,
+        freq: PeriodFrequency | None = None,
+        how: TimestampConvention = "start",
+    ) -> DatetimeIndex: ...
+    def asfreq(
+        self,
+        freq: PeriodFrequency | None = None,
+        how: Literal["E", "END", "FINISH", "S", "START", "BEGIN"] = "E",
+    ) -> PeriodIndex: ...
 
 _DtS = TypeVar("_DtS", bound=Timestamp | Timedelta | Period)
 
