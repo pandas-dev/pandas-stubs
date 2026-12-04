@@ -1977,6 +1977,8 @@ def test_period_methods() -> None:
 
     check(assert_type(pd.Period.now("D"), pd.Period), pd.Period)
     check(assert_type(pd.Period.now(Day()), pd.Period), pd.Period)
+    if TYPE_CHECKING_INVALID_USAGE:
+        pd.Period.now()  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[missing-argument] # ty: ignore[missing-argument]
 
     check(assert_type(p3.strftime("%Y-%m-%d"), str), str)
     check(assert_type(hash(p3), int), int)
