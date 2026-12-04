@@ -2193,15 +2193,11 @@ def test_diff() -> None:
         bool,
         index_to_check_for_type=-1,
     )
-    # nullable bool -> nullable bool
-    # casting due to pandas-dev/pandas-stubs#1395
+    # nullable bool -> Any
     check(
         assert_type(
-            cast(
-                "pd.Index[pd.BooleanDtype]",
-                pd.Index([True, True, False, False, True], dtype="boolean").diff(),
-            ),
-            "pd.Index[pd.BooleanDtype]",
+            pd.Index([True, True, False, False, True], dtype="boolean").diff(),
+            pd.Index,
         ),
         pd.Index,
         np.bool_,

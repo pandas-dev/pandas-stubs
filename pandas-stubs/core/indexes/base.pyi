@@ -61,10 +61,7 @@ from pandas._stubs_only import (
     SupportsSelfSub,
     T_contra,
 )
-from pandas.core.arrays.boolean import (
-    BooleanArray,
-    BooleanDtype,
-)
+from pandas.core.arrays.boolean import BooleanArray
 from pandas.core.arrays.floating import FloatingArray
 from pandas.core.base import IndexOpsMixin
 from pandas.core.frame import DataFrame
@@ -530,8 +527,6 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
     def diff(self: Index[bool], periods: int = ...) -> Index: ...
     @overload
     def diff(self: Index[int], periods: int = ...) -> Index[float]: ...
-    @overload
-    def diff(self: Index[BooleanDtype], periods: int = ...) -> Index[BooleanDtype]: ...
     @overload
     def diff(
         self: SupportsGetItem[int, SupportsSelfSub[S2]], periods: int = ...
