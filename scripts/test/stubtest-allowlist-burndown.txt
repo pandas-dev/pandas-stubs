@@ -386,7 +386,6 @@ pandas.io.clipboards.read_clipboard
 pandas.io.excel._base.ExcelFile.__del__
 pandas.io.excel._base.ExcelFile.parse
 pandas.io.excel._base.ExcelWriter.__init__
-pandas.io.feather_format.read_feather
 pandas.io.formats.format.EngFormatter.ENG_PREFIXES
 pandas.io.formats.style.Styler.highlight_quantile
 pandas.io.formats.style.Styler.to_excel
@@ -394,11 +393,9 @@ pandas.io.formats.style_render.StylerRenderer.__init__
 pandas.io.formats.style_render.StylerRenderer.columns
 pandas.io.formats.style_render.StylerRenderer.index
 pandas.io.json._table_schema.build_table_schema
-pandas.io.orc.read_orc
 pandas.io.pytables.TableIterator.__init__
 pandas.io.sas.sas7bdat.SAS7BDATReader.__init__
 pandas.io.sas.sas_xport.XportReader.__init__
-pandas.io.spss.read_spss
 pandas.io.sql.PandasSQL
 pandas.io.sql.PandasSQL.to_sql
 pandas.io.sql.SQLTable.read
