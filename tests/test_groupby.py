@@ -84,19 +84,25 @@ def test_frame_groupby_resample() -> None:
         ),
         DatetimeIndexResamplerGroupBy,
     )
-    check(
-        assert_type(
-            GB_DF.resample(
-                "ME",
-                obj=DF,
-                level=None,
-                dropna=False,
-                include_groups=False,
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        "Passing additional keyword arguments",
+        lower="3.2.0",
+        upper="4.0.0",
+    ):
+        check(
+            assert_type(
+                GB_DF.resample(
+                    "ME",
+                    obj=DF,
+                    level=None,
+                    dropna=False,
+                    include_groups=False,
+                ),
+                "ResamplerGroupBy[DataFrame]",
             ),
-            "ResamplerGroupBy[DataFrame]",
-        ),
-        DatetimeIndexResamplerGroupBy,
-    )
+            DatetimeIndexResamplerGroupBy,
+        )
 
     # basic
     check(
@@ -316,10 +322,16 @@ def test_series_groupby_resample() -> None:
         ),
         DatetimeIndexResamplerGroupBy,
     )
-    check(
-        assert_type(GB_S.resample("ME", obj=S), "ResamplerGroupBy[Series[float]]"),
-        DatetimeIndexResamplerGroupBy,
-    )
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        "Passing additional keyword arguments",
+        lower="3.2.0",
+        upper="4.0.0",
+    ):
+        check(
+            assert_type(GB_S.resample("ME", obj=S), "ResamplerGroupBy[Series[float]]"),
+            DatetimeIndexResamplerGroupBy,
+        )
 
     # basic
     check(

@@ -1089,21 +1089,27 @@ def test_series_types_to_numpy() -> None:
         np_1darray_int64,
         np.int64,
     )
-    check(
-        assert_type(td_s.to_numpy(dtype=np.timedelta64), np_1darray_td),
-        np_1darray,
-        np.timedelta64,
-    )
+    with pytest_warns_bounded(
+        Pandas4Warning, "Passing a unit-less dtype", lower="3.2.0", upper="4.0.0"
+    ):
+        check(
+            assert_type(td_s.to_numpy(dtype=np.timedelta64), np_1darray_td),
+            np_1darray,
+            np.timedelta64,
+        )
     check(
         assert_type(ts_s.to_numpy(dtype=np.int64), np_1darray_int64),
         np_1darray_int64,
         np.int64,
     )
-    check(
-        assert_type(ts_s.to_numpy(dtype=np.datetime64), np_1darray_dt),
-        np_1darray,
-        np.datetime64,
-    )
+    with pytest_warns_bounded(
+        Pandas4Warning, "Passing a unit-less dtype", lower="3.2.0", upper="4.0.0"
+    ):
+        check(
+            assert_type(ts_s.to_numpy(dtype=np.datetime64), np_1darray_dt),
+            np_1darray,
+            np.datetime64,
+        )
     check(
         assert_type(p_s.to_numpy(dtype=np.int64), np_1darray_int64),
         np_1darray,
