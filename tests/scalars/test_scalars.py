@@ -1980,6 +1980,8 @@ def test_period_methods() -> None:
 
     check(assert_type(p3.strftime("%Y-%m-%d"), str), str)
     check(assert_type(hash(p3), int), int)
+    if TYPE_CHECKING_INVALID_USAGE:
+        pd.Period.now()  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[missing-argument] # ty: ignore[missing-argument]
 
 
 def test_offset_dunder_methods() -> None:
