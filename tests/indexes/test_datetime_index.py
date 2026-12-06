@@ -46,6 +46,34 @@ def test_datetime_index_constructor() -> None:
             ),
             pd.DatetimeIndex,
         )
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        "The 'dayfirst' keyword in DatetimeIndex is deprecated",
+        lower="3.1.0",
+        upper="4.0.0",
+    ):
+        check(
+            assert_type(
+                pd.DatetimeIndex(["1/2/2020"], dayfirst=True), pd.DatetimeIndex
+            ),
+            pd.DatetimeIndex,
+        )
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        "The 'yearfirst' keyword in DatetimeIndex is deprecated",
+        lower="3.1.0",
+        upper="4.0.0",
+    ):
+        check(
+            assert_type(
+                pd.DatetimeIndex(["10/11/12"], yearfirst=True), pd.DatetimeIndex
+            ),
+            pd.DatetimeIndex,
+        )
+    check(
+        assert_type(pd.DatetimeIndex(["2020"], copy=None), pd.DatetimeIndex),
+        pd.DatetimeIndex,
+    )
 
 
 def test_intersection() -> None:
