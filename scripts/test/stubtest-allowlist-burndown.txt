@@ -391,7 +391,6 @@ pandas.io.formats.style.Styler.to_excel
 pandas.io.formats.style_render.StylerRenderer.__init__
 pandas.io.formats.style_render.StylerRenderer.columns
 pandas.io.formats.style_render.StylerRenderer.index
-pandas.io.json._table_schema.build_table_schema
 pandas.io.pytables.TableIterator.__init__
 pandas.io.sas.sas7bdat.SAS7BDATReader.__init__
 pandas.io.sas.sas_xport.XportReader.__init__
