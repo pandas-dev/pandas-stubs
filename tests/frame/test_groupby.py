@@ -777,6 +777,34 @@ def test_groupby_and_transform() -> None:
     check(assert_type(c3, pd.Series), pd.Series)
     check(assert_type(c4, pd.Series), pd.Series)
 
+    df2 = pd.DataFrame({"col": list("aab"), "val": range(3), "other": range(3)})
+    grouped2 = df2.groupby("col")
+    check(assert_type(grouped2.transform(["sum", "min"]), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(grouped2.transform({"val": "sum", "other": "min"}), pd.DataFrame),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(
+            grouped2.transform({"val_sum": pd.NamedFunc("val", "sum")}), pd.DataFrame
+        ),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(
+            grouped2.transform(
+                val_sum=pd.NamedFunc("val", "sum"),
+                other_min=pd.NamedFunc("other", "min"),
+            ),
+            pd.DataFrame,
+        ),
+        pd.DataFrame,
+    )
+    if TYPE_CHECKING_INVALID_USAGE:
+        # dict of lists raises NotImplementedError
+        dict_of_lists = {"val": ["sum", "min"]}
+        grouped2.transform(dict_of_lists)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+
 
 def test_getattr_and_dataframe_groupby() -> None:
     df = pd.DataFrame(
