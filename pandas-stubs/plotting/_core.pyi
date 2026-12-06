@@ -587,8 +587,8 @@ class PlotAccessor:
             | Callable[[gaussian_kde], float]
             | None
         ) = None,
-        weights: np_ndarray_float | Series[float] | None = None,
         ind: np_ndarray_float | int | None = None,
+        weights: np_ndarray_float | Series[float] | None = None,
         *,
         subplots: Literal[False] | None = None,
         **kwargs: Any,
@@ -602,8 +602,8 @@ class PlotAccessor:
             | Callable[[gaussian_kde], float]
             | None
         ) = None,
-        weights: np_ndarray_float | Series[float] | None = None,
         ind: np_ndarray_float | int | None = None,
+        weights: np_ndarray_float | Series[float] | None = None,
         *,
         subplots: Literal[True],
         layout: None = None,
@@ -618,8 +618,8 @@ class PlotAccessor:
             | Callable[[gaussian_kde], float]
             | None
         ) = None,
-        weights: np_ndarray_float | Series[float] | None = None,
         ind: np_ndarray_float | int | None = None,
+        weights: np_ndarray_float | Series[float] | None = None,
         *,
         subplots: Literal[True],
         layout: tuple[int, int],

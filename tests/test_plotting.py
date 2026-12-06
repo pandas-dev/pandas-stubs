@@ -561,6 +561,10 @@ def test_plot_kde(close_figures: None) -> None:
     sr_wgts = pd.Series([0.1, 0.0, 0.0, 0.2, 0.3, 0.4, 0.9])
     check(assert_type(s.plot.kde(weights=sr_wgts), Axes), Axes)
 
+    # pandas takes ``ind`` before ``weights``, so a second positional argument is ``ind``
+    check(assert_type(s.plot.kde(None, 500), Axes), Axes)
+    check(assert_type(s.plot.kde(None, None, np_wgts), Axes), Axes)
+
 
 def test_plot_pie(close_figures: None) -> None:
     check(assert_type(IRIS_DF.plot.pie(y="SepalLength"), Axes), Axes)
