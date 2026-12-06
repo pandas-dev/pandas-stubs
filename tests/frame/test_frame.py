@@ -792,6 +792,39 @@ def test_types_assign() -> None:
     )
 
 
+def test_select() -> None:
+    df = pd.DataFrame(
+        {
+            "first_name": ["John", "Alice", "Bob"],
+            "last_name": ["Smith", "Cooper", "Marley"],
+            "age": [61, 22, 35],
+        }
+    )
+    check(assert_type(df.select("first_name", "age"), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.select(["last_name", "age"]), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.select(pd.Index(["age"])), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.select(np.array(["age"])), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(
+            df.select("first_name", pd.col("age"), age_months=pd.col("age") * 12),
+            pd.DataFrame,
+        ),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(
+            df.select(["first_name"], age_next=lambda d: d["age"] + 1), pd.DataFrame
+        ),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(df.select([pd.col("age"), "last_name"]), pd.DataFrame), pd.DataFrame
+    )
+    if TYPE_CHECKING_INVALID_USAGE:
+        # a list cannot be mixed with further positional arguments
+        df.select(["first_name"], "age")  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+
+
 def test_assign() -> None:
     df = pd.DataFrame({"a": [1, 2, 3], 1: [4, 5, 6]})
 
