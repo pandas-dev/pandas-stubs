@@ -507,7 +507,6 @@ exclude = [
   "tests.arrays.test_categorical.py",
   "tests.arrays.test_string_.py",
   "tests.arrays.test_string_arrow.py",
-  "tests.frame.test_arithmetic.py",
   "tests.frame.test_frame.py",
   "tests.indexes.bool.test_add.py",
   "tests.indexes.bool.test_sub.py",

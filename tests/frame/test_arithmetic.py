@@ -114,46 +114,47 @@ def test_types_dot() -> None:
     check(assert_type(df1.__rmatmul__(np.ones(2)), pd.Series), pd.Series)
     check(assert_type(df1.dot(s1), pd.Series), pd.Series)
 
-    # pyrefly / ty infer `Unknown` (pyrefly-org/pyrefly#4910, astral-sh/ty#665)
+    # pyrefly / ty infer `Unknown` and zuban infers `Any` (pyrefly-org/pyrefly#4910, astral-sh/ty#665)
     # mypy / pyright use the 1st overload (python/mypy#15630, microsoft/pyright#10232)
+    # TODO: zubanls/zuban#695
     check(
         # pyrefly:ignore[assert-type]
-        assert_type(
+        assert_type(  # zuban: ignore[misc]
             df1 @ n1_nd, pd.DataFrame | pd.Series
         ),  # ty:ignore[type-assertion-failure]
         pd.DataFrame,
     )
     check(
         # pyrefly:ignore[assert-type]
-        assert_type(
+        assert_type(  # zuban: ignore[misc]
             df1.dot(n1_nd), pd.DataFrame | pd.Series
         ),  # ty:ignore[type-assertion-failure]
         pd.DataFrame,
     )
     check(
         # pyrefly:ignore[assert-type]
-        assert_type(
+        assert_type(  # zuban: ignore[misc]
             df1.__rmatmul__(n1_nd), pd.DataFrame | pd.Series
         ),  # ty:ignore[type-assertion-failure]
         pd.DataFrame,
     )
     check(
         # pyrefly:ignore[assert-type]
-        assert_type(
+        assert_type(  # zuban: ignore[misc]
             df1 @ n2_nd, pd.DataFrame | pd.Series
         ),  # ty:ignore[type-assertion-failure]
         pd.Series,
     )
     check(
         # pyrefly:ignore[assert-type]
-        assert_type(
+        assert_type(  # zuban: ignore[misc]
             df1.dot(n2_nd), pd.DataFrame | pd.Series
         ),  # ty:ignore[type-assertion-failure]
         pd.Series,
     )
     check(
         # pyrefly:ignore[assert-type]
-        assert_type(
+        assert_type(  # zuban: ignore[misc]
             df1.__rmatmul__(n3_nd), pd.DataFrame | pd.Series
         ),  # ty:ignore[type-assertion-failure]
         pd.Series,
