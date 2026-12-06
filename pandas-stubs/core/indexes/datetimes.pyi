@@ -31,6 +31,7 @@ from typing_extensions import (
     override,
 )
 
+from pandas._libs.lib import NoDefault
 from pandas._libs.tslibs.offsets import BaseOffset
 from pandas._libs.tslibs.timestamps import Timestamp
 from pandas._typing import (
@@ -62,13 +63,13 @@ class DatetimeIndex(
     def __new__(
         cls,
         data: AxesData,
-        freq: Frequency = ...,
-        tz: TimeZones = ...,
-        ambiguous: Literal["infer", "NaT", "raise"] | np_ndarray_bool = "raise",
-        dayfirst: bool = False,
-        yearfirst: bool = False,
+        freq: Frequency | NoDefault = ...,
+        tz: TimeZones | NoDefault = ...,
+        ambiguous: Literal["infer", "NaT", "raise"] | np_ndarray_bool | NoDefault = ...,
+        dayfirst: bool | NoDefault = ...,
+        yearfirst: bool | NoDefault = ...,
         dtype: np.dtype[np.datetime64] | pd.DatetimeTZDtype | str | None = None,
-        copy: bool = False,
+        copy: bool | None = None,
         name: Hashable = None,
     ) -> Self: ...
 
