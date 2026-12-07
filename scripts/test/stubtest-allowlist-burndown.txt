@@ -401,7 +401,6 @@ pandas.io.sql.SQLTable.read
 pandas.io.sql.read_sql
 pandas.plotting._core.PlotAccessor.__call__
 pandas.plotting._core.PlotAccessor.barh
-pandas.plotting._core.PlotAccessor.pie
 pandas.plotting._core.boxplot
 pandas.tseries.holiday.AbstractHolidayCalendar
 pandas.tseries.holiday.USFederalHolidayCalendar
