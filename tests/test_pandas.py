@@ -564,6 +564,12 @@ def test_isna() -> None:
     check(assert_type(pd.isna(l_any), np_ndarray_bool), np_ndarray_bool)
     check(assert_type(pd.notna(l_any), np_ndarray_bool), np_ndarray_bool)
 
+    # Tuple: one bool for the whole tuple, even with a missing member
+    # https://github.com/pandas-dev/pandas-stubs/issues/2047
+    tup = (1, None)
+    assert not check(assert_type(pd.isna(tup), bool), bool)
+    assert check(assert_type(pd.notna(tup), bool), bool)
+
     assert check(assert_type(pd.isna(pd.NA), bool), bool)
     assert not check(assert_type(pd.notna(pd.NA), bool), bool)
 
