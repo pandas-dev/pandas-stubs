@@ -123,13 +123,22 @@ def test_relops_py_scalar_bool(left: pd.Index[float]) -> None:
 def test_relops_numpy_scalar_bool(left: pd.Index[float]) -> None:
     other = np.bool_(True)
     check(assert_type(left < other, np_1darray_bool), np_1darray_bool)
-    check(assert_type(other < left, np_ndarray_bool), np_ndarray_bool)
+    check(
+        # zuban infers Any when the NumPy scalar is on the left.
+        # TODO: zubanls/zuban#695 (drop misc once zuban >= 0.11.2 is required)
+        assert_type(other < left, np_ndarray_bool),  # zuban: ignore[assert-type,misc]
+        np_ndarray_bool,
+    )
 
 
 def test_relops_numpy_scalar_int64(left: pd.Index[float]) -> None:
     other = np.int64(2)
     check(assert_type(left < other, np_1darray_bool), np_1darray_bool)
-    check(assert_type(other < left, np_ndarray_bool), np_ndarray_bool)
+    check(
+        # TODO: zubanls/zuban#695 (drop misc once zuban >= 0.11.2 is required)
+        assert_type(other < left, np_ndarray_bool),  # zuban: ignore[assert-type,misc]
+        np_ndarray_bool,
+    )
 
 
 def test_relops_numpy_scalar_float32(left: pd.Index[float]) -> None:
@@ -138,10 +147,23 @@ def test_relops_numpy_scalar_float32(left: pd.Index[float]) -> None:
     check(assert_type(left <= other, np_1darray_bool), np_1darray_bool)
     check(assert_type(left > other, np_1darray_bool), np_1darray_bool)
     check(assert_type(left >= other, np_1darray_bool), np_1darray_bool)
-    check(assert_type(other < left, np_ndarray_bool), np_ndarray_bool)
-    check(assert_type(other <= left, np_ndarray_bool), np_ndarray_bool)
-    check(assert_type(other > left, np_ndarray_bool), np_ndarray_bool)
-    check(assert_type(other >= left, np_ndarray_bool), np_ndarray_bool)
+    check(
+        # TODO: zubanls/zuban#695 (drop misc once zuban >= 0.11.2 is required)
+        assert_type(other < left, np_ndarray_bool),  # zuban: ignore[assert-type,misc]
+        np_ndarray_bool,
+    )
+    check(
+        assert_type(other <= left, np_ndarray_bool),  # zuban: ignore[assert-type,misc]
+        np_ndarray_bool,
+    )
+    check(
+        assert_type(other > left, np_ndarray_bool),  # zuban: ignore[assert-type,misc]
+        np_ndarray_bool,
+    )
+    check(
+        assert_type(other >= left, np_ndarray_bool),  # zuban: ignore[assert-type,misc]
+        np_ndarray_bool,
+    )
 
 
 def test_relops_numpy_array_float32(left: pd.Index[float]) -> None:
@@ -281,19 +303,21 @@ def test_relops_invalid_timedelta_index(left: pd.Index[float]) -> None:
 def test_relops_invalid_numpy_array_str(left: pd.Index[float]) -> None:
     other: np_ndarray_str = np.array(["x", "y", "z"], np.str_)
     if TYPE_CHECKING_INVALID_USAGE:
-        left.__lt__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-        left.__le__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-        left.__gt__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-        left.__ge__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        # TODO: zubanls/zuban#695 (direct ordering calls report arg-type)
+        left.__lt__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload] # zuban: ignore[arg-type]
+        left.__le__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload] # zuban: ignore[arg-type]
+        left.__gt__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload] # zuban: ignore[arg-type]
+        left.__ge__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload] # zuban: ignore[arg-type]
 
 
 def test_relops_invalid_numpy_array_complex(left: pd.Index[float]) -> None:
     other: np_ndarray_complex = np.array([1j, 2j, 3j], np.complex128)
     if TYPE_CHECKING_INVALID_USAGE:
-        left.__lt__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-        left.__le__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-        left.__gt__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-        left.__ge__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        # TODO: zubanls/zuban#695 (direct ordering calls report arg-type)
+        left.__lt__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload] # zuban: ignore[arg-type]
+        left.__le__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload] # zuban: ignore[arg-type]
+        left.__gt__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload] # zuban: ignore[arg-type]
+        left.__ge__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload] # zuban: ignore[arg-type]
 
 
 def test_relops_invalid_numpy_array_datetime64(left: pd.Index[float]) -> None:
@@ -301,16 +325,18 @@ def test_relops_invalid_numpy_array_datetime64(left: pd.Index[float]) -> None:
         [np.datetime64("2020-01-01", "ns")] * 3, np.datetime64
     )
     if TYPE_CHECKING_INVALID_USAGE:
-        left.__lt__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-        left.__le__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-        left.__gt__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-        left.__ge__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        # TODO: zubanls/zuban#695 (direct ordering calls report arg-type)
+        left.__lt__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload] # zuban: ignore[arg-type]
+        left.__le__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload] # zuban: ignore[arg-type]
+        left.__gt__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload] # zuban: ignore[arg-type]
+        left.__ge__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload] # zuban: ignore[arg-type]
 
 
 def test_relops_invalid_numpy_array_timedelta64(left: pd.Index[float]) -> None:
     other: np_ndarray_td = np.array([np.timedelta64(1, "ns")] * 3, np.timedelta64)
     if TYPE_CHECKING_INVALID_USAGE:
-        left.__lt__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-        left.__le__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-        left.__gt__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-        left.__ge__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        # TODO: zubanls/zuban#695 (direct ordering calls report arg-type)
+        left.__lt__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload] # zuban: ignore[arg-type]
+        left.__le__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload] # zuban: ignore[arg-type]
+        left.__gt__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload] # zuban: ignore[arg-type]
+        left.__ge__(other)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload] # zuban: ignore[arg-type]
