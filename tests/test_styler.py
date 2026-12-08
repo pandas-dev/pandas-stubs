@@ -235,6 +235,15 @@ def test_to_excel(tmp_path: Path) -> None:
         ),
         type(None),
     )
+    check(
+        assert_type(
+            DF.style.to_excel(
+                path_str, autofilter=True
+            ),  # zuban: ignore[func-returns-value]
+            None,
+        ),
+        type(None),
+    )
 
 
 def test_to_html(tmp_path: Path) -> None:
