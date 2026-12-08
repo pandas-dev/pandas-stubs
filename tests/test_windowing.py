@@ -241,6 +241,34 @@ def test_rolling_aggregate_series() -> None:
     check(assert_type(S.rolling(10).agg("quantile", 0.5), Series), Series)
 
 
+def test_window_aggregate() -> None:
+    sw = S.rolling(2, win_type="boxcar")
+    dfw = DF.rolling(2, win_type="boxcar")
+    check(assert_type(sw.agg("sum"), Series), Series)
+    check(assert_type(dfw.agg("mean"), DataFrame), DataFrame)
+    check(assert_type(sw.agg(lambda w: w.sum()), Series), Series)
+    check(assert_type(sw.agg(["mean", "std"]), DataFrame), DataFrame)
+    check(
+        assert_type(dfw.agg({"col1": "mean", "col2": ["sum", "var"]}), DataFrame),
+        DataFrame,
+    )
+    # Extra arguments reach the window function, e.g. the gaussian ``std``.
+    sg = S.rolling(3, win_type="gaussian")
+    dfg = DF.rolling(3, win_type="gaussian")
+    check(assert_type(sg.agg("mean", std=1.0), Series), Series)
+    check(assert_type(dfg.agg("mean", std=1.0), DataFrame), DataFrame)
+    check(assert_type(sg.agg(["mean", "sum"], std=1.0), DataFrame), DataFrame)
+    check(assert_type(dfg.agg(["mean", "sum"], std=1.0), DataFrame), DataFrame)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        sw.agg("count")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        dfw.agg("median")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        # The callable receives the Window, not a Series.
+        sw.agg(_s_mean)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        # Extra arguments are not passed on to a callable.
+        sw.agg(lambda w: 0.0, 1)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+
+
 def test_expanding_basic_math() -> None:
     check(assert_type(DF.expanding(10).count(), DataFrame), DataFrame)
     check(assert_type(DF.expanding(10).sum(), DataFrame), DataFrame)
