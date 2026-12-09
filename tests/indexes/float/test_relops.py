@@ -125,8 +125,7 @@ def test_relops_numpy_scalar_bool(left: pd.Index[float]) -> None:
     check(assert_type(left < other, np_1darray_bool), np_1darray_bool)
     check(
         # zuban infers Any when the NumPy scalar is on the left.
-        # TODO: zubanls/zuban#695 (drop misc once zuban >= 0.11.2 is required)
-        assert_type(other < left, np_ndarray_bool),  # zuban: ignore[assert-type,misc]
+        assert_type(other < left, np_ndarray_bool),  # zuban: ignore[assert-type]
         np_ndarray_bool,
     )
 
@@ -135,8 +134,7 @@ def test_relops_numpy_scalar_int64(left: pd.Index[float]) -> None:
     other = np.int64(2)
     check(assert_type(left < other, np_1darray_bool), np_1darray_bool)
     check(
-        # TODO: zubanls/zuban#695 (drop misc once zuban >= 0.11.2 is required)
-        assert_type(other < left, np_ndarray_bool),  # zuban: ignore[assert-type,misc]
+        assert_type(other < left, np_ndarray_bool),  # zuban: ignore[assert-type]
         np_ndarray_bool,
     )
 
@@ -148,20 +146,19 @@ def test_relops_numpy_scalar_float32(left: pd.Index[float]) -> None:
     check(assert_type(left > other, np_1darray_bool), np_1darray_bool)
     check(assert_type(left >= other, np_1darray_bool), np_1darray_bool)
     check(
-        # TODO: zubanls/zuban#695 (drop misc once zuban >= 0.11.2 is required)
-        assert_type(other < left, np_ndarray_bool),  # zuban: ignore[assert-type,misc]
+        assert_type(other < left, np_ndarray_bool),  # zuban: ignore[assert-type]
         np_ndarray_bool,
     )
     check(
-        assert_type(other <= left, np_ndarray_bool),  # zuban: ignore[assert-type,misc]
+        assert_type(other <= left, np_ndarray_bool),  # zuban: ignore[assert-type]
         np_ndarray_bool,
     )
     check(
-        assert_type(other > left, np_ndarray_bool),  # zuban: ignore[assert-type,misc]
+        assert_type(other > left, np_ndarray_bool),  # zuban: ignore[assert-type]
         np_ndarray_bool,
     )
     check(
-        assert_type(other >= left, np_ndarray_bool),  # zuban: ignore[assert-type,misc]
+        assert_type(other >= left, np_ndarray_bool),  # zuban: ignore[assert-type]
         np_ndarray_bool,
     )
 
