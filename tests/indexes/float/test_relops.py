@@ -169,22 +169,41 @@ def test_relops_numpy_array_float32(left: pd.Index[float]) -> None:
     check(assert_type(left <= array, np_1darray_bool), np_1darray_bool)
     check(assert_type(left > array, np_1darray_bool), np_1darray_bool)
     check(assert_type(left >= array, np_1darray_bool), np_1darray_bool)
-    check(assert_type(array < left, np_ndarray_bool), np_ndarray_bool)
-    check(assert_type(array <= left, np_ndarray_bool), np_ndarray_bool)
-    check(assert_type(array > left, np_ndarray_bool), np_ndarray_bool)
-    check(assert_type(array >= left, np_ndarray_bool), np_ndarray_bool)
+    # With NumPy 2.6, zuban infers Any when the array is on the left.
+    check(
+        assert_type(array < left, np_ndarray_bool),  # zuban: ignore[assert-type]
+        np_ndarray_bool,
+    )
+    check(
+        assert_type(array <= left, np_ndarray_bool),  # zuban: ignore[assert-type]
+        np_ndarray_bool,
+    )
+    check(
+        assert_type(array > left, np_ndarray_bool),  # zuban: ignore[assert-type]
+        np_ndarray_bool,
+    )
+    check(
+        assert_type(array >= left, np_ndarray_bool),  # zuban: ignore[assert-type]
+        np_ndarray_bool,
+    )
 
 
 def test_relops_numpy_array_int64(left: pd.Index[float]) -> None:
     array = np.array([2, 2, 2], np.int64)
     check(assert_type(left < array, np_1darray_bool), np_1darray_bool)
-    check(assert_type(array < left, np_ndarray_bool), np_ndarray_bool)
+    check(
+        assert_type(array < left, np_ndarray_bool),  # zuban: ignore[assert-type]
+        np_ndarray_bool,
+    )
 
 
 def test_relops_numpy_array_bool(left: pd.Index[float]) -> None:
     array = np.array([True, False, True], np.bool_)
     check(assert_type(left < array, np_1darray_bool), np_1darray_bool)
-    check(assert_type(array < left, np_ndarray_bool), np_ndarray_bool)
+    check(
+        assert_type(array < left, np_ndarray_bool),  # zuban: ignore[assert-type]
+        np_ndarray_bool,
+    )
 
 
 def test_relops_pd_index_float(left: pd.Index[float]) -> None:
