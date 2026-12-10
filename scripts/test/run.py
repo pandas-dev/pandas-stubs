@@ -1,3 +1,4 @@
+from importlib.metadata import version
 from pathlib import Path
 import re
 import subprocess
@@ -122,6 +123,8 @@ def install_dist() -> None:
         "--force-reinstall",
         str(path),
         "numpy-typing-compat",
+        # Keep the env's NumPy: the newest numpy-typing-compat may need a pre-release
+        f"numpy=={version('numpy')}",
     ]
     subprocess.run(cmd, check=True)
     subprocess.run([sys.executable, "-m", "pip", "check"], check=True)
