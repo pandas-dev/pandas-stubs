@@ -176,6 +176,7 @@ from pandas._typing import (
     DtypeObj,
     FilePath,
     FillnaOptions,
+    FilterMask,
     FloatDtypeArg,
     FloatFormatType,
     Frequency,
@@ -1653,10 +1654,15 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> Series[S1]: ...
     def filter(
         self,
-        items: ListLike | None = None,
+        arg: ListLike | Callable[[Self], FilterMask] | None = None,
+        /,
         like: _str | None = None,
         regex: _str | None = None,
         axis: AxisIndex | None = None,
+        *,
+        items: ListLike | None = None,
+        cond: FilterMask | Callable[[Self], FilterMask] | None = None,
+        na: Literal["raise"] | bool = False,
     ) -> Series[S1]: ...
     @final
     def head(self, n: int = 5) -> Self: ...

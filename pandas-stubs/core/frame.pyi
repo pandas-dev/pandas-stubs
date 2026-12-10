@@ -116,6 +116,7 @@ from pandas._typing import (
     ExtScalarOrNA,
     FilePath,
     FillnaOptions,
+    FilterMask,
     FloatFormatType,
     FormattersType,
     Frequency,
@@ -2356,10 +2357,15 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     ) -> Self: ...
     def filter(
         self,
-        items: ListLike | None = ...,
+        arg: ListLike | Expression | Callable[[Self], FilterMask] | None = None,
+        /,
         like: _str | None = ...,
         regex: _str | None = ...,
         axis: Axis | None = None,
+        *,
+        items: ListLike | None = None,
+        cond: Expression | FilterMask | Callable[[Self], FilterMask] | None = None,
+        na: Literal["raise"] | bool = False,
     ) -> Self: ...
     @final
     def first_valid_index(self) -> Scalar: ...
