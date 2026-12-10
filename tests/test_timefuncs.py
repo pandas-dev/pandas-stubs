@@ -397,7 +397,7 @@ def test_datetimeindex_accessors() -> None:
     )
     check(assert_type(ilocal.tz, dt.tzinfo | None), dt.tzinfo)
     check(assert_type(i0.normalize(), pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
-    check(assert_type(i0.strftime("%Y"), pd.Index), pd.Index, str)
+    check(assert_type(i0.strftime("%Y"), "pd.Index[str]"), pd.Index, str)
     check(assert_type(i0.round("D"), pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
     check(assert_type(i0.floor("D"), pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
     check(assert_type(i0.ceil("D"), pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
@@ -416,8 +416,8 @@ def test_datetimeindex_accessors() -> None:
         pd.DatetimeIndex,
         pd.Timestamp,
     )
-    check(assert_type(i0.month_name(), pd.Index), pd.Index, str)
-    check(assert_type(i0.day_name(), pd.Index), pd.Index, str)
+    check(assert_type(i0.month_name(), "pd.Index[str]"), pd.Index, str)
+    check(assert_type(i0.day_name(), "pd.Index[str]"), pd.Index, str)
     check(assert_type(i0.is_normalized, bool), bool)
     check(assert_type(i0.unit, TimeUnit), str)
     check(assert_type(i0.as_unit("s"), pd.DatetimeIndex), pd.DatetimeIndex)
@@ -430,17 +430,17 @@ def test_timedeltaindex_accessors() -> None:
     # GH 292
     i0 = pd.date_range("1/1/2021", "1/5/2021") - pd.Timestamp("1/3/2019")
     check(assert_type(i0, pd.TimedeltaIndex), pd.TimedeltaIndex)
-    check(assert_type(i0.days, pd.Index), pd.Index, np.integer)
-    check(assert_type(i0.seconds, pd.Index), pd.Index, np.integer)
-    check(assert_type(i0.microseconds, pd.Index), pd.Index, np.integer)
-    check(assert_type(i0.nanoseconds, pd.Index), pd.Index, np.integer)
+    check(assert_type(i0.days, "pd.Index[int]"), pd.Index, np.integer)
+    check(assert_type(i0.seconds, "pd.Index[int]"), pd.Index, np.integer)
+    check(assert_type(i0.microseconds, "pd.Index[int]"), pd.Index, np.integer)
+    check(assert_type(i0.nanoseconds, "pd.Index[int]"), pd.Index, np.integer)
     check(assert_type(i0.components, pd.DataFrame), pd.DataFrame)
     check(
         assert_type(i0.to_pytimedelta(), np_1darray_object),
         np_1darray_object,
         dt.timedelta,
     )
-    check(assert_type(i0.total_seconds(), pd.Index), pd.Index, float)
+    check(assert_type(i0.total_seconds(), "pd.Index[float]"), pd.Index, float)
     check(
         assert_type(i0.round("D"), pd.TimedeltaIndex), pd.TimedeltaIndex, pd.Timedelta
     )
@@ -505,7 +505,7 @@ def test_periodindex_accessors() -> None:
     check(assert_type(i0.days_in_month, "pd.Index[int]"), pd.Index, np.integer)
     check(assert_type(i0.freq, BaseOffset | None), BaseOffset)
     check(assert_type(i0.asi8, np_1darray_int64), np_1darray_int64, np.int64)
-    check(assert_type(i0.strftime("%Y"), pd.Index), pd.Index, str)
+    check(assert_type(i0.strftime("%Y"), "pd.Index[str]"), pd.Index, str)
     check(assert_type(i0.asfreq("D"), pd.PeriodIndex), pd.PeriodIndex, pd.Period)
     check(assert_type(i0.end_time, pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
     check(assert_type(i0.start_time, pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
@@ -1646,7 +1646,7 @@ def test_timestamp_sub_series() -> None:
 
 def test_creating_date_range() -> None:
     dr = pd.date_range(start="2021-12-01", periods=24, freq="h")
-    check(assert_type(dr.strftime("%H:%M:%S"), pd.Index), pd.Index, str)
+    check(assert_type(dr.strftime("%H:%M:%S"), "pd.Index[str]"), pd.Index, str)
 
 
 def test_timestamp_to_list_add() -> None:
