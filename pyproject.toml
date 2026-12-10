@@ -544,7 +544,6 @@ exclude = [
   "tests.series.int.test_sub.py",
   "tests.series.str.test_add.py",
   "tests.series.test_add.py",
-  "tests.series.test_properties.py",
   "tests.series.test_series.py",
   "tests.series.test_sub.py",
   "tests.series.timedelta.test_add.py",
