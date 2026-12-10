@@ -121,9 +121,6 @@ def install_dist() -> None:
         "--upgrade",
         "--force-reinstall",
         str(path),
-        "numpy-typing-compat",
-        # the latest numpy-typing-compat requires the NumPy 2.6 release candidate
-        "numpy<2.6",
     ]
     subprocess.run(cmd, check=True)
     subprocess.run([sys.executable, "-m", "pip", "check"], check=True)
