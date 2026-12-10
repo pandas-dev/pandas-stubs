@@ -335,6 +335,21 @@ class DataFrameGroupBy(GroupBy[DataFrame], Generic[ByT, _TT]):
     def transform(
         self, func: TransformReductionListType, *args: Any, **kwargs: Any
     ) -> DataFrame: ...
+    @overload
+    def transform(
+        self,
+        func: (
+            Sequence[TransformReductionListType | Callable[..., Any]]
+            | Mapping[
+                Hashable, TransformReductionListType | Callable[..., Any] | NamedAgg
+            ]
+            | None
+        ) = None,
+        *args: Any,
+        engine: WindowingEngine = None,
+        engine_kwargs: WindowingEngineKwargs = None,
+        **kwargs: Any,
+    ) -> DataFrame: ...
     def filter(
         self,
         func: Callable[Concatenate[DataFrame, P], Any],
