@@ -3,7 +3,10 @@ import warnings
 from pandas import errors
 import pytest
 
-from tests import WINDOWS
+from tests import (
+    TYPE_CHECKING_INVALID_USAGE,
+    WINDOWS,
+)
 
 
 def test_abstract_method_error() -> None:
@@ -188,3 +191,10 @@ def test_invalid_version() -> None:
 def test_no_buffer_present() -> None:
     with pytest.raises(errors.NoBufferPresent):
         raise errors.NoBufferPresent
+
+
+def test_removed_pandas3_errors() -> None:
+    if TYPE_CHECKING_INVALID_USAGE:
+        _0 = errors.AccessorRegistrationWarning  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[missing-attribute] # ty: ignore[missing-attribute]
+        _1 = errors.SettingWithCopyError  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[missing-attribute] # ty: ignore[missing-attribute]
+        _2 = errors.SettingWithCopyWarning  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[missing-attribute] # ty: ignore[missing-attribute]
