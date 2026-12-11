@@ -121,7 +121,6 @@ def install_dist() -> None:
         "--upgrade",
         "--force-reinstall",
         str(path),
-        "numpy-typing-compat",
     ]
     subprocess.run(cmd, check=True)
     subprocess.run([sys.executable, "-m", "pip", "check"], check=True)
