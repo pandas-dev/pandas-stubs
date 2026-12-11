@@ -585,10 +585,16 @@ def test_plot_pie(close_figures: None) -> None:
 
     # test passing no ylabel to the pie chart (new in 3.0)
     sr = pd.Series([1, 2, 4], index=["a", "b", "c"], name="my_series")
+    check(assert_type(sr.plot.pie(), Axes), Axes)
     sr.plot(kind="pie", xlabel=None)
     sr.plot(kind="pie", ylabel=None)
 
     df = sr.to_frame()
+    check(assert_type(df.plot.pie(subplots=True), np_1darray_object), np_1darray_object)
+    check(
+        assert_type(df.plot.pie(subplots=True, layout=(1, 1)), np_2darray_object),
+        np_2darray_object,
+    )
     df.plot(kind="pie", xlabel=None, y="my_series")
     df.plot(kind="pie", ylabel=None, y="my_series")
 
