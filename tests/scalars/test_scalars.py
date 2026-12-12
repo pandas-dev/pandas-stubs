@@ -371,11 +371,11 @@ def test_timedelta_construction() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,  # should be Pandas4Warning but only exposed starting pandas 3.0.0
         "'w' is deprecated and will",
-        upper="3.99.99",
+        upper="4.0.0",
     ):
         check(assert_type(pd.Timedelta(1, "w"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.Timedelta(1, "D"), pd.Timedelta), pd.Timedelta)
-    with pytest_warns_bounded(Pandas4Warning, "'d' is deprecated", upper="3.99.99"):
+    with pytest_warns_bounded(Pandas4Warning, "'d' is deprecated", upper="4.0.0"):
         check(assert_type(pd.Timedelta(1, "d"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.Timedelta(1, "days"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.Timedelta(1, "day"), pd.Timedelta), pd.Timedelta)
@@ -409,10 +409,10 @@ def test_timedelta_construction() -> None:
     check(assert_type(pd.Timedelta(1, "nanosecond"), pd.Timedelta), pd.Timedelta)
 
     check(assert_type(pd.Timedelta("1 W"), pd.Timedelta), pd.Timedelta)
-    with pytest_warns_bounded(Pandas4Warning, "'w' is deprecated", upper="3.99.99"):
+    with pytest_warns_bounded(Pandas4Warning, "'w' is deprecated", upper="4.0.0"):
         check(assert_type(pd.Timedelta("1 w"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.Timedelta("1 D"), pd.Timedelta), pd.Timedelta)
-    with pytest_warns_bounded(Pandas4Warning, "'d' is deprecated", upper="3.99.99"):
+    with pytest_warns_bounded(Pandas4Warning, "'d' is deprecated", upper="4.0.0"):
         check(assert_type(pd.Timedelta("1 d"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.Timedelta("1 days"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.Timedelta("1 day"), pd.Timedelta), pd.Timedelta)
@@ -472,9 +472,9 @@ def test_timedelta_construction() -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         # These should be type errors now as they are not in TimeDeltaUnitChoices
-        pd.Timedelta(1, unit="Y")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
-        pd.Timedelta(1, unit="y")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
-        pd.Timedelta(1, unit="M")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        pd.Timedelta(1, unit="Y")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        pd.Timedelta(1, unit="y")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        pd.Timedelta(1, unit="M")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
         pd.to_timedelta(1, unit="Y")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
@@ -507,6 +507,15 @@ def test_timedelta_properties_methods() -> None:
     check(assert_type(td.round(dt.timedelta(seconds=1)), pd.Timedelta), pd.Timedelta)
     check(assert_type(td.isoformat(), str), str)
     check(assert_type(td.to_numpy(), np.timedelta64), np.timedelta64)
+    check(assert_type(td.to_numpy(dtype=None), np.timedelta64), np.timedelta64)
+    check(assert_type(td.to_numpy(copy=False), np.timedelta64), np.timedelta64)
+    check(
+        assert_type(td.to_numpy(dtype=None, copy=False), np.timedelta64),
+        np.timedelta64,
+    )
+    if TYPE_CHECKING_INVALID_USAGE:
+        _0 = td.to_numpy(dtype="int64")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        _1 = td.to_numpy(copy=True)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
     check(assert_type(td.to_pytimedelta(), dt.timedelta), dt.timedelta)
     check(assert_type(td.to_timedelta64(), np.timedelta64), np.timedelta64)
     check(assert_type(td.total_seconds(), float), float)
@@ -565,8 +574,7 @@ def test_timedelta_add_sub() -> None:
         ),
         pd.Timedelta,
     )
-    # TODO: reduce the double unused-ignore-comment when astral-sh/ty#2681 is resolved
-    check(assert_type(as_timedelta64 + td, pd.Timedelta), pd.Timedelta)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure,unused-ignore-comment,unused-ignore-comment]
+    check(assert_type(as_timedelta64 + td, pd.Timedelta), pd.Timedelta)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
     check(assert_type(as_timedelta_index + td, pd.TimedeltaIndex), pd.TimedeltaIndex)
     check(assert_type(as_period_index + td, pd.PeriodIndex), pd.PeriodIndex)
     check(assert_type(as_datetime_index + td, pd.DatetimeIndex), pd.DatetimeIndex)
@@ -606,8 +614,7 @@ def test_timedelta_add_sub() -> None:
         ),
         pd.Timedelta,
     )
-    # TODO: reduce the double unused-ignore-comment when astral-sh/ty#2681 is resolved
-    check(assert_type(as_timedelta64 - td, pd.Timedelta), pd.Timedelta)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure,unused-ignore-comment,unused-ignore-comment]
+    check(assert_type(as_timedelta64 - td, pd.Timedelta), pd.Timedelta)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
     check(assert_type(as_timedelta_index - td, pd.TimedeltaIndex), pd.TimedeltaIndex)
     check(assert_type(as_period_index - td, pd.PeriodIndex), pd.PeriodIndex)
     check(assert_type(as_datetime_index - td, pd.DatetimeIndex), pd.DatetimeIndex)
@@ -1012,6 +1019,41 @@ def test_timestamp_construction() -> None:
     )
 
 
+def test_nat_string_constructors() -> None:
+    check(assert_type(pd.Timestamp(""), NaTType), NaTType)
+    check(assert_type(pd.Timestamp("NaT"), NaTType), NaTType)
+    check(assert_type(pd.Timestamp("nat"), NaTType), NaTType)
+    check(assert_type(pd.Timestamp("NAT"), NaTType), NaTType)
+    check(assert_type(pd.Timestamp("nan"), NaTType), NaTType)
+    check(assert_type(pd.Timestamp("NaN"), NaTType), NaTType)
+    check(assert_type(pd.Timestamp("NAN"), NaTType), NaTType)
+    check(assert_type(pd.Timestamp("2020-01-01"), pd.Timestamp), pd.Timestamp)
+    check(assert_type(pd.Timedelta(""), NaTType), NaTType)
+    check(assert_type(pd.Timedelta("NaT"), NaTType), NaTType)
+    check(assert_type(pd.Timedelta("nat"), NaTType), NaTType)
+    check(assert_type(pd.Timedelta("NAT"), NaTType), NaTType)
+    check(assert_type(pd.Timedelta("nan"), NaTType), NaTType)
+    check(assert_type(pd.Timedelta("NaN"), NaTType), NaTType)
+    check(assert_type(pd.Timedelta("NAN"), NaTType), NaTType)
+    check(assert_type(pd.Timedelta("1 day"), pd.Timedelta), pd.Timedelta)
+    check(assert_type(pd.Timedelta(1), pd.Timedelta), pd.Timedelta)
+    check(assert_type(pd.Period("", freq="D"), NaTType), NaTType)
+    check(assert_type(pd.Period("NaT", freq="D"), NaTType), NaTType)
+    check(assert_type(pd.Period("nat", freq="D"), NaTType), NaTType)
+    check(assert_type(pd.Period("NAT", freq="D"), NaTType), NaTType)
+    check(assert_type(pd.Period("nan", freq="D"), NaTType), NaTType)
+    check(assert_type(pd.Period("NaN", freq="D"), NaTType), NaTType)
+    check(assert_type(pd.Period("NAN", freq="D"), NaTType), NaTType)
+    check(assert_type(pd.Period(pd.NaT, freq="D"), NaTType), NaTType)
+    check(assert_type(pd.Period(None), NaTType), NaTType)
+    check(assert_type(pd.Period(None, freq="D"), NaTType), NaTType)
+    check(
+        assert_type(pd.Period(None, "D", year=2012, day=1, month=1), pd.Period),
+        pd.Period,
+    )
+    check(assert_type(pd.Period("2020-01-01", freq="D"), pd.Period), pd.Period)
+
+
 def test_timestamp_dunder_methods() -> None:
     ts = pd.Timestamp(year=2026, month=8, day=15, hour=7, tz="Europe/Berlin")
 
@@ -1413,6 +1455,15 @@ def test_timestamp_misc_methods() -> None:
     check(assert_type(ts, pd.Timestamp), pd.Timestamp)
 
     check(assert_type(ts.to_numpy(), np.datetime64), np.datetime64)
+    check(assert_type(ts.to_numpy(dtype=None), np.datetime64), np.datetime64)
+    check(assert_type(ts.to_numpy(copy=False), np.datetime64), np.datetime64)
+    check(
+        assert_type(ts.to_numpy(dtype=None, copy=False), np.datetime64),
+        np.datetime64,
+    )
+    if TYPE_CHECKING_INVALID_USAGE:
+        _2 = ts.to_numpy(dtype="int64")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        _3 = ts.to_numpy(copy=True)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
     check(assert_type(pd.Timestamp.fromtimestamp(432.54), pd.Timestamp), pd.Timestamp)
     check(
@@ -1891,17 +1942,31 @@ def test_period_cmp_array() -> None:
 
 def test_period_methods() -> None:
     p3 = pd.Period("2007-01", freq="M")
+    check(assert_type(p3.to_timestamp(), pd.Timestamp), pd.Timestamp)
+    check(assert_type(p3.asfreq("D"), pd.Period), pd.Period)
     check(assert_type(p3.to_timestamp("D", "S"), pd.Timestamp), pd.Timestamp)
     check(assert_type(p3.to_timestamp("D", "E"), pd.Timestamp), pd.Timestamp)
     check(assert_type(p3.to_timestamp("D", "start"), pd.Timestamp), pd.Timestamp)
     check(assert_type(p3.to_timestamp("D", "end"), pd.Timestamp), pd.Timestamp)
-    check(assert_type(p3.to_timestamp("D", "Finish"), pd.Timestamp), pd.Timestamp)
-    check(assert_type(p3.to_timestamp("D", "Begin"), pd.Timestamp), pd.Timestamp)
+    with pytest_warns_bounded(
+        Pandas4Warning, r"how='Finish' is deprecated", lower="3.2.0"
+    ):
+        check(assert_type(p3.to_timestamp("D", "Finish"), pd.Timestamp), pd.Timestamp)
+    with pytest_warns_bounded(
+        Pandas4Warning, r"how='Begin' is deprecated", lower="3.2.0"
+    ):
+        check(assert_type(p3.to_timestamp("D", "Begin"), pd.Timestamp), pd.Timestamp)
     check(assert_type(p3.to_timestamp("D", "End"), pd.Timestamp), pd.Timestamp)
     check(assert_type(p3.to_timestamp("D", "s"), pd.Timestamp), pd.Timestamp)
     check(assert_type(p3.to_timestamp("D", "e"), pd.Timestamp), pd.Timestamp)
-    check(assert_type(p3.to_timestamp("D", "finish"), pd.Timestamp), pd.Timestamp)
-    check(assert_type(p3.to_timestamp("D", "begin"), pd.Timestamp), pd.Timestamp)
+    with pytest_warns_bounded(
+        Pandas4Warning, r"how='finish' is deprecated", lower="3.2.0"
+    ):
+        check(assert_type(p3.to_timestamp("D", "finish"), pd.Timestamp), pd.Timestamp)
+    with pytest_warns_bounded(
+        Pandas4Warning, r"how='begin' is deprecated", lower="3.2.0"
+    ):
+        check(assert_type(p3.to_timestamp("D", "begin"), pd.Timestamp), pd.Timestamp)
 
     check(assert_type(p3.asfreq("D", "S"), pd.Period), pd.Period)
     check(assert_type(p3.asfreq(Day(), "E"), pd.Period), pd.Period)
@@ -1913,6 +1978,8 @@ def test_period_methods() -> None:
 
     check(assert_type(p3.strftime("%Y-%m-%d"), str), str)
     check(assert_type(hash(p3), int), int)
+    if TYPE_CHECKING_INVALID_USAGE:
+        pd.Period.now()  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[missing-argument] # ty: ignore[missing-argument]
 
 
 def test_offset_dunder_methods() -> None:
@@ -1925,6 +1992,18 @@ def test_nat_value() -> None:
     check(assert_type(pd.NaT.value, int), int)
     if TYPE_CHECKING_INVALID_USAGE:
         pd.NaT.value = 1  # type: ignore[misc] # pyright: ignore[reportAttributeAccessIssue] # pyrefly: ignore[read-only] # ty: ignore[invalid-assignment]
+
+
+def test_nat_asm8() -> None:
+    check(assert_type(pd.NaT.asm8, np.datetime64), np.datetime64)
+    if TYPE_CHECKING_INVALID_USAGE:
+        _0 = pd.NaT.asm8()  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportUnknownVariableType] # pyrefly: ignore[not-callable] # ty: ignore[not-callable]
+
+
+def test_nat_unit() -> None:
+    check(assert_type(pd.NaT.as_unit("s"), NaTType), NaTType)
+    if TYPE_CHECKING_INVALID_USAGE:
+        _0 = pd.NaT.unit  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[missing-attribute] # ty: ignore[missing-attribute]
 
 
 def test_nattype_dunder_methods() -> None:

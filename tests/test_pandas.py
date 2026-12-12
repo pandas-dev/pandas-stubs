@@ -120,7 +120,7 @@ def pytest_warns_concat_none() -> AbstractContextManager[Any]:
     return pytest_warns_bounded(
         Pandas4Warning,
         "Passing None in the objects to concat is deprecated",
-        lower="3.1.99",
+        lower="3.2.0",
     )
 
 
@@ -329,6 +329,18 @@ def test_concat_args() -> None:
     check(
         assert_type(pd.concat([df, df2], keys=["df1", "df2"]), pd.DataFrame),
         pd.DataFrame,
+    )
+    check(
+        assert_type(pd.concat([df, df2], union_categories=True), pd.DataFrame),
+        pd.DataFrame,
+    )
+    cat = pd.Series(["a", "b"], dtype="category")
+    check(
+        assert_type(
+            pd.concat([cat, cat], union_categories=True),
+            "pd.Series[pd.CategoricalDtype[str]]",
+        ),
+        pd.Series,
     )
     check(
         assert_type(
@@ -551,6 +563,11 @@ def test_isna() -> None:
     l_any: list[object] = [arr_1d, ext_arr]
     check(assert_type(pd.isna(l_any), np_ndarray_bool), np_ndarray_bool)
     check(assert_type(pd.notna(l_any), np_ndarray_bool), np_ndarray_bool)
+
+    # Tuple: one bool for the whole tuple, even with a missing member
+    tup = (1, None)
+    assert not check(assert_type(pd.isna(tup), bool), bool)
+    assert check(assert_type(pd.notna(tup), bool), bool)
 
     assert check(assert_type(pd.isna(pd.NA), bool), bool)
     assert not check(assert_type(pd.notna(pd.NA), bool), bool)
@@ -2027,7 +2044,7 @@ def test_crosstab_args() -> None:
 
     def m(x: pd.Series) -> float:
         # TODO: remove ty ignore astral-sh/ty#4360 astral-sh/ty#4135
-        return x.sum() / len(x)  # ty: ignore[unsound-return-statement]
+        return x.sum() / len(x)  # ty: ignore[unsound-return]
 
     check(
         assert_type(pd.crosstab(a, b, values=values, aggfunc=m), pd.DataFrame),
@@ -2342,7 +2359,7 @@ def test_pivot_table() -> None:
 
     def f(x: pd.Series) -> float:
         # TODO: remove ty ignore astral-sh/ty#4360 astral-sh/ty#4135
-        return x.sum()  # ty: ignore[unsound-return-statement]
+        return x.sum()  # ty: ignore[unsound-return]
 
     check(
         assert_type(

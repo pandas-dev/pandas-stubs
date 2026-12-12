@@ -34,6 +34,7 @@ from pandas._libs.tslibs import (
 )
 from pandas._libs.tslibs.nattype import NaTType
 from pandas._typing import (
+    NaTStrings,
     PeriodFrequency,
     ShapeT,
     TimestampNonexistent,
@@ -51,16 +52,14 @@ _Ambiguous: TypeAlias = bool | Literal["raise", "NaT"]
 TimeZones: TypeAlias = str | _tzinfo | int | None
 
 class Timestamp(datetime, SupportsIndex):
-    # invalid-mutable-override is only enabled by ty_all.
-    # TODO: reduce the double unused-ignore-comment when astral-sh/ty#2681 is resolved
-    min: ClassVar[  # pyright: ignore[reportIncompatibleVariableOverride] # ty: ignore[incompatible-mutable-override,unused-ignore-comment,unused-ignore-comment]
+    min: ClassVar[  # pyright: ignore[reportIncompatibleVariableOverride] # ty: ignore[incompatible-mutable-override]
         Timestamp
     ]
-    max: ClassVar[  # pyright: ignore[reportIncompatibleVariableOverride] # ty: ignore[incompatible-mutable-override,unused-ignore-comment,unused-ignore-comment]
+    max: ClassVar[  # pyright: ignore[reportIncompatibleVariableOverride] # ty: ignore[incompatible-mutable-override]
         Timestamp
     ]
 
-    resolution: ClassVar[  # pyright: ignore[reportIncompatibleVariableOverride] # ty: ignore[incompatible-mutable-override,unused-ignore-comment,unused-ignore-comment]
+    resolution: ClassVar[  # pyright: ignore[reportIncompatibleVariableOverride] # ty: ignore[incompatible-mutable-override]
         Timedelta
     ]
     value: int
@@ -68,6 +67,24 @@ class Timestamp(datetime, SupportsIndex):
     def __new__(  # type: ignore[misc]
         cls,
         ts_input: NaTType | None,
+        year: int | None = None,
+        month: int | None = None,
+        day: int | None = None,
+        hour: int | None = None,
+        minute: int | None = None,
+        second: int | None = None,
+        microsecond: int | None = None,
+        tzinfo: _tzinfo | None = None,
+        *,
+        nanosecond: int | None = None,
+        tz: TimeZones = None,
+        unit: str | int | None = None,
+        fold: Literal[0, 1] | None = None,
+    ) -> NaTType: ...
+    @overload
+    def __new__(  # type: ignore[misc, overload-overlap] # pyright: ignore[reportOverlappingOverload]
+        cls,
+        ts_input: NaTStrings,
         year: int | None = None,
         month: int | None = None,
         day: int | None = None,
@@ -390,7 +407,9 @@ class Timestamp(datetime, SupportsIndex):
     def quarter(self) -> int: ...
     @property
     def week(self) -> int: ...
-    def to_numpy(self) -> np.datetime64: ...
+    def to_numpy(
+        self, dtype: None = None, copy: Literal[False] = False
+    ) -> np.datetime64: ...
     @property
     def days_in_month(self) -> int: ...
     # TODO: remove daysinmonth once pandas removes it; use days_in_month (pandas-dev/pandas#64729)

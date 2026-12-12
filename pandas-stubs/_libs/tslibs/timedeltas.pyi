@@ -27,6 +27,7 @@ from pandas._libs.tslibs.timestamps import Timestamp
 from pandas._typing import (
     Frequency,
     Just,
+    NaTStrings,
     ShapeT,
     TimeUnit,
     np_1darray_bool,
@@ -88,21 +89,43 @@ TimeDeltaUnitChoices: TypeAlias = Literal[
 ]
 
 class Timedelta(timedelta):
-    # invalid-mutable-override is only enabled by ty_all.
-    # TODO: reduce the double unused-ignore-comment when astral-sh/ty#2681 is resolved
-    min: ClassVar[  # pyright: ignore[reportIncompatibleVariableOverride] # ty: ignore[incompatible-mutable-override,unused-ignore-comment,unused-ignore-comment]
+    min: ClassVar[  # pyright: ignore[reportIncompatibleVariableOverride] # ty: ignore[incompatible-mutable-override]
         Timedelta
     ]
-    max: ClassVar[  # pyright: ignore[reportIncompatibleVariableOverride] # ty: ignore[incompatible-mutable-override,unused-ignore-comment,unused-ignore-comment]
+    max: ClassVar[  # pyright: ignore[reportIncompatibleVariableOverride] # ty: ignore[incompatible-mutable-override]
         Timedelta
     ]
-    resolution: ClassVar[  # pyright: ignore[reportIncompatibleVariableOverride] # ty: ignore[incompatible-mutable-override,unused-ignore-comment,unused-ignore-comment]
+    resolution: ClassVar[  # pyright: ignore[reportIncompatibleVariableOverride] # ty: ignore[incompatible-mutable-override]
         Timedelta
     ]
     value: int
+    @overload
+    def __new__(  # type: ignore[misc, overload-overlap] # pyright: ignore[reportOverlappingOverload]
+        cls,
+        value: NaTStrings,
+        unit: TimeDeltaUnitChoices | None = None,
+        *,
+        days: float | np.integer | np.floating = ...,
+        seconds: float | np.integer | np.floating = ...,
+        microseconds: float | np.integer | np.floating = ...,
+        milliseconds: float | np.integer | np.floating = ...,
+        minutes: float | np.integer | np.floating = ...,
+        nanoseconds: float | np.integer | np.floating = ...,
+        hours: float | np.integer | np.floating = ...,
+        weeks: float | np.integer | np.floating = ...,
+    ) -> NaTType: ...
+    @overload
     def __new__(
         cls,
-        value: str | float | Timedelta | Tick | timedelta | np.timedelta64 = ...,
+        value: (
+            str  # noqa: PYI041 int is not float inside overloads
+            | int
+            | float
+            | Timedelta
+            | Tick
+            | timedelta
+            | np.timedelta64
+        ) = ...,
         unit: TimeDeltaUnitChoices | None = None,
         *,
         days: float | np.integer | np.floating = ...,
@@ -363,7 +386,9 @@ class Timedelta(timedelta):
     @override
     def __hash__(self) -> int: ...
     def isoformat(self) -> str: ...
-    def to_numpy(self) -> np.timedelta64: ...
+    def to_numpy(
+        self, dtype: None = None, copy: Literal[False] = False
+    ) -> np.timedelta64: ...
     @property
     def components(self) -> Components: ...
     def view(self, dtype: npt.DTypeLike) -> object: ...

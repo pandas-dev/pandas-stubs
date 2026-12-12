@@ -63,8 +63,8 @@ from pandas._typing import (
     TimestampConvertibleTypes,
     WindowingEngine,
     WindowingEngineKwargs,
+    np_1darray_int64,
     np_ndarray_dt,
-    np_ndarray_int64,
 )
 
 from pandas.plotting import PlotAccessor
@@ -77,11 +77,32 @@ ResamplerGroupBy: TypeAlias = (
 
 class GroupBy(BaseGroupBy[NDFrameT]):
     def __getattr__(self, attr: str, /) -> Any: ...
+    @overload
+    def apply(
+        self, func: Callable[[NDFrameT], Any], *, include_groups: Literal[False]
+    ) -> NDFrameT: ...
+    @overload
     def apply(
         self,
-        func: Callable[Concatenate[NDFrameT, P], Any] | str,
+        func: Callable[Concatenate[NDFrameT, ...], Any],
+        *args: Any,
+        include_groups: Literal[False],
+        **kwargs: Any,
+    ) -> NDFrameT: ...
+    @overload
+    def apply(
+        self,
+        func: Callable[Concatenate[NDFrameT, P], Any],
         *args: P.args,
         **kwargs: P.kwargs,
+    ) -> NDFrameT: ...
+    @overload
+    def apply(
+        self,
+        func: str,
+        *args: Any,
+        include_groups: Literal[False] = False,
+        **kwargs: Any,
     ) -> NDFrameT: ...
     @final
     @overload
@@ -359,7 +380,7 @@ class BaseGroupBy(GroupByIndexingMixin, Generic[NDFrameT]):
     def ngroups(self) -> int: ...
     @final
     @property
-    def indices(self) -> dict[Hashable, Index | np_ndarray_int64 | list[int]]: ...
+    def indices(self) -> dict[Hashable, Index | np_1darray_int64 | list[int]]: ...
     @overload
     def pipe(
         self,

@@ -2,7 +2,7 @@
 
 [Poe](https://github.com/nat-n/poethepoet) is used to run all tests.
 
-Here are the most important options. Fore more details, please use `poe --help`.
+Here are the most important options. For more details, please use `poe --help`.
 
 - Run all tests (against both source and installed stubs): `poe test_all`
 - Run tests against the source code: `poe test`
@@ -10,6 +10,7 @@ Here are the most important options. Fore more details, please use `poe --help`.
   - Run only pyright: `poe pyright`
   - Run only pyrefly: `poe pyrefly`
   - Run only ty: `poe ty`
+  - Run only zuban: `poe zuban`
   - Run runtime tests (excluding architecture tests): `poe pytest`
   - Run operand hierarchy architecture tests: `poe pytest_architecture`
   - Run only pre-commit: `poe style`
@@ -30,13 +31,8 @@ The pandas nightly, mypy nightly and pyrefly pre-release tests run once a day on
 
 `--pyrefly_pre_release` installs with `pip install --pre --upgrade`. `--pre` selects the highest PEP 440 version rather than requiring a pre-release, so during a development cycle it is the `.devN` of the next pyrefly series and, once that series ships, it is the newest stable release.
 
-Among the tests above, the following can be run directly during a PR by commenting in the discussion.
-
-- Run pytest against pandas nightly by commenting `/pandas_nightly`
-- Use mypy nightly to validate the annotations by commenting `/mypy_nightly`
-- Use the newest pyrefly on PyPI, pre-releases included, to validate the annotations by commenting `/pyrefly_pre_release`
-- Use pyrefly with preset 'all': `/pyrefly_all`
-- Use ty with all rules raising errors: `/ty_all`
+Members of the pandas-dev organization can run one of these tests on a PR by commenting
+`/pandas_nightly`, `/mypy_nightly`, `/pyrefly_pre_release`, `/pyrefly_all` or `/ty_all`.
 
 ## Comparison test ownership
 

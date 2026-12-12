@@ -164,7 +164,7 @@ class DecimalArray(OpsMixin, ExtensionArray):
     ) -> Self:
         return cls(values)
 
-    _HANDLED_TYPES = (decimal.Decimal, numbers.Number, np.ndarray)
+    _HANDLED_TYPES = (decimal.Decimal, numbers.Number, np.ndarray)  # noqa: TID251
 
     @override
     def to_numpy(
@@ -176,7 +176,13 @@ class DecimalArray(OpsMixin, ExtensionArray):
     ) -> np_1darray:
         result = cast(np_1darray, np.asarray(self, dtype=dtype))
         if decimals is not None:
-            result = cast(np_1darray, np.asarray([round(x, decimals) for x in result]))
+            result = cast(
+                np_1darray,
+                np.asarray(
+                    # numpy < 2.5: zuban cannot infer x here (zubanls/zuban#627)
+                    [round(x, decimals) for x in result]  # zuban: ignore[var-annotated]
+                ),
+            )
         return result
 
     @override
@@ -215,7 +221,7 @@ class DecimalArray(OpsMixin, ExtensionArray):
 
     @override
     def __getitem__(self, item: ScalarIndexer | SequenceIndexer) -> Any:
-        if isinstance(item, numbers.Integral):
+        if isinstance(item, numbers.Integral):  # zuban: ignore[unreachable]
             return self._data[item]  # type: ignore[unreachable]
         # array, slice.
         item = check_array_indexer(self, item)

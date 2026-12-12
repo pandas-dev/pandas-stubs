@@ -45,7 +45,7 @@ DF_DTI = DataFrame(data=np.random.standard_normal(700), index=IDX)
 
 def _s_mean(s: Series) -> float:
     # TODO: remove ty ignore astral-sh/ty#4360 astral-sh/ty#4135
-    return s.mean()  # ty: ignore[unsound-return-statement]
+    return s.mean()  # ty: ignore[unsound-return]
 
 
 def _np_mean_s_0(s: Series) -> np_ndarray:
@@ -476,26 +476,28 @@ def test_rolling_window() -> None:
 
 def test_indexer_variable_offset() -> None:
     indexer = VariableOffsetWindowIndexer(index=IDX, offset=pd.offsets.BDay(1))
-    check(
+    bounds = check(
         assert_type(
             indexer.get_window_bounds(2, None, None),
             tuple[np_1darray_intp, np_1darray_intp],
         ),
         tuple,
-        np.ndarray,
     )
+    for bound in bounds:
+        check(assert_type(bound, np_1darray_intp), np_1darray_intp)
 
 
 def test_indexer_fixed_forward() -> None:
     indexer = FixedForwardWindowIndexer([1, float("nan")], 2)
-    check(
+    bounds = check(
         assert_type(
             indexer.get_window_bounds(2, None, None),
             tuple[np_1darray_intp, np_1darray_intp],
         ),
         tuple,
-        np.ndarray,
     )
+    for bound in bounds:
+        check(assert_type(bound, np_1darray_intp), np_1darray_intp)
 
 
 def test_groupby_kurt() -> None:

@@ -61,7 +61,9 @@ def test_add_numpy_scalar(left: pd.Period) -> None:
         check(assert_type(i + left, pd.Period), pd.Period)
     else:
         check(
-            assert_type(i + left, pd.Period),  # pyrefly: ignore[assert-type]
+            assert_type(  # pyrefly: ignore[assert-type] # zuban: ignore[assert-type]
+                i + left, pd.Period
+            ),
             pd.Period,
         )
 

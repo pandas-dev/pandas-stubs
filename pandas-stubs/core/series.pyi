@@ -60,8 +60,9 @@ from pandas._stubs_only import (
     ArrayIndexSeriesTimedeltaNoSeq,
     ArrayIndexTimedeltaNoSeq,
     ElementOpsMixin,
-    NumListLike,
+    NumpyComplexScalar,
     OrderableT,
+    ScalarArrayIndexComplex,
     ScalarArrayIndexSeriesComplex,
     ScalarArrayIndexSeriesJustComplex,
     ScalarArrayIndexSeriesJustFloat,
@@ -1394,21 +1395,21 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
             | NAType
             | None,
         ],
-        args: tuple[Any, ...] = ...,
+        args: SequenceNotStr[Any] = ...,
         **kwargs: Any,
     ) -> Series: ...
     @overload
     def apply(
         self,
         func: Callable[..., BaseOffset],
-        args: tuple[Any, ...] = ...,
+        args: SequenceNotStr[Any] = ...,
         **kwargs: Any,
     ) -> Series[BaseOffset]: ...
     @overload
     def apply(
         self,
         func: Callable[..., Series],
-        args: tuple[Any, ...] = ...,
+        args: SequenceNotStr[Any] = ...,
         **kwargs: Any,
     ) -> DataFrame: ...
     @final
@@ -1505,25 +1506,50 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def shift(
         self,
-        periods: int | Sequence[int] = ...,
+        periods: int = 1,
         freq: BaseOffset | timedelta | _str | None = None,
         axis: Axis = 0,
     ) -> Series: ...
     @overload
     def shift(
         self,
-        periods: int | Sequence[int] = ...,
+        periods: int = 1,
         axis: Axis = 0,
         fill_value: Scalar | NAType | None = ...,
     ) -> Series: ...
     @overload
     def shift(
         self,
-        periods: int | Sequence[int] = ...,
+        periods: int = 1,
         freq: None = None,
         axis: Axis = 0,
         fill_value: None = None,
     ) -> Series: ...
+    @overload
+    def shift(
+        self,
+        periods: Sequence[int],
+        freq: BaseOffset | timedelta | _str | None = None,
+        axis: Axis = 0,
+        suffix: _str | None = None,
+    ) -> DataFrame: ...
+    @overload
+    def shift(
+        self,
+        periods: Sequence[int],
+        axis: Axis = 0,
+        fill_value: Scalar | NAType | None = ...,
+        suffix: _str | None = None,
+    ) -> DataFrame: ...
+    @overload
+    def shift(
+        self,
+        periods: Sequence[int],
+        freq: None = None,
+        axis: Axis = 0,
+        fill_value: None = None,
+        suffix: _str | None = None,
+    ) -> DataFrame: ...
     def info(
         self,
         verbose: bool | None = ...,
@@ -2550,7 +2576,9 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> Series[Timedelta]: ...
     @overload
     def __floordiv__(
-        self: Series[Timedelta], other: ArrayIndexSeriesTimedeltaNoSeq, /
+        self: Series[Timedelta],
+        other: ScalarArrayIndexSeriesTimedelta,
+        /,
     ) -> Series[int]: ...
     @overload
     def __floordiv__(
@@ -2633,7 +2661,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def floordiv(
         self: Series[Timedelta],
-        other: ArrayIndexSeriesTimedeltaNoSeq,
+        other: ScalarArrayIndexSeriesTimedelta,
         level: Level | None = ...,
         fill_value: float | None = None,
         axis: AxisIndex | None = 0,
@@ -2662,10 +2690,6 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> Series: ...
     @overload
     def __rfloordiv__(self, other: np_ndarray_complex | np_ndarray_dt, /) -> Never: ...
-    @overload
-    def __rfloordiv__(
-        self: Series[int] | Series[float], other: np_ndarray_td, /
-    ) -> Never: ...
     @overload
     def __rfloordiv__(
         self: Series[bool] | Series[complex], other: np_ndarray, /
@@ -2980,7 +3004,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> Series[_bool]: ...
     @overload
     def __mul__(  # type: ignore[overload-overlap]
-        self: Series[Never], other: complex | NumListLike | Index | Series, /
+        self: Series[Never], other: ScalarArrayIndexComplex | Index | Series, /
     ) -> Series: ...
     @overload
     def __mul__(self, other: Index[Never] | Series[Never], /) -> Series: ...
@@ -3084,7 +3108,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def mul(
         self: Series[Never],
-        other: complex | ListLike,
+        other: complex | NumpyComplexScalar | ListLike,
         level: Level | None = None,
         fill_value: float | None = None,
         axis: int = 0,
@@ -3204,7 +3228,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> Series[complex]: ...
     @overload
     def __rmul__(  # type: ignore[overload-overlap]
-        self: Series[Never], other: complex | NumListLike | Index | Series, /
+        self: Series[Never], other: ScalarArrayIndexComplex | Index | Series, /
     ) -> Series: ...
     @overload
     def __rmul__(self, other: Index[Never] | Series[Never], /) -> Series: ...  # type: ignore[misc]
@@ -3307,7 +3331,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def rmul(
         self: Series[Never],
-        other: complex | ListLike,
+        other: complex | NumpyComplexScalar | ListLike,
         level: Level | None = None,
         fill_value: float | None = None,
         axis: int = 0,
@@ -3478,7 +3502,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __sub__(
         self: Series[Never],
-        other: complex | NumListLike | Index[T_COMPLEX] | Series[T_COMPLEX],
+        other: ScalarArrayIndexSeriesComplex,
         /,
     ) -> Series: ...
     @overload
@@ -3620,7 +3644,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def sub(
         self: Series[Never],
-        other: complex | NumListLike | Index[T_COMPLEX] | Series[T_COMPLEX],
+        other: ScalarArrayIndexSeriesComplex,
         level: Level | None = None,
         fill_value: float | None = None,
         axis: int = 0,
@@ -3799,15 +3823,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __rsub__(
         self: Series[Never],
-        other: (
-            complex
-            | datetime
-            | np.datetime64
-            | np_ndarray_dt
-            | NumListLike
-            | Index[T_COMPLEX]
-            | Series[T_COMPLEX]
-        ),
+        other: ScalarArrayIndexSeriesComplex | datetime | np.datetime64 | np_ndarray_dt,
         /,
     ) -> Series: ...
     @overload
@@ -3945,14 +3961,11 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def rsub(
         self: Series[Never],
         other: (
-            complex
+            ScalarArrayIndexSeriesComplex
             | datetime
             | Sequence[datetime]
             | np.datetime64
             | np_ndarray_dt
-            | NumListLike
-            | Index[T_COMPLEX]
-            | Series[T_COMPLEX]
             | Series[Timestamp]
         ),
         level: Level | None = None,

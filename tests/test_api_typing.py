@@ -160,7 +160,11 @@ def test_json_reader(tmp_path: Path) -> None:
         check(gb, JsonReader)
 
     path_str = str(tmp_path / str(uuid.uuid4()))
-    check(assert_type(df.to_json(path_str), None), type(None))
+    # TODO: zubanls/zuban#693
+    check(
+        assert_type(df.to_json(path_str), None),  # zuban: ignore[func-returns-value]
+        type(None),
+    )
     json_reader = read_json(path_str, chunksize=1, lines=True)
     f1(json_reader)
     json_reader.close()
@@ -231,7 +235,7 @@ def test_groupby_old_spelling() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         "is deprecated and will be removed in a future version.",
-        upper="3.99.99",
+        upper="4.0.0",
         upper_exception=AttributeError,
     ):
         _ = api_typing.RollingGroupby  # type: ignore[attr-defined,unused-ignore] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[missing-attribute] # ty: ignore[missing-attribute]

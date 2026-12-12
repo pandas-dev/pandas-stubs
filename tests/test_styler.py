@@ -108,7 +108,11 @@ def test_bar() -> None:
 
 
 def test_clear() -> None:
-    check(assert_type(DF.style.clear(), None), type(None))
+    # TODO: zubanls/zuban#693
+    check(
+        assert_type(DF.style.clear(), None),  # zuban: ignore[func-returns-value]
+        type(None),
+    )
 
 
 def test_env() -> None:
@@ -223,19 +227,49 @@ def test_text_gradient() -> None:
 
 def test_to_excel(tmp_path: Path) -> None:
     path_str = str(tmp_path / f"{uuid.uuid4()}test.xlsx")
-    check(assert_type(DF.style.to_excel(path_str), None), type(None))
+    # TODO: zubanls/zuban#693
+    check(
+        assert_type(
+            DF.style.to_excel(path_str),  # zuban: ignore[func-returns-value]
+            None,
+        ),
+        type(None),
+    )
+    check(
+        assert_type(
+            DF.style.to_excel(
+                path_str, autofilter=True
+            ),  # zuban: ignore[func-returns-value]
+            None,
+        ),
+        type(None),
+    )
 
 
 def test_to_html(tmp_path: Path) -> None:
     check(assert_type(DF.style.to_html(), str), str)
     path_str = str(tmp_path / f"{uuid.uuid4()}test.html")
-    check(assert_type(DF.style.to_html(path_str), None), type(None))
+    # TODO: zubanls/zuban#693
+    check(
+        assert_type(
+            DF.style.to_html(path_str),  # zuban: ignore[func-returns-value]
+            None,
+        ),
+        type(None),
+    )
 
 
 def test_to_latex(tmp_path: Path) -> None:
     check(assert_type(DF.style.to_latex(), str), str)
     path_str = str(tmp_path / f"{uuid.uuid4()}test.tex")
-    check(assert_type(DF.style.to_latex(path_str), None), type(None))
+    # TODO: zubanls/zuban#693
+    check(
+        assert_type(
+            DF.style.to_latex(path_str),  # zuban: ignore[func-returns-value]
+            None,
+        ),
+        type(None),
+    )
 
 
 def test_export_use() -> None:
@@ -300,8 +334,18 @@ def test_to_typst(tmp_path: Path) -> None:
     """Test Styler.to_typst."""
     path = tmp_path / f"{uuid.uuid4()}test.typ"
     path_str = str(path)
-    check(assert_type(DF.style.to_typst(path), None), type(None))
-    check(assert_type(DF.style.to_typst(path_str), None), type(None))
+    # TODO: zubanls/zuban#693
+    check(
+        assert_type(DF.style.to_typst(path), None),  # zuban: ignore[func-returns-value]
+        type(None),
+    )
+    check(
+        assert_type(
+            DF.style.to_typst(path_str),  # zuban: ignore[func-returns-value]
+            None,
+        ),
+        type(None),
+    )
     check(assert_type(DF.style.to_typst(), str), str)
 
 

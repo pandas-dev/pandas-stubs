@@ -320,6 +320,8 @@ def test_clipboard_iterator() -> None:
 def test_sas_bdat() -> None:
     path = Path(CWD, "data", "airline.sas7bdat")
     check(assert_type(read_sas(path), DataFrame), DataFrame)
+    check(assert_type(read_sas(path, encoding="infer"), DataFrame), DataFrame)
+    check(assert_type(read_sas(path, encoding=None), DataFrame), DataFrame)
     with check(
         assert_type(read_sas(path, iterator=True), SAS7BDATReader | XportReader),
         SAS7BDATReader,
@@ -371,6 +373,13 @@ def test_hdf(tmp_path: Path) -> None:
     path_str = str(tmp_path / str(uuid.uuid4()))
     check(assert_type(DF.to_hdf(path_str, key="df"), None), type(None))
     check(assert_type(read_hdf(path_str), DataFrame | Series), DataFrame)
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        match="The 'dropna' keyword in HDFStore.put is deprecated",
+        lower="3.1.0",
+        upper="4.0.0",
+    ):
+        check(assert_type(DF.to_hdf(path_str, key="df", dropna=True), None), type(None))
 
 
 def test_hdfstore(tmp_path: Path) -> None:
@@ -381,6 +390,30 @@ def test_hdfstore(tmp_path: Path) -> None:
         assert_type(store.put("df", DF, "table", track_times=False), None), type(None)
     )
     check(assert_type(store.append("df2", DF, "table"), None), type(None))
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        match="The default value of 'track_times' in HDFStore.put will change",
+        lower="3.1.0",
+        upper="4.0.0",
+    ):
+        check(assert_type(store.put("df5", DF), None), type(None))
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        match="The 'dropna' keyword in HDFStore.put is deprecated",
+        lower="3.1.0",
+        upper="4.0.0",
+    ):
+        check(
+            assert_type(store.put("df3", DF, track_times=False, dropna=True), None),
+            type(None),
+        )
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        match="The 'dropna' keyword in HDFStore.append is deprecated",
+        lower="3.1.0",
+        upper="4.0.0",
+    ):
+        check(assert_type(store.append("df4", DF, dropna=True), None), type(None))
     check(assert_type(store.keys(), list[str]), list)
     check(assert_type(store.info(), str), str)
     check(
@@ -466,6 +499,23 @@ def test_json(tmp_path: Path) -> None:
     path_str = str(tmp_path / str(uuid.uuid4()))
     check(assert_type(DF.to_json(path_str), None), type(None))
     check(assert_type(read_json(path_str), DataFrame), DataFrame)
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        match="The 'convert_dates' keyword in read_json is deprecated",
+        lower="3.1.0",
+    ):
+        check(
+            assert_type(read_json(path_str, convert_dates=False), DataFrame), DataFrame
+        )
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        match="The 'keep_default_dates' keyword in read_json is deprecated",
+        lower="3.1.0",
+    ):
+        check(
+            assert_type(read_json(path_str, keep_default_dates=False), DataFrame),
+            DataFrame,
+        )
     json_str = DF.to_json()
     check(assert_type(json_str, str), str)
     bin_json = io.StringIO(json_str)
@@ -616,6 +666,13 @@ def test_parquet(tmp_path: Path) -> None:
     check(assert_type(DF.to_parquet(), bytes), bytes)
     check(assert_type(read_parquet(path_str), DataFrame), DataFrame)
     check(assert_type(read_parquet(path_str, "pyarrow"), DataFrame), DataFrame)
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        match="engine='auto' is deprecated",
+        lower="3.1.0",
+        upper="4.0.0",
+    ):
+        check(assert_type(read_parquet(path_str, "auto"), DataFrame), DataFrame)
     check(
         assert_type(
             read_parquet(
@@ -719,6 +776,16 @@ def test_types_read_csv_num(tmp_path: Path) -> None:
     df.to_csv(path_str)
     check(assert_type(pd.read_csv(path_str), pd.DataFrame), pd.DataFrame)
     check(assert_type(pd.read_csv(path_str, sep="a"), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(pd.read_csv(path_str, sep=None, engine="python"), pd.DataFrame),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(
+            pd.read_csv(path_str, delimiter=None, engine="python"), pd.DataFrame
+        ),
+        pd.DataFrame,
+    )
     check(assert_type(pd.read_csv(path_str, header=None), pd.DataFrame), pd.DataFrame)
     check(
         assert_type(
@@ -903,6 +970,14 @@ def test_read_table(tmp_path: Path) -> None:
     path_str = str(tmp_path / str(uuid.uuid4()))
     check(assert_type(DF.to_csv(path_str, sep="\t"), None), type(None))
     check(assert_type(read_table(path_str), DataFrame), DataFrame)
+    check(
+        assert_type(read_table(path_str, sep=None, engine="python"), DataFrame),
+        DataFrame,
+    )
+    check(
+        assert_type(read_table(path_str, delimiter=None, engine="python"), DataFrame),
+        DataFrame,
+    )
     check(assert_type(read_table(path_str, iterator=False), DataFrame), DataFrame)
     check(assert_type(read_table(path_str, chunksize=None), DataFrame), DataFrame)
     check(
@@ -1326,14 +1401,14 @@ def test_excel_writer(tmp_path: Path) -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         "ExcelFile.parse is deprecated",
-        upper="3.99",
+        upper="4.0.0",
     ):
         check(assert_type(ef.parse(sheet_name=0), DataFrame), DataFrame)
 
     with pytest_warns_bounded(
         Pandas4Warning,
         "ExcelFile.parse is deprecated",
-        upper="3.99",
+        upper="4.0.0",
     ):
         check(
             assert_type(ef.parse(sheet_name=[0]), dict[str | int, DataFrame]),

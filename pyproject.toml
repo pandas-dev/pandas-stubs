@@ -1,6 +1,6 @@
 [project]
 name = "pandas-stubs"
-version = "3.1.0.261029"
+version = "3.1.2.261202"
 description = "Type annotations for pandas"
 authors = [{name = "The Pandas Development Team", email = "pandas-dev@python.org"}]
 license = "BSD-3-Clause"
@@ -34,12 +34,14 @@ Documentation = "https://pandas.pydata.org/pandas-docs/stable"
 dev = [
   # TODO: lift the cap once mypy 2.5 accepts the reflected-operand `Never` overloads
   "mypy>=2.2.0,<2.5",
-  "pandas==3.1.0",
+  "pandas==3.1.2",
   "numpy>=2.5.2;python_version>='3.12'",
   "pyarrow>=10.0.1",
   "pytest>=8.4.2",
   "pyright==1.1.411",
-  "ty>=0.0.100",
+  # TODO: lift the cap once `Timestamp` follows the tz-generic `datetime` (pandas-dev/pandas-stubs#2185)
+  "ty>=1.2.0,<1.3",
+  "zuban>=0.11.2",
   # TODO: lift the cap once pyrefly 1.5 accepts the reflected-operand `Never` overloads
   "pyrefly>=1.4.0,<1.5",
   "poethepoet>=0.16.5",
@@ -49,24 +51,24 @@ dev = [
   "pre-commit>=4.3.0",
   "black>=25.9.0",
   "isort>=7.0.0",
-  "openpyxl>=3.0.10",
+  "openpyxl>=3.1.5",
   "numexpr>=2.13.1",
-  "lxml>=4.9.1",
+  "lxml>=6.0.0",
   "pyreadstat>=1.3.7",
-  "xlrd>=2.0.1",
-  "xlsxwriter>=3.0.3",
+  "xlrd>=2.0.2",
+  "xlsxwriter>=3.2.5",
   "pyxlsb>=1.0.10",
   "odfpy>=1.4.1",
-  "xarray>=22.6.0",
-  "tabulate>=0.8.10",
-  "jinja2>=3.1",
-  "scipy>=1.9.1",
+  "xarray>=2025.7.1",
+  "tabulate>=0.10.0",
+  "jinja2>=3.1.6",
+  "scipy>=1.16.1",
   "scipy-stubs>=1.15.3.0",
   "SQLAlchemy>=2.1.0",
   "types-python-dateutil>=2.8.19",
   "beautifulsoup4>=4.14.2",
   "html5lib>=1.1",
-  "python-calamine>=0.2.0",
+  "python-calamine>=0.4.0",
   "pyarrow-stubs>=20.0.0.20250928;python_version<'4'",
   "fsspec>=2025.10.0",
   "tables>=3.10.2",
@@ -88,11 +90,11 @@ help = "Run all tests"
 script = "scripts.test:run_tests(src=True, dist=True)"
 
 [tool.poe.tasks.test]
-help = "Run local tests (includes 'mypy', 'pyright', 'pyrefly', 'ty', 'pytest', 'pytest_architecture', and 'style')"
+help = "Run local tests (includes 'mypy', 'pyright', 'pyrefly', 'ty', 'zuban', 'pytest', 'pytest_architecture', and 'style')"
 script = "scripts.test:run_tests(src=True)"
 
 [tool.poe.tasks.test_dist]
-help = "Run tests on the installed stubs (includes 'mypy_dist', 'pyright_dist', 'pyrefly_dist' and 'ty_dist')"
+help = "Run tests on the installed stubs (includes 'mypy_dist', 'pyright_dist', 'pyrefly_dist', 'ty_dist' and 'zuban_dist')"
 script = "scripts.test:run_tests(dist=True)"
 
 [tool.poe.tasks.pytest]
@@ -121,6 +123,14 @@ script = "scripts.test:run_tests(dist=True, type_checker='ty')"
 [tool.poe.tasks.ty_all]
 help = "Run ty on 'tests' (using the local stubs) and on the local stubs with all rules raising errors"
 script = "scripts.test.run:checker_src(checker='ty', all_rules=True)"
+
+[tool.poe.tasks.zuban]
+help = "Run zuban on 'tests' (using the local stubs) and on the local stubs"
+script = "scripts.test.run:checker_src(checker='zuban')"
+
+[tool.poe.tasks.zuban_dist]
+help = "Run zuban on 'tests' using the installed stubs"
+script = "scripts.test:run_tests(dist=True, type_checker='zuban')"
 
 [tool.poe.tasks.pyrefly]
 help = "Run pyrefly on 'tests' (using the local stubs) and on the local stubs"
@@ -217,7 +227,16 @@ ignore = [
 ]
 
 
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"numpy.ndarray".msg = "Use the shape-typed aliases in pandas._typing (np_1darray*, np_2darray*, np_ndarray*)."
+"numpy.typing.NDArray".msg = "Use the shape-typed aliases in pandas._typing (np_1darray*, np_2darray*, np_ndarray*)."
+
+
 [tool.ruff.lint.per-file-ignores]
+"pandas-stubs/_typing.pyi" = [
+  # The following rules are ignored permanently for good reasons
+  "TID251", # Defines the np_*darray* aliases, so numpy.ndarray can be banned everywhere else
+]
 "*.pyi" = [
   # The following rules are ignored permanently for good reasons
   "A002",   # https://docs.astral.sh/ruff/rules/builtin-argument-shadowing/
@@ -438,7 +457,7 @@ missing-super-call = false
 python-platform = "all"
 
 [tool.ty.rules]
-unsound-return-statement = "error"
+unsound-return = "error"
 
 [tool.ty.analysis]
 respect-type-ignore-comments = false
@@ -453,10 +472,97 @@ exclude = [
   "tests/arrays/test_string_.py",
   "tests/arrays/test_string_arrow.py",
   "tests/**/*add.py",
+  "!tests/scalars/offsets/base_offset/test_add.py",
+  "!tests/scalars/offsets/business_day/test_add.py",
   "!tests/scalars/offsets/easter/test_add.py",
   "!tests/scalars/offsets/day/test_add.py",
+  "!tests/scalars/offsets/tick/test_add.py",
+  "!tests/scalars/offsets/week/test_add.py",
   "tests/**/*sub.py",
   "tests/**/*truediv.py",
   "tests/**/*mul.py",
   "tests/**/*floordiv.py",
+]
+
+# zuban checks every file not listed here.
+# Remove a file's entry once zuban passes on it.
+# The regex covers test files that all fail; list the rest as paths once one of them passes.
+# tests/indexes/float/test_dtypes.py, tests/indexes/test_add.py and tests/series/float/test_dtypes.py
+# pass only when the stubs are checked in the same run, so `poe zuban_dist` needs them excluded.
+# "." stands for the path separator: on Windows zuban matches these against "\" paths.
+[tool.zuban]
+exclude = [
+  ".test_(mul|truediv|floordiv|groupby|indexing)\\.py$",
+  "pandas-stubs._libs.missing.pyi",
+  "pandas-stubs._libs.tslibs.period.pyi",
+  "pandas-stubs._libs.tslibs.timedeltas.pyi",
+  "pandas-stubs._libs.tslibs.timestamps.pyi",
+  "pandas-stubs.core.arrays._mixins.pyi",
+  "pandas-stubs.core.arrays.boolean.pyi",
+  "pandas-stubs.core.arrays.timedeltas.pyi",
+  "pandas-stubs.core.col.pyi",
+  "pandas-stubs.core.frame.pyi",
+  "pandas-stubs.core.indexes.base.pyi",
+  "pandas-stubs.core.indexes.datetimelike.pyi",
+  "pandas-stubs.core.indexes.datetimes.pyi",
+  "pandas-stubs.core.indexes.period.pyi",
+  "pandas-stubs.core.indexes.timedeltas.pyi",
+  "pandas-stubs.core.resample.pyi",
+  "pandas-stubs.core.series.pyi",
+  "tests.arrays.test_categorical.py",
+  "tests.arrays.test_string_.py",
+  "tests.arrays.test_string_arrow.py",
+  "tests.frame.test_frame.py",
+  "tests.indexes.bool.test_add.py",
+  "tests.indexes.bool.test_sub.py",
+  "tests.indexes.complex.test_add.py",
+  "tests.indexes.complex.test_relops.py",
+  "tests.indexes.complex.test_sub.py",
+  "tests.indexes.datetimeindex.test_add.py",
+  "tests.indexes.datetimeindex.test_sub.py",
+  "tests.indexes.float.test_add.py",
+  "tests.indexes.float.test_dtypes.py",
+  "tests.indexes.float.test_relops.py",
+  "tests.indexes.float.test_sub.py",
+  "tests.indexes.int.test_add.py",
+  "tests.indexes.int.test_sub.py",
+  "tests.indexes.periodindex.test_add.py",
+  "tests.indexes.str.test_add.py",
+  "tests.indexes.test_add.py",
+  "tests.indexes.test_indexes.py",
+  "tests.indexes.test_sub.py",
+  "tests.indexes.timedeltaindex.test_add.py",
+  "tests.indexes.timedeltaindex.test_sub.py",
+  "tests.scalars.test_scalars.py",
+  "tests.series.bool.test_add.py",
+  "tests.series.bool.test_sub.py",
+  "tests.series.complex.test_add.py",
+  "tests.series.complex.test_relops.py",
+  "tests.series.complex.test_sub.py",
+  "tests.series.float.test_add.py",
+  "tests.series.float.test_dtypes.py",
+  "tests.series.float.test_relops.py",
+  "tests.series.float.test_sub.py",
+  "tests.series.int.test_add.py",
+  "tests.series.int.test_relops.py",
+  "tests.series.int.test_sub.py",
+  "tests.series.str.test_add.py",
+  "tests.series.test_add.py",
+  "tests.series.test_properties.py",
+  "tests.series.test_series.py",
+  "tests.series.test_sub.py",
+  "tests.series.timedelta.test_add.py",
+  "tests.series.timedelta.test_relops.py",
+  "tests.series.timedelta.test_sub.py",
+  "tests.series.timestamp.test_add.py",
+  "tests.series.timestamp.test_relops.py",
+  "tests.series.timestamp.test_sub.py",
+  "tests.test_config.py",
+  "tests.test_dtypes.py",
+  "tests.test_io.py",
+  "tests.test_natype.py",
+  "tests.test_pandas.py",
+  "tests.test_resampler.py",
+  "tests.test_timefuncs.py",
+  "tests.test_windowing.py",
 ]

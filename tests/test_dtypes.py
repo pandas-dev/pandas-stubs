@@ -98,7 +98,7 @@ def test_period_dtype() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         "is deprecated for offsets that are not DateOffse",
-        upper="3.99.99",
+        upper="4.0.0",
     ):
         check(
             assert_type(p_dt.freq, pd.tseries.offsets.BaseOffset),
