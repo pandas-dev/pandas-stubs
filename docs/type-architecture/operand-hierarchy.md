@@ -109,6 +109,26 @@ same fallback: `NAType` declares no `object` overload.
 This rationale is scoped to the operand pairs named above. It
 is not a general claim that the higher tier's reflected dunder suffices for every pair.
 
+## Offset sub-tiers
+
+The delta offsets are ordered by the same criterion as the tiers, runtime dispatch: a lower
+sub-tier returns `NotImplemented` for a higher one, whose dunders handle both directions.
+
+| Sub-tier | Classes |
+| --- | --- |
+| 0 | `Tick` and its subclasses (`Hour`, …, `Nano`) |
+| 1 | `BusinessDay`, `CustomBusinessDay` |
+| 2 | `Day`, `Week` |
+
+`Tick.__add__` returns `NotImplemented` for `Day`, `Week` and `BusinessDay`, and
+`BusinessDay.__add__` handles a `Tick`. `BusinessDay.__add__` and `__radd__` both return
+`NotImplemented` for `Day` and `Week`, which add themselves to it as a `timedelta64`. `Day`
+and `Week` each handle the other.
+
+Each cross-sub-tier pair is tested once, in both directions, in the higher sub-tier's module
+under `tests/scalars/offsets/`. A same-sub-tier pair is tested forward in each module. The
+checker does not register offsets yet, so it enforces none of this.
+
 ## Matrix multiplication
 
 `Series.__matmul__(DataFrame)` returns a `Series`, and pandas supports the expression at
