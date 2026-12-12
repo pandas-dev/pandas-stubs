@@ -1124,7 +1124,9 @@ def test_frame_groupby_transform_reduction_kernels() -> None:
     """Test DataFrameGroupBy.transform with ReductionKernelType literals."""
     check(assert_type(GB_DF.transform("all"), DataFrame), DataFrame)
     check(assert_type(GB_DF.transform("any"), DataFrame), DataFrame)
-    with pytest_warns_bounded(Pandas4Warning, "corrwith is deprecated"):
+    with pytest_warns_bounded(
+        Pandas4Warning, "corrwith is deprecated", lower="3.0.0", upper="4.0.0"
+    ):
         check(assert_type(GB_DF.transform("corrwith", other=DF), DataFrame), DataFrame)
     check(assert_type(GB_DF.transform("count"), DataFrame), DataFrame)
     check(assert_type(GB_DF.transform("first"), DataFrame), DataFrame)
@@ -1208,7 +1210,9 @@ def test_frame_groupby_agg_reduction_kernels() -> None:
     """Test DataFrameGroupBy.agg with ReductionKernelType literals."""
     check(assert_type(GB_DF.agg("all"), DataFrame), DataFrame)
     check(assert_type(GB_DF.agg("any"), DataFrame), DataFrame)
-    with pytest_warns_bounded(Pandas4Warning, "corrwith is deprecated"):
+    with pytest_warns_bounded(
+        Pandas4Warning, "corrwith is deprecated", lower="3.0.0", upper="4.0.0"
+    ):
         check(assert_type(GB_DF.agg("corrwith", other=DF), DataFrame), DataFrame)
     check(assert_type(GB_DF.agg("count"), DataFrame), DataFrame)
     check(assert_type(GB_DF.agg("first"), DataFrame), DataFrame)
@@ -1338,19 +1342,31 @@ def test_groupby_cumulative() -> None:
     )
 
     with pytest_warns_bounded(
-        Pandas4Warning, "Passing additional arguments to GroupBy.cummin", lower="3.1.0"
+        Pandas4Warning,
+        "Passing additional arguments to GroupBy.cummin",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(assert_type(GB_DF.cummin(axis=0), DataFrame), DataFrame)
     with pytest_warns_bounded(
-        Pandas4Warning, "Passing additional arguments to GroupBy.cummax", lower="3.1.0"
+        Pandas4Warning,
+        "Passing additional arguments to GroupBy.cummax",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(assert_type(GB_DF.cummax(axis=0), DataFrame), DataFrame)
     with pytest_warns_bounded(
-        Pandas4Warning, "Passing additional arguments to GroupBy.cummin", lower="3.1.0"
+        Pandas4Warning,
+        "Passing additional arguments to GroupBy.cummin",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(assert_type(GB_S.cummin(axis=0), "Series[float]"), Series, float)
     with pytest_warns_bounded(
-        Pandas4Warning, "Passing additional arguments to GroupBy.cummax", lower="3.1.0"
+        Pandas4Warning,
+        "Passing additional arguments to GroupBy.cummax",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(assert_type(GB_S.cummax(axis=0), "Series[float]"), Series, float)
 

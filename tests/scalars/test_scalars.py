@@ -369,13 +369,13 @@ def test_interval_cmp() -> None:
 def test_timedelta_construction() -> None:
     check(assert_type(pd.Timedelta(1, "W"), pd.Timedelta), pd.Timedelta)
     with pytest_warns_bounded(
-        Pandas4Warning,  # should be Pandas4Warning but only exposed starting pandas 3.0.0
-        "'w' is deprecated and will",
-        upper="4.0.0",
+        Pandas4Warning, "'w' is deprecated and will", lower="3.0.0", upper="4.0.0"
     ):
         check(assert_type(pd.Timedelta(1, "w"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.Timedelta(1, "D"), pd.Timedelta), pd.Timedelta)
-    with pytest_warns_bounded(Pandas4Warning, "'d' is deprecated", upper="4.0.0"):
+    with pytest_warns_bounded(
+        Pandas4Warning, "'d' is deprecated", lower="3.0.0", upper="4.0.0"
+    ):
         check(assert_type(pd.Timedelta(1, "d"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.Timedelta(1, "days"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.Timedelta(1, "day"), pd.Timedelta), pd.Timedelta)
@@ -409,10 +409,14 @@ def test_timedelta_construction() -> None:
     check(assert_type(pd.Timedelta(1, "nanosecond"), pd.Timedelta), pd.Timedelta)
 
     check(assert_type(pd.Timedelta("1 W"), pd.Timedelta), pd.Timedelta)
-    with pytest_warns_bounded(Pandas4Warning, "'w' is deprecated", upper="4.0.0"):
+    with pytest_warns_bounded(
+        Pandas4Warning, "'w' is deprecated", lower="3.0.0", upper="4.0.0"
+    ):
         check(assert_type(pd.Timedelta("1 w"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.Timedelta("1 D"), pd.Timedelta), pd.Timedelta)
-    with pytest_warns_bounded(Pandas4Warning, "'d' is deprecated", upper="4.0.0"):
+    with pytest_warns_bounded(
+        Pandas4Warning, "'d' is deprecated", lower="3.0.0", upper="4.0.0"
+    ):
         check(assert_type(pd.Timedelta("1 d"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.Timedelta("1 days"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.Timedelta("1 day"), pd.Timedelta), pd.Timedelta)
@@ -1949,22 +1953,22 @@ def test_period_methods() -> None:
     check(assert_type(p3.to_timestamp("D", "start"), pd.Timestamp), pd.Timestamp)
     check(assert_type(p3.to_timestamp("D", "end"), pd.Timestamp), pd.Timestamp)
     with pytest_warns_bounded(
-        Pandas4Warning, r"how='Finish' is deprecated", lower="3.2.0"
+        Pandas4Warning, r"how='Finish' is deprecated", lower="3.2.0", upper="4.0.0"
     ):
         check(assert_type(p3.to_timestamp("D", "Finish"), pd.Timestamp), pd.Timestamp)
     with pytest_warns_bounded(
-        Pandas4Warning, r"how='Begin' is deprecated", lower="3.2.0"
+        Pandas4Warning, r"how='Begin' is deprecated", lower="3.2.0", upper="4.0.0"
     ):
         check(assert_type(p3.to_timestamp("D", "Begin"), pd.Timestamp), pd.Timestamp)
     check(assert_type(p3.to_timestamp("D", "End"), pd.Timestamp), pd.Timestamp)
     check(assert_type(p3.to_timestamp("D", "s"), pd.Timestamp), pd.Timestamp)
     check(assert_type(p3.to_timestamp("D", "e"), pd.Timestamp), pd.Timestamp)
     with pytest_warns_bounded(
-        Pandas4Warning, r"how='finish' is deprecated", lower="3.2.0"
+        Pandas4Warning, r"how='finish' is deprecated", lower="3.2.0", upper="4.0.0"
     ):
         check(assert_type(p3.to_timestamp("D", "finish"), pd.Timestamp), pd.Timestamp)
     with pytest_warns_bounded(
-        Pandas4Warning, r"how='begin' is deprecated", lower="3.2.0"
+        Pandas4Warning, r"how='begin' is deprecated", lower="3.2.0", upper="4.0.0"
     ):
         check(assert_type(p3.to_timestamp("D", "begin"), pd.Timestamp), pd.Timestamp)
 
