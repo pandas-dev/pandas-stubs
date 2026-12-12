@@ -144,6 +144,9 @@ with pytest_warns_bounded(Pandas4Warning, match="foo", lower="3.1.0", upper="4.0
 
 `lower` is the first release that emits the warning (inclusive), `upper` the release that removes it (exclusive, `"4.0.0"` for `Pandas4Warning`).
 
+Wrap only warnings that pandas emits in `pytest_warns_bounded`, with both bounds; never use bare `pytest.warns` or an ignore mark for them.
+Ignore a warning from another library (e.g. pyiceberg) with `@pytest.mark.filterwarnings("ignore:<message>:<Category>")` on the test.
+
 For a deprecated method, also add `@deprecated` (see `docs/philosophy.md`, "Deprecated methods").
 
 ## Validation After Editing

@@ -210,6 +210,14 @@ with pytest_warns_bounded(
     df1.join(df2, lsuffix="_left", rsuffix="_right")
 ```
 
+## Runtime warnings
+
+Tests run with warnings as errors, so a call that warns must be handled. Wrap a
+warning that pandas emits in `pytest_warns_bounded` with both bounds, never in
+bare `pytest.warns` or an ignore mark. Ignore a warning from another library
+(e.g. pyiceberg) with `@pytest.mark.filterwarnings("ignore:<message>:<Category>")`
+on the test, because the stubs do not test runtime behavior.
+
 ## Using ignore comments
 
 Type checkers report errors
