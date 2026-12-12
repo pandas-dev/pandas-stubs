@@ -60,7 +60,7 @@ from tests import (
     pytest_warns_listlike_pandas4,
 )
 from tests._typing import (
-    ScalarOrNA,
+    ExtScalarOrNA,
     np_1darray,
     np_2darray,
     np_ndarray,
@@ -1139,6 +1139,9 @@ def test_types_shift() -> None:
         assert_type(df.shift(periods=[0, 1], suffix="_x", fill_value=0), pd.DataFrame),
         pd.DataFrame,
     )
+    periods = np.array([1, 2], dtype=np.int64)
+    check(assert_type(df.shift(periods), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.shift(periods, fill_value=0), pd.DataFrame), pd.DataFrame)
 
     if TYPE_CHECKING_INVALID_USAGE:
         df.shift(freq="1D", fill_value=4)  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[invalid-argument-type]
@@ -1216,9 +1219,7 @@ def test_types_itertuples() -> None:
 
     for t1 in df.itertuples():
         check(assert_type(t1, PandasNamedTuple), tuple)
-        check(
-            assert_type(t1.col1, ScalarOrNA | np.bool_ | pd.Period | pd.Interval), int
-        )
+        check(assert_type(t1.col1, ExtScalarOrNA), int)
         assert t1.__class__.__name__ == "Pandas"
         assert isinstance(t1.Index, int)
         assert isinstance(t1.col2, int)
@@ -4875,7 +4876,7 @@ def test_itertuples() -> None:
 
     for item in df.itertuples():
         check(assert_type(item, PandasNamedTuple), tuple)
-        check(assert_type(item.a, ScalarOrNA | np.bool_ | pd.Period | pd.Interval), int)
+        check(assert_type(item.a, ExtScalarOrNA), int)
 
     df = pd.DataFrame(
         {
@@ -4885,18 +4886,9 @@ def test_itertuples() -> None:
         }
     )
     for item in df.itertuples():
-        check(
-            assert_type(item.period, ScalarOrNA | np.bool_ | pd.Period | pd.Interval),
-            pd.Period,
-        )
-        check(
-            assert_type(item.interval, ScalarOrNA | np.bool_ | pd.Period | pd.Interval),
-            pd.Interval,
-        )
-        check(
-            assert_type(item.missing, ScalarOrNA | np.bool_ | pd.Period | pd.Interval),
-            type(None),
-        )
+        check(assert_type(item.period, ExtScalarOrNA), pd.Period)
+        check(assert_type(item.interval, ExtScalarOrNA), pd.Interval)
+        check(assert_type(item.missing, ExtScalarOrNA), type(None))
 
 
 @pytest.mark.parametrize("d", [1])
