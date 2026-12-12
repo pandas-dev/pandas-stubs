@@ -7,9 +7,7 @@ from tests import (
     check,
     pytest_warns_dt_alias_pandas4,
 )
-from tests._typing import (
-    np_1darray_int64,
-)
+from tests._typing import np_1darray_int64
 
 from pandas.tseries.offsets import BaseOffset
 

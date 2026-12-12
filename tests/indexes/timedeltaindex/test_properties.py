@@ -5,9 +5,7 @@ import numpy as np
 import pandas as pd
 from pandas.api.typing.aliases import TimeUnit
 
-from tests import (
-    check,
-)
+from tests import check
 from tests._typing import (
     np_1darray_int64,
     np_1darray_object,
