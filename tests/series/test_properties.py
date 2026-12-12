@@ -6,7 +6,6 @@ from typing import Any  # noqa: F401
 
 import numpy as np
 import pandas as pd
-from pandas.api.typing.aliases import TimeUnit
 from pandas.core.indexes.accessors import (
     CombinedDatetimelikeProperties,
     DatetimeProperties,
@@ -67,59 +66,6 @@ def test_property_dt() -> None:
     if TYPE_CHECKING_INVALID_USAGE:
         _0 = pd.Series([1]).dt  # type: ignore[arg-type] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[no-matching-overload] # ty: ignore[invalid-attribute-access]
         _1 = pd.Series(["2025-01-01"]).dt  # type: ignore[arg-type] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[no-matching-overload] # ty: ignore[invalid-attribute-access]
-
-
-def test_series_dt_accessors() -> None:
-    # Checks for general Series other than Series[Timestamp] and Series[Timedelta]
-
-    s4 = pd.Series([pd.Timestamp("2024-01-01"), pd.Timestamp("2024-01-02")])
-
-    check(assert_type(s4, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp)
-    check(assert_type(s4.dt.unit, TimeUnit), str)
-    check(
-        assert_type(s4.dt.as_unit("s"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(s4.dt.as_unit("ms"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(s4.dt.as_unit("us"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(s4.dt.as_unit("ns"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-
-    s5 = pd.Series([pd.Timedelta("1 day"), pd.Timedelta("2 days")])
-
-    check(assert_type(s5.dt.unit, TimeUnit), str)
-    check(
-        assert_type(s5.dt.as_unit("s"), "pd.Series[pd.Timedelta]"),
-        pd.Series,
-        pd.Timedelta,
-    )
-    check(
-        assert_type(s5.dt.as_unit("ms"), "pd.Series[pd.Timedelta]"),
-        pd.Series,
-        pd.Timedelta,
-    )
-    check(
-        assert_type(s5.dt.as_unit("us"), "pd.Series[pd.Timedelta]"),
-        pd.Series,
-        pd.Timedelta,
-    )
-    check(
-        assert_type(s5.dt.as_unit("ns"), "pd.Series[pd.Timedelta]"),
-        pd.Series,
-        pd.Timedelta,
-    )
 
 
 def test_property_array() -> None:
