@@ -5168,8 +5168,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         min_count: int = ...,
         **kwargs: Any,
     ) -> _T: ...
-    @overload  # type: ignore[override]
-    @override
+    @overload
     def to_numpy(
         self: Series[Never],
         dtype: DTypeLike | None = None,
@@ -5386,7 +5385,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         **kwargs: Any,
     ) -> np_1darray[GenericT]: ...
     @overload
-    def to_numpy(  # pyright: ignore[reportIncompatibleMethodOverride]
+    def to_numpy(
         self,
         dtype: DTypeLike | None = None,
         copy: bool = False,
