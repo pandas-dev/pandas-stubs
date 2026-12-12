@@ -1,10 +1,13 @@
+from collections.abc import Sequence
 from typing import (
     Any,
     Never,
     Self,
+    overload,
 )
 
 import numpy as np
+from pandas.core.indexes.base import Index
 from pandas.core.indexes.extension import ExtensionIndex
 from typing_extensions import override
 
@@ -69,3 +72,10 @@ class DatetimeTimedeltaMixin(DatetimeIndexOpsMixin[S1, GenericT_co]):
     def unit(self) -> TimeUnit: ...
     def as_unit(self, unit: TimeUnit) -> Self: ...
     def mean(self, *, skipna: bool = True, axis: AxisIndex | None = 0) -> S1: ...
+    @overload  # type: ignore[override]
+    @override
+    def append(self, other: Self | Sequence[Self]) -> Self: ...
+    @overload
+    def append(  # pyright: ignore[reportIncompatibleMethodOverride]
+        self, other: Index | Sequence[Index]
+    ) -> Index: ...
