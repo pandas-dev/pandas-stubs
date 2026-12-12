@@ -215,7 +215,7 @@ class Timestamp(datetime, SupportsIndex):
     @override
     def ctime(self) -> str: ...
     @override
-    def isoformat(  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-method-override]
+    def isoformat(  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override]
         self,
         sep: str = "T",
         timespec: Literal[
