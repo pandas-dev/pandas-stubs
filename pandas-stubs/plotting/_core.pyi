@@ -660,12 +660,16 @@ class PlotAccessor:
     ) -> np_2darray_object: ...
     @overload
     def pie(
-        self, y: Hashable, *, subplots: Literal[False] | None = None, **kwargs: Any
+        self,
+        y: Hashable | None = None,
+        *,
+        subplots: Literal[False] | None = None,
+        **kwargs: Any,
     ) -> Axes: ...
     @overload
     def pie(
         self,
-        y: Hashable,
+        y: Hashable | None = None,
         *,
         subplots: Literal[True],
         layout: None = None,
@@ -674,7 +678,7 @@ class PlotAccessor:
     @overload
     def pie(
         self,
-        y: Hashable,
+        y: Hashable | None = None,
         *,
         subplots: Literal[True],
         layout: tuple[int, int],
