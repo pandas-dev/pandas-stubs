@@ -181,6 +181,7 @@ from pandas._typing import (
     WriteBuffer,
     XMLParsers,
     np_1darray,
+    np_1darray_anyint,
     np_1darray_object,
     np_2darray,
     np_2darray_object,
@@ -1084,7 +1085,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     @overload
     def shift(
         self,
-        periods: Sequence[int],
+        periods: Sequence[int] | np_1darray_anyint,
         freq: BaseOffset | dt.timedelta | _str | None = ...,
         axis: Axis | None = None,
         suffix: _str | None = None,
@@ -1092,7 +1093,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     @overload
     def shift(
         self,
-        periods: Sequence[int],
+        periods: Sequence[int] | np_1darray_anyint,
         axis: Axis | None = None,
         fill_value: Scalar | NAType | None = ...,
         suffix: _str | None = None,
@@ -1100,7 +1101,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     @overload
     def shift(
         self,
-        periods: Sequence[int],
+        periods: Sequence[int] | np_1darray_anyint,
         freq: None = None,
         axis: Axis | None = None,
         fill_value: None = None,

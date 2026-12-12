@@ -1294,12 +1294,19 @@ def test_groupby_shift() -> None:
     check(assert_type(GB_DF.shift(1, "D"), DataFrame), DataFrame)
     check(assert_type(GB_DF.shift(1, None, 4), DataFrame), DataFrame)
     check(assert_type(GB_DF.shift([1, 2], "D", suffix="lag"), DataFrame), DataFrame)
+    periods = np.array([1, 2], dtype=np.int64)
+    check(assert_type(GB_DF.shift(periods), DataFrame), DataFrame)
+    check(assert_type(GB_S.shift(periods), DataFrame), DataFrame)
 
     if TYPE_CHECKING_INVALID_USAGE:
         GB_DF.shift(freq="1D", fill_value=4)  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[invalid-argument-type]
-        GB_DF.shift(1, "D", "x")  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
-        GB_S.shift(1, "D", 0)  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        GB_DF.shift(1, "D", "x")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        GB_S.shift(1, "D", 0)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         GB_DF.shift(axis=0)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        GB_DF.shift(1, suffix="lag")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        GB_S.shift(1, suffix="lag")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        arr_2d = np.zeros((2, 2), dtype=np.int64)
+        GB_DF.shift(arr_2d)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
 
 def test_dataframe_groupby_dtypes() -> None:
