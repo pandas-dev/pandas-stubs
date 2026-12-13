@@ -19,7 +19,6 @@ from pandas.core.arrays.base import ExtensionArray
 from pandas.core.arrays.categorical import Categorical
 from pandas.core.arrays.datetimes import DatetimeArray
 from pandas.core.arrays.interval import IntervalArray
-from pandas.core.arrays.period import PeriodArray
 from pandas.core.arrays.timedeltas import TimedeltaArray
 from pandas.core.base import IndexOpsMixin
 from pandas.core.frame import DataFrame
@@ -166,18 +165,11 @@ class _DatetimeLikeOps(
     ],
 ): ...
 
-# Ideally, the rounding methods would return Series[Timestamp] when `Series.dt.method`
-# is invoked, but because of how Series.dt is hooked in and that we may not know the
-# type of the series, we don't know which kind of series was ...ed
-# in to the dt accessor
-
+# Using DatetimeIndex or TimedeltaIndex in the bound makes Pyright's inference depend
+# on file order because both inherit from _DatetimeRoundingMethods
+# (microsoft/pyright#6009).
 _DTTimestampTimedeltaReturnType = TypeVar(
-    "_DTTimestampTimedeltaReturnType",
-    bound=Series
-    | Series[Timestamp]
-    | Series[Timedelta]
-    | DatetimeIndex
-    | TimedeltaIndex,
+    "_DTTimestampTimedeltaReturnType", bound=Series | Index
 )
 
 class _DatetimeRoundingMethods(Generic[_DTTimestampTimedeltaReturnType]):
@@ -327,17 +319,15 @@ _PeriodDTReturnTypes = TypeVar(
 )
 _PeriodIntReturnTypes = TypeVar("_PeriodIntReturnTypes", bound=Series[int] | Index[int])
 _PeriodStrReturnTypes = TypeVar("_PeriodStrReturnTypes", bound=Series[str] | Index)
-_PeriodDTAReturnTypes = TypeVar(
-    "_PeriodDTAReturnTypes", bound=DatetimeArray | DatetimeIndex
+_PeriodPAReturnTypes = TypeVar(
+    "_PeriodPAReturnTypes", bound=Series[Period] | PeriodIndex
 )
-_PeriodPAReturnTypes = TypeVar("_PeriodPAReturnTypes", bound=PeriodArray | PeriodIndex)
 
 class _PeriodProperties(
     Generic[
         _PeriodDTReturnTypes,
         _PeriodIntReturnTypes,
         _PeriodStrReturnTypes,
-        _PeriodDTAReturnTypes,
         _PeriodPAReturnTypes,
     ]
 ):
@@ -352,7 +342,7 @@ class _PeriodProperties(
         self,
         freq: PeriodFrequency | None = None,
         how: TimestampConvention = "start",
-    ) -> _PeriodDTAReturnTypes: ...
+    ) -> _PeriodDTReturnTypes: ...
     def asfreq(
         self,
         freq: PeriodFrequency | None = None,
@@ -361,13 +351,11 @@ class _PeriodProperties(
 
 class PeriodIndexFieldOps(
     _DayLikeFieldOps[Index[int]],
-    _PeriodProperties[DatetimeIndex, Index[int], Index, DatetimeIndex, PeriodIndex],
+    _PeriodProperties[DatetimeIndex, Index[int], Index, PeriodIndex],
 ): ...
 class PeriodProperties(
     Properties,
-    _PeriodProperties[
-        Series[Timestamp], Series[int], Series[str], DatetimeArray, PeriodArray
-    ],
+    _PeriodProperties[Series[Timestamp], Series[int], Series[str], Series[Period]],
     _DatetimeFieldOps[Series[int]],
     _IsLeapYearProperty[_DTBoolOpsReturnType],
     _FreqProperty[BaseOffset],
@@ -385,9 +373,7 @@ class CombinedDatetimelikeProperties(
         Series[Period],
     ],
     _TimedeltaPropertiesNoRounding[Series[int], Series[float]],
-    _PeriodProperties[
-        Series[Timestamp], Series[int], Series[str], DatetimeArray, PeriodArray
-    ],
+    _PeriodProperties[Series[Timestamp], Series[int], Series[str], Series[Period]],
 ): ...
 
 @type_check_only

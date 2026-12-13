@@ -42,10 +42,17 @@ def test_ea_common() -> None:
     check(assert_type(arr.unique(), IntegerArray), IntegerArray)
     check(assert_type(arr.count(), int), np.integer)
     check(assert_type(array(["a", None], dtype="string").count(), int), int)
-    check(assert_type(arr.copy().sort(), None), type(None))
+    # TODO: zubanls/zuban#693
+    check(
+        assert_type(arr.copy().sort(), None),  # zuban: ignore[func-returns-value]
+        type(None),
+    )
     check(
         assert_type(
-            arr.copy().sort(ascending=False, kind="stable", na_position="first"),
+            # TODO: zubanls/zuban#693
+            arr.copy().sort(  # zuban: ignore[func-returns-value]
+                ascending=False, kind="stable", na_position="first"
+            ),
             None,
         ),
         type(None),

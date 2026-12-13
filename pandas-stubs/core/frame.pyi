@@ -181,6 +181,7 @@ from pandas._typing import (
     WriteBuffer,
     XMLParsers,
     np_1darray,
+    np_1darray_anyint,
     np_1darray_object,
     np_2darray,
     np_2darray_object,
@@ -238,19 +239,17 @@ _LocSetItemKey: TypeAlias = (
     | slice
 )
 _SetItemValueNotDataFrame: TypeAlias = (
-    ScalarOrNA
-    | Sequence[ScalarOrNA]
-    | Sequence[Sequence[ScalarOrNA]]
-    | Mapping[Any, ScalarOrNA]
+    ExtScalarOrNA
+    | Sequence[ExtScalarOrNA]
+    | Sequence[Sequence[ExtScalarOrNA]]
+    | Mapping[Any, ExtScalarOrNA]
     | ArrayLike
     | IndexOpsMixin
 )
 
 class _iLocIndexerFrame(_iLocIndexer, Generic[_T]):
     @overload
-    def __getitem__(
-        self, key: tuple[int, int], /
-    ) -> ScalarOrNA | np.bool_ | Period | Interval: ...
+    def __getitem__(self, key: tuple[int, int], /) -> ExtScalarOrNA: ...
     @overload
     def __getitem__(self, key: IndexingInt, /) -> Series: ...
     @overload
@@ -296,7 +295,7 @@ class _LocIndexerFrame(_LocIndexer, Generic[_T]):
             int | str | tuple[Scalar, ...],
         ],
         /,
-    ) -> ScalarOrNA | np.bool_ | Period | Interval: ...
+    ) -> ExtScalarOrNA: ...
     @overload
     def __getitem__(
         self,
@@ -318,6 +317,12 @@ class _LocIndexerFrame(_LocIndexer, Generic[_T]):
     ) -> Series: ...
     @overload
     def __getitem__(self, key: Scalar, /) -> Series | _T: ...
+    @overload
+    def __getitem__(  # type: ignore[overload-overlap] # pyright: ignore[reportOverlappingOverload]
+        self, idx: tuple[slice, tuple[Scalar]], /
+    ) -> _T: ...
+    @overload
+    def __getitem__(self, idx: tuple[slice, tuple[Scalar, ...]], /) -> Series: ...
     @overload
     def __getitem__(
         self,
@@ -352,7 +357,6 @@ class _LocIndexerFrame(_LocIndexer, Generic[_T]):
         ),
         /,
     ) -> _T: ...
-
     # Keep in sync with `DataFrame.__setitem__`
     @overload
     def __setitem__(
@@ -368,20 +372,20 @@ class _LocIndexerFrame(_LocIndexer, Generic[_T]):
 
 class _iAtIndexerFrame(_iAtIndexer):
     @override
-    def __getitem__(self, key: tuple[int, int], /) -> ScalarOrNA | np.bool_ | Period | Interval: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-method-override]
+    def __getitem__(self, key: tuple[int, int], /) -> ExtScalarOrNA: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-method-override]
     @override
     def __setitem__(  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-method-override]
-        self, key: tuple[int, int], value: ScalarOrNA, /
+        self, key: tuple[int, int], value: ExtScalarOrNA, /
     ) -> None: ...
 
 class _AtIndexerFrame(_AtIndexer):
     @override
     def __getitem__(  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-method-override]
         self, key: tuple[Hashable, Hashable], /
-    ) -> ScalarOrNA | np.bool_ | Period | Interval: ...
+    ) -> ExtScalarOrNA: ...
     @override
     def __setitem__(  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-method-override]
-        self, key: tuple[Hashable, Hashable], value: ScalarOrNA, /
+        self, key: tuple[Hashable, Hashable], value: ExtScalarOrNA, /
     ) -> None: ...
 
 class _GetItemHack:
@@ -485,6 +489,11 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     def itertuples(
         self, index: _bool = ..., name: None = None
     ) -> Iterator[tuple[Any, ...]]: ...
+    @overload  # workaround for overload bugs in mypy and pyright
+    def dot(
+        self,
+        other: np_ndarray[tuple[Never, Never, Never]],
+    ) -> Self | Series: ...
     @overload
     def dot(
         self,
@@ -495,6 +504,12 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         self,
         other: Series | ExtensionArray | np_1darray | Sequence[SupportsSelfMul[Any]],
     ) -> Series: ...
+    @overload  # workaround for overload bugs in mypy and pyright
+    def __matmul__(
+        self,
+        other: np_ndarray[tuple[Never, Never, Never]],
+        /,
+    ) -> Self | Series: ...
     @overload
     def __matmul__(
         self,
@@ -507,6 +522,12 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         other: Series | ExtensionArray | np_1darray | Sequence[SupportsSelfMul[Any]],
         /,
     ) -> Series: ...
+    @overload  # workaround for overload bugs in mypy and pyright
+    def __rmatmul__(
+        self,
+        other: np_ndarray[tuple[Never, Never, Never]],
+        /,
+    ) -> Self | Series: ...
     @overload
     def __rmatmul__(
         self,
@@ -1042,24 +1063,49 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     @overload
     def shift(
         self,
-        periods: int | Sequence[int] = ...,
+        periods: int = 1,
         freq: BaseOffset | dt.timedelta | _str | None = ...,
         axis: Axis | None = None,
     ) -> Self: ...
     @overload
     def shift(
         self,
-        periods: int | Sequence[int] = ...,
+        periods: int = 1,
         axis: Axis | None = None,
         fill_value: Scalar | NAType | None = ...,
     ) -> Self: ...
     @overload
     def shift(
         self,
-        periods: int | Sequence[int] = ...,
+        periods: int = 1,
         freq: None = None,
         axis: Axis | None = None,
         fill_value: None = None,
+    ) -> Self: ...
+    @overload
+    def shift(
+        self,
+        periods: Sequence[int] | np_1darray_anyint,
+        freq: BaseOffset | dt.timedelta | _str | None = ...,
+        axis: Axis | None = None,
+        suffix: _str | None = None,
+    ) -> Self: ...
+    @overload
+    def shift(
+        self,
+        periods: Sequence[int] | np_1darray_anyint,
+        axis: Axis | None = None,
+        fill_value: Scalar | NAType | None = ...,
+        suffix: _str | None = None,
+    ) -> Self: ...
+    @overload
+    def shift(
+        self,
+        periods: Sequence[int] | np_1darray_anyint,
+        freq: None = None,
+        axis: Axis | None = None,
+        fill_value: None = None,
+        suffix: _str | None = None,
     ) -> Self: ...
     @overload
     def set_index(
@@ -1544,7 +1590,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         axis: AxisIndex = ...,
         raw: _bool = ...,
         result_type: None = None,
-        args: Any = ...,
+        args: SequenceNotStr[Any] = ...,
         **kwargs: Any,
     ) -> Self: ...
     @overload
@@ -1555,7 +1601,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         axis: AxisIndex = ...,
         raw: _bool = ...,
         result_type: None = None,
-        args: Any = ...,
+        args: SequenceNotStr[Any] = ...,
         **kwargs: Any,
     ) -> Series[S2]: ...
     # Since non-scalar type T is not supported in Series[T],
@@ -1567,7 +1613,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         axis: AxisIndex = ...,
         raw: _bool = ...,
         result_type: None = None,
-        args: Any = ...,
+        args: SequenceNotStr[Any] = ...,
         **kwargs: Any,
     ) -> Series: ...
 
@@ -1579,7 +1625,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         func: Callable[..., S2 | NAType],
         axis: Axis = 0,
         raw: _bool = ...,
-        args: Any = ...,
+        args: SequenceNotStr[Any] = ...,
         *,
         result_type: Literal["expand", "reduce"],
         **kwargs: Any,
@@ -1590,7 +1636,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         func: Callable[..., ListLikeExceptSeriesAndStr | Series | Mapping[Any, Any]],
         axis: Axis = 0,
         raw: _bool = ...,
-        args: Any = ...,
+        args: SequenceNotStr[Any] = ...,
         *,
         result_type: Literal["expand"],
         **kwargs: Any,
@@ -1601,7 +1647,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         func: Callable[..., ListLikeExceptSeriesAndStr | Mapping[Any, Any]],
         axis: Axis = 0,
         raw: _bool = ...,
-        args: Any = ...,
+        args: SequenceNotStr[Any] = ...,
         *,
         result_type: Literal["reduce"],
         **kwargs: Any,
@@ -1614,7 +1660,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         ],
         axis: Axis = 0,
         raw: _bool = ...,
-        args: Any = ...,
+        args: SequenceNotStr[Any] = ...,
         *,
         result_type: Literal["broadcast"],
         **kwargs: Any,
@@ -1627,7 +1673,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         func: Callable[..., Series],
         axis: AxisIndex = 0,
         raw: _bool = ...,
-        args: Any = ...,
+        args: SequenceNotStr[Any] = ...,
         *,
         result_type: Literal["reduce"],
         **kwargs: Any,
@@ -1642,7 +1688,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         *,
         raw: _bool = ...,
         result_type: None = None,
-        args: Any = ...,
+        args: SequenceNotStr[Any] = ...,
         axis: AxisColumn,
         **kwargs: Any,
     ) -> Series[S2]: ...
@@ -1653,21 +1699,33 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         *,
         raw: _bool = ...,
         result_type: None = None,
-        args: Any = ...,
+        args: SequenceNotStr[Any] = ...,
         axis: AxisColumn,
         **kwargs: Any,
     ) -> Series: ...
     @overload
-    def apply(
+    def apply(  # pyright: ignore[reportOverlappingOverload]
         self,
         func: Callable[..., Series],
         *,
         raw: _bool = ...,
         result_type: None = None,
-        args: Any = ...,
+        args: SequenceNotStr[Any] = ...,
         axis: AxisColumn,
         **kwargs: Any,
     ) -> Self: ...
+    @overload
+    def apply(
+        self,
+        # TODO: remove S2 when python/mypy#21768 is resolved
+        func: Callable[..., S2 | _T],
+        *,
+        axis: AxisColumn,
+        raw: _bool = ...,
+        result_type: None = None,
+        args: SequenceNotStr[Any] = ...,
+        **kwargs: Any,
+    ) -> Series: ...
 
     # apply() overloads with keyword axis=1 and keyword result_type
     @overload
@@ -1676,7 +1734,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         func: Callable[..., Series],
         *,
         raw: _bool = ...,
-        args: Any = ...,
+        args: SequenceNotStr[Any] = ...,
         axis: AxisColumn,
         result_type: Literal["reduce"],
         **kwargs: Any,
@@ -2023,6 +2081,30 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     # methods
     @final
     def abs(self) -> Self: ...
+    @override
+    def __lt__(
+        self,
+        other: _CompareScalarNoComplex | ListLike | DataFrame,
+        /,
+    ) -> Self: ...
+    @override
+    def __le__(
+        self,
+        other: _CompareScalarNoComplex | ListLike | DataFrame,
+        /,
+    ) -> Self: ...
+    @override
+    def __gt__(
+        self,
+        other: _CompareScalarNoComplex | ListLike | DataFrame,
+        /,
+    ) -> Self: ...
+    @override
+    def __ge__(
+        self,
+        other: _CompareScalarNoComplex | ListLike | DataFrame,
+        /,
+    ) -> Self: ...
     def __add__(self, other: Any, /) -> Self: ...
     def add(
         self,
@@ -2873,6 +2955,4 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
 
 @type_check_only
 class PandasNamedTuple(tuple[Any, ...]):
-    def __getattr__(
-        self, field: str, /
-    ) -> ScalarOrNA | np.bool_ | Period | Interval: ...
+    def __getattr__(self, field: str, /) -> ExtScalarOrNA: ...

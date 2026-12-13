@@ -44,14 +44,16 @@ def assert_almost_equal(
 def assert_index_equal(
     left: Index,
     right: Index,
-    exact: bool | Literal["equiv"] = "equiv",
+    exact: bool | Literal["equiv"] | NoDefault = ...,
     check_names: bool = True,
     check_exact: bool = True,
     check_categorical: bool = True,
     check_order: bool = True,
     rtol: float = 1e-5,
     atol: float = 1e-8,
-    obj: str = "Index",
+    obj: str | None = None,
+    *,
+    check_freq: bool | NoDefault = ...,
 ) -> None: ...
 def assert_class_equal(
     left: T, right: T, exact: bool | Literal["equiv"] = True, obj: str = "Input"
@@ -80,13 +82,11 @@ def assert_datetime_array_equal(
     left: DatetimeArray,
     right: DatetimeArray,
     obj: str = "DatetimeArray",
-    check_freq: bool = True,
 ) -> None: ...
 def assert_timedelta_array_equal(
     left: TimedeltaArray,
     right: TimedeltaArray,
     obj: str = "TimedeltaArray",
-    check_freq: bool = True,
 ) -> None: ...
 def assert_extension_array_equal(
     left: ExtensionArray,
@@ -109,7 +109,7 @@ def assert_series_equal(
     check_exact: bool | NoDefault = ...,
     check_categorical: bool = True,
     check_category_order: bool = True,
-    check_freq: bool = True,
+    check_freq: bool | NoDefault = ...,
     check_flags: bool = True,
     rtol: float | NoDefault = ...,
     atol: float | NoDefault = ...,
@@ -129,7 +129,7 @@ def assert_series_equal(
     check_exact: bool | NoDefault = ...,
     check_categorical: bool = True,
     check_category_order: bool = True,
-    check_freq: bool = True,
+    check_freq: bool | NoDefault = ...,
     check_flags: bool = True,
     rtol: float | NoDefault = ...,
     atol: float | NoDefault = ...,
@@ -150,7 +150,7 @@ def assert_frame_equal(
     check_exact: bool = False,
     check_categorical: bool = True,
     check_like: bool = False,
-    check_freq: bool = True,
+    check_freq: bool | NoDefault = ...,
     check_flags: bool = True,
     rtol: float = 1e-5,
     atol: float = 1e-8,

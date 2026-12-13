@@ -7,8 +7,15 @@ from tests import check
 
 def test_show_version() -> None:
     """Test show_versions method types with split case for pandas and python versions."""
-    check(assert_type(pd.show_versions(True), None), type(None))
-    check(assert_type(pd.show_versions(False), None), type(None))
+    # TODO: zubanls/zuban#693
+    check(
+        assert_type(pd.show_versions(True), None),  # zuban: ignore[func-returns-value]
+        type(None),
+    )
+    check(
+        assert_type(pd.show_versions(False), None),  # zuban: ignore[func-returns-value]
+        type(None),
+    )
 
 
 def test_dummies() -> None:

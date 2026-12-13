@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import (
     Callable,
+    Hashable,
     Iterator,
 )
 import datetime as dt
@@ -43,6 +44,7 @@ from tests import (
     check,
     pytest_warns_bounded,
 )
+from tests._typing import np_1darray_int64
 
 if TYPE_CHECKING:
     from pandas.core.groupby.groupby import ResamplerGroupBy  # noqa: F401
@@ -82,19 +84,25 @@ def test_frame_groupby_resample() -> None:
         ),
         DatetimeIndexResamplerGroupBy,
     )
-    check(
-        assert_type(
-            GB_DF.resample(
-                "ME",
-                obj=DF,
-                level=None,
-                dropna=False,
-                include_groups=False,
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        "Passing additional keyword arguments",
+        lower="3.2.0",
+        upper="4.0.0",
+    ):
+        check(
+            assert_type(
+                GB_DF.resample(
+                    "ME",
+                    obj=DF,
+                    level=None,
+                    dropna=False,
+                    include_groups=False,
+                ),
+                "ResamplerGroupBy[DataFrame]",
             ),
-            "ResamplerGroupBy[DataFrame]",
-        ),
-        DatetimeIndexResamplerGroupBy,
-    )
+            DatetimeIndexResamplerGroupBy,
+        )
 
     # basic
     check(
@@ -314,10 +322,16 @@ def test_series_groupby_resample() -> None:
         ),
         DatetimeIndexResamplerGroupBy,
     )
-    check(
-        assert_type(GB_S.resample("ME", obj=S), "ResamplerGroupBy[Series[float]]"),
-        DatetimeIndexResamplerGroupBy,
-    )
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        "Passing additional keyword arguments",
+        lower="3.2.0",
+        upper="4.0.0",
+    ):
+        check(
+            assert_type(GB_S.resample("ME", obj=S), "ResamplerGroupBy[Series[float]]"),
+            DatetimeIndexResamplerGroupBy,
+        )
 
     # basic
     check(
@@ -419,6 +433,15 @@ def test_series_groupby_resample() -> None:
         Series,
         float,
     )
+    check(
+        assert_type(
+            GB_S.apply(lambda x: x.resample("ME").interpolate(), include_groups=False),
+            "Series[float]",
+        ),
+        Series,
+        float,
+    )
+    check(assert_type(GB_S.apply("sum"), "Series[float]"), Series, float)
 
     # pipe
     def g(val: Resampler[Series]) -> float:
@@ -468,6 +491,7 @@ def test_series_groupby_resample() -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         GB_S.resample("ME", axis=0)  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[unexpected-keyword] # ty: ignore[unknown-argument]
+        GB_S.apply(lambda x: x.resample("ME").interpolate(), include_groups=True)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
 
 def test_frame_groupby_rolling() -> None:
@@ -1270,12 +1294,19 @@ def test_groupby_shift() -> None:
     check(assert_type(GB_DF.shift(1, "D"), DataFrame), DataFrame)
     check(assert_type(GB_DF.shift(1, None, 4), DataFrame), DataFrame)
     check(assert_type(GB_DF.shift([1, 2], "D", suffix="lag"), DataFrame), DataFrame)
+    periods = np.array([1, 2], dtype=np.int64)
+    check(assert_type(GB_DF.shift(periods), DataFrame), DataFrame)
+    check(assert_type(GB_S.shift(periods), DataFrame), DataFrame)
 
     if TYPE_CHECKING_INVALID_USAGE:
         GB_DF.shift(freq="1D", fill_value=4)  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[invalid-argument-type]
-        GB_DF.shift(1, "D", "x")  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
-        GB_S.shift(1, "D", 0)  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        GB_DF.shift(1, "D", "x")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        GB_S.shift(1, "D", 0)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         GB_DF.shift(axis=0)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        GB_DF.shift(1, suffix="lag")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        GB_S.shift(1, suffix="lag")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        arr_2d = np.zeros((2, 2), dtype=np.int64)
+        GB_DF.shift(arr_2d)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
 
 def test_dataframe_groupby_dtypes() -> None:
@@ -1314,19 +1345,19 @@ def test_groupby_cumulative() -> None:
     )
 
     with pytest_warns_bounded(
-        Pandas4Warning, "Passing additional arguments to GroupBy.cummin", lower="3.0.99"
+        Pandas4Warning, "Passing additional arguments to GroupBy.cummin", lower="3.1.0"
     ):
         check(assert_type(GB_DF.cummin(axis=0), DataFrame), DataFrame)
     with pytest_warns_bounded(
-        Pandas4Warning, "Passing additional arguments to GroupBy.cummax", lower="3.0.99"
+        Pandas4Warning, "Passing additional arguments to GroupBy.cummax", lower="3.1.0"
     ):
         check(assert_type(GB_DF.cummax(axis=0), DataFrame), DataFrame)
     with pytest_warns_bounded(
-        Pandas4Warning, "Passing additional arguments to GroupBy.cummin", lower="3.0.99"
+        Pandas4Warning, "Passing additional arguments to GroupBy.cummin", lower="3.1.0"
     ):
         check(assert_type(GB_S.cummin(axis=0), "Series[float]"), Series, float)
     with pytest_warns_bounded(
-        Pandas4Warning, "Passing additional arguments to GroupBy.cummax", lower="3.0.99"
+        Pandas4Warning, "Passing additional arguments to GroupBy.cummax", lower="3.1.0"
     ):
         check(assert_type(GB_S.cummax(axis=0), "Series[float]"), Series, float)
 
@@ -1336,3 +1367,19 @@ def test_groupby_cumulative() -> None:
         GB_S.cumsum(False, True, 0)  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[bad-argument-count] # ty: ignore[too-many-positional-arguments]
         GB_DF.cummin(0)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
         GB_DF.cummax(0)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+
+
+def test_groupby_indices() -> None:
+    df = DataFrame({"a": [1, 1, 2], "b": [3, 4, 5]})
+    indices = check(
+        assert_type(
+            df.groupby("a").indices,
+            dict[Hashable, Index | np_1darray_int64 | list[int]],
+        ),
+        dict,
+    )
+    for positions in indices.values():
+        check(
+            assert_type(positions, Index | np_1darray_int64 | list[int]),
+            np_1darray_int64,
+        )

@@ -18,6 +18,7 @@ from pandas import (
 from pandas.core.computation.pytables import PyTablesExpr
 from pandas.core.generic import NDFrame
 
+from pandas._libs.lib import NoDefault
 from pandas._typing import (
     BaseBuffer,
     FilePath,
@@ -190,8 +191,8 @@ class HDFStore:
             "backslashreplace",
             "namereplace",
         ] = "strict",
-        track_times: bool = True,
-        dropna: bool = False,
+        track_times: bool | NoDefault = ...,
+        dropna: bool | NoDefault = ...,
     ) -> None: ...
     def append(
         self,
@@ -208,7 +209,7 @@ class HDFStore:
         nan_rep: str | None = None,
         chunksize: int | None = None,
         expectedrows: int | None = None,
-        dropna: bool | None = False,
+        dropna: bool | NoDefault | None = ...,
         data_columns: Literal[True] | list[HashableT3] | None = None,
         encoding: str | None = None,
         errors: Literal[

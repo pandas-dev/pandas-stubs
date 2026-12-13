@@ -222,8 +222,15 @@ def test_construction_dtype(
         assert_type(pd.array([], "<M8[ms]"), DatetimeArray)
         assert_type(pd.array([], "<M8[us]"), DatetimeArray)
         assert_type(pd.array([], "<M8[ns]"), DatetimeArray)
-        assert_type(pd.array([], np.dtype("<M8[ns]")), DatetimeArray)
-        assert_type(pd.array([], np.dtype("datetime64[ns]")), DatetimeArray)
+        # numpy < 2.5: zuban infers dtype[float64] here (zubanls/zuban#627)
+        assert_type(  # zuban: ignore[assert-type]
+            pd.array([], np.dtype("<M8[ns]")),  # zuban: ignore[arg-type]
+            DatetimeArray,
+        )
+        assert_type(  # zuban: ignore[assert-type]
+            pd.array([], np.dtype("datetime64[ns]")),  # zuban: ignore[arg-type]
+            DatetimeArray,
+        )
 
     if TYPE_CHECKING_INVALID_USAGE:
         pd.array([], "datetime64[Y]")  # type: ignore[call-overload] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
@@ -348,3 +355,12 @@ def test_item() -> None:
     check(assert_type(arr.item(0), pd.Timestamp | NaTType), pd.Timestamp)
     nat = pd.array([pd.Timestamp("2026-01-01"), pd.NaT])[1:]
     check(assert_type(nat.item(), pd.Timestamp | NaTType), NaTType)
+
+
+def test_datetime_array() -> None:
+    """Test __array__ method for DatetimeArray."""
+    arr = pd.array([datetime(2024, 1, 1)])
+    check(assert_type(arr.__array__(), np_1darray), np_1darray, np.datetime64)
+    check(
+        assert_type(arr.__array__(dtype=object), np_1darray), np_1darray, pd.Timestamp
+    )

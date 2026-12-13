@@ -17,7 +17,7 @@ from pandas._typing import (
 def read_orc(
     path: FilePath | ReadBuffer[bytes],
     columns: list[HashableT] | None = None,
-    dtype_backend: DtypeBackend | NoDefault = "numpy_nullable",
+    dtype_backend: DtypeBackend | NoDefault = ...,
     filesystem: FileSystem | AbstractFileSystem | None = None,
     **kwargs: Any,
 ) -> DataFrame: ...
