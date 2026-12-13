@@ -143,6 +143,7 @@ from pandas._libs.tslibs.nattype import NaTType
 from pandas._typing import (
     S1,
     S2,
+    S2_NDTP,
     S2_NSDT,
     T_COMPLEX,
     AggFuncTypeBase,
@@ -174,6 +175,7 @@ from pandas._typing import (
     Dtype,
     DTypeLike,
     DtypeObj,
+    ExtScalarOrNA,
     FilePath,
     FillnaOptions,
     FloatDtypeArg,
@@ -1512,10 +1514,38 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> Series: ...
     @overload
     def shift(
-        self,
+        self: Series[Timestamp],
         periods: int = 1,
         axis: Axis = 0,
-        fill_value: Scalar | NAType | None = ...,
+        fill_value: datetime | np.datetime64 | NaTType | None = ...,
+    ) -> Series: ...
+    @overload
+    def shift(
+        self: Series[Timedelta],
+        periods: int = 1,
+        axis: Axis = 0,
+        fill_value: timedelta | np.timedelta64 | NaTType | None = ...,
+    ) -> Series: ...
+    @overload
+    def shift(
+        self: Series[Period],
+        periods: int = 1,
+        axis: Axis = 0,
+        fill_value: Period | NaTType | None = ...,
+    ) -> Series: ...
+    @overload
+    def shift(
+        self: Series[S2_NDTP],
+        periods: int = 1,
+        axis: Axis = 0,
+        fill_value: ExtScalarOrNA = ...,
+    ) -> Series: ...
+    @overload
+    def shift(
+        self: Series[date] | Series[time],
+        periods: int = 1,
+        axis: Axis = 0,
+        fill_value: ExtScalarOrNA | time = ...,
     ) -> Series: ...
     @overload
     def shift(
@@ -1535,10 +1565,42 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> DataFrame: ...
     @overload
     def shift(
-        self,
+        self: Series[Timestamp],
         periods: Sequence[int] | np_1darray_anyint,
         axis: Axis = 0,
-        fill_value: Scalar | NAType | None = ...,
+        fill_value: datetime | np.datetime64 | NaTType | None = ...,
+        suffix: _str | None = None,
+    ) -> DataFrame: ...
+    @overload
+    def shift(
+        self: Series[Timedelta],
+        periods: Sequence[int] | np_1darray_anyint,
+        axis: Axis = 0,
+        fill_value: timedelta | np.timedelta64 | NaTType | None = ...,
+        suffix: _str | None = None,
+    ) -> DataFrame: ...
+    @overload
+    def shift(
+        self: Series[Period],
+        periods: Sequence[int] | np_1darray_anyint,
+        axis: Axis = 0,
+        fill_value: Period | NaTType | None = ...,
+        suffix: _str | None = None,
+    ) -> DataFrame: ...
+    @overload
+    def shift(
+        self: Series[S2_NDTP],
+        periods: Sequence[int] | np_1darray_anyint,
+        axis: Axis = 0,
+        fill_value: ExtScalarOrNA = ...,
+        suffix: _str | None = None,
+    ) -> DataFrame: ...
+    @overload
+    def shift(
+        self: Series[date] | Series[time],
+        periods: Sequence[int] | np_1darray_anyint,
+        axis: Axis = 0,
+        fill_value: ExtScalarOrNA | time = ...,
         suffix: _str | None = None,
     ) -> DataFrame: ...
     @overload
