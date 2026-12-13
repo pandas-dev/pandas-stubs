@@ -19,9 +19,12 @@ from pandas._typing import (
     AnyArrayLike,
     Dtype,
     DTypeLike,
+    GenericT,
     HashableT,
     MaskType,
     Scalar,
+    SupportsDType,
+    np_1darray,
     np_1darray_anyint,
     np_1darray_intp,
     np_ndarray_anyint,
@@ -83,11 +86,28 @@ class RangeIndex(Index[int]):
         cond: Sequence[bool] | np_ndarray_bool | BooleanArray | IndexOpsMixin[bool],
         other: Scalar | AnyArrayLike | None = None,
     ) -> Index: ...
+    @overload  # type: ignore[override]
     @override
-    def to_numpy(  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-method-override]
+    def to_numpy(  # pyrefly: ignore[bad-override]
         self,
-        dtype: DTypeLike | None = None,
+        dtype: None = None,
         copy: bool = False,
         na_value: Scalar = ...,
         **kwargs: Any,
     ) -> np_1darray_anyint: ...
+    @overload
+    def to_numpy(
+        self,
+        dtype: np.dtype[GenericT] | SupportsDType[GenericT] | type[GenericT],
+        copy: bool = False,
+        na_value: Scalar = ...,
+        **kwargs: Any,
+    ) -> np_1darray[GenericT]: ...
+    @overload
+    def to_numpy(  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
+        self,
+        dtype: DTypeLike,
+        copy: bool = False,
+        na_value: Scalar = ...,
+        **kwargs: Any,
+    ) -> np_1darray: ...

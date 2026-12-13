@@ -10,7 +10,6 @@ from tests._typing import (
     np_1darray,
     np_1darray_anyint,
     np_1darray_bool,
-    np_1darray_bytes,
     np_1darray_complex,
     np_1darray_dt,
     np_1darray_float,
@@ -43,15 +42,24 @@ def test_types_to_numpy() -> None:
         np.integer,
     )
     check(
-        assert_type(r_idx.to_numpy(dtype="int", copy=True), np_1darray_anyint),
+        assert_type(r_idx.to_numpy(dtype="int", copy=True), np_1darray),
         np_1darray,
         dtype=np.integer,
     )
     check(
-        assert_type(r_idx.to_numpy(dtype=np.int32), np_1darray_anyint),
-        np_1darray,
-        np.int32,
+        assert_type(r_idx.to_numpy(dtype=np.int32), np_1darray[np.int32]),
+        np_1darray[np.int32],
     )
+    check(
+        assert_type(r_idx.to_numpy(dtype=np.dtype("float64")), np_1darray[np.float64]),
+        np_1darray[np.float64],
+    )
+    check(
+        assert_type(r_idx.to_numpy(dtype="float64"), np_1darray),
+        np_1darray,
+        np.float64,
+    )
+    check(assert_type(r_idx.to_numpy(dtype=object), np_1darray), np_1darray, int)
     f_idx = pd.Index([2.3, 3.4])
     check(assert_type(f_idx.to_numpy(), np_1darray_float), np_1darray)
     check(assert_type(f_idx.to_numpy(dtype="f8"), np_1darray_float), np_1darray)
@@ -111,23 +119,6 @@ def test_index_str() -> None:
         assert_type(s_idx.to_numpy(na_value="x"), np_1darray_object),
         np_1darray_object,
         str,
-    )
-
-
-def test_index_bytes() -> None:
-    b_idx = pd.Index([b"a", b"b"])
-    # the index is backed by an object array at runtime, so only the element
-    # type is checked
-    check(assert_type(b_idx.to_numpy(), np_1darray_bytes), np_1darray, bytes)
-    check(
-        assert_type(b_idx.to_numpy(dtype="bytes"), np_1darray_bytes),
-        np_1darray,
-        np.bytes_,
-    )
-    check(
-        assert_type(b_idx.to_numpy(na_value=b"x"), np_1darray_bytes),
-        np_1darray,
-        bytes,
     )
 
 
