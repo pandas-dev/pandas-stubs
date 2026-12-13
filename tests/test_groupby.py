@@ -1383,3 +1383,11 @@ def test_groupby_indices() -> None:
             assert_type(positions, Index | np_1darray_int64 | list[int]),
             np_1darray_int64,
         )
+
+
+def test_groupby_mean() -> None:
+    check(assert_type(GB_DF.mean(False, False), DataFrame), DataFrame)
+    check(assert_type(GB_DF.mean(False, True, "cython", None), DataFrame), DataFrame)
+    check(assert_type(GB_S.mean(False, False), "Series[float]"), Series, float)
+    if TYPE_CHECKING_INVALID_USAGE:
+        GB_DF.mean(False, "cython")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]

@@ -241,7 +241,6 @@ pandas.core.groupby.generic.SeriesGroupBy.describe
 pandas.core.groupby.groupby.GroupBy.__init__
 pandas.core.groupby.groupby.GroupBy.cumprod
 pandas.core.groupby.groupby.GroupBy.cumsum
-pandas.core.groupby.groupby.GroupBy.mean
 pandas.core.groupby.groupby.GroupBy.pct_change
 pandas.core.groupby.groupby.GroupBy.rank
 pandas.core.groupby.groupby.GroupBy.shift
