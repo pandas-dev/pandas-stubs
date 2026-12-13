@@ -16,7 +16,10 @@ import pandas as pd
 from pandas import Series
 import pytest
 
-from tests import check
+from tests import (
+    TYPE_CHECKING_INVALID_USAGE,
+    check,
+)
 from tests._typing import (
     np_1darray_object,
     np_2darray_object,
@@ -479,6 +482,8 @@ def test_plot_barh(close_figures: None) -> None:
         assert_type(IRIS_DF.plot(kind="barh", subplots=True), np_1darray_object),
         np_1darray_object,
     )
+    if TYPE_CHECKING_INVALID_USAGE:
+        IRIS_DF.plot.barh(None, None, None, False)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
 
 def test_plot_box(close_figures: None) -> None:

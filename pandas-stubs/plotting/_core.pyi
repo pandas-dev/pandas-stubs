@@ -508,6 +508,7 @@ class PlotAccessor:
         x: Hashable = None,
         y: Hashable = None,
         color: _PlotAccessorColor | None = None,
+        *,
         subplots: Literal[False] | None = None,
         **kwargs: Any,
     ) -> Axes: ...
