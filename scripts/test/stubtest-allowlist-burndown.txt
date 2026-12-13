@@ -378,9 +378,6 @@ pandas.core.window.rolling.BaseWindowGroupBy.__init__
 pandas.core.window.rolling.Rolling.aggregate
 pandas.core.window.rolling.RollingAndExpandingMixin.max
 pandas.core.window.rolling.Window.aggregate
-pandas.errors.AccessorRegistrationWarning
-pandas.errors.SettingWithCopyError
-pandas.errors.SettingWithCopyWarning
 pandas.io.clipboards.read_clipboard
 pandas.io.excel._base.ExcelFile.__del__
 pandas.io.excel._base.ExcelFile.parse
@@ -396,10 +393,7 @@ pandas.io.sas.sas_xport.XportReader.__init__
 pandas.io.sql.PandasSQL
 pandas.io.sql.PandasSQL.to_sql
 pandas.io.sql.SQLTable.read
-pandas.io.sql.read_sql
 pandas.plotting._core.PlotAccessor.__call__
-pandas.plotting._core.PlotAccessor.barh
-pandas.plotting._core.PlotAccessor.pie
 pandas.plotting._core.boxplot
 pandas.tseries.holiday.AbstractHolidayCalendar
 pandas.tseries.holiday.USFederalHolidayCalendar

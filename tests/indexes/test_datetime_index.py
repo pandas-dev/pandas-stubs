@@ -38,6 +38,8 @@ def test_datetime_index_constructor() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         r"The 'ambiguous' keyword in DatetimeIndex is deprecated and will be removed",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(
             assert_type(
