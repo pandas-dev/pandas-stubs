@@ -659,7 +659,7 @@ WindowAggFuncTypeFrame: TypeAlias = (
     | AggFuncTypeDictFrame[HashableT, P]
 )
 # No scalar callable or ufunc (no `apply` fallback). list/tuple, not Sequence,
-# keep a bare `str` out; a stored `list[str]` has its own `aggregate` overload.
+# keep a bare `str` out; `list[str]` has its own `aggregate` overload.
 WindowWeightedAggName: TypeAlias = Literal["mean", "std", "sum", "var"]
 WindowWeightedAggFuncTypeSeriesToFrame: TypeAlias = (
     list[AggFuncTypeBase[P]]
