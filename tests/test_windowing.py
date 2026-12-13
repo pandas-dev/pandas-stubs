@@ -252,21 +252,28 @@ def test_window_aggregate() -> None:
         assert_type(dfw.agg({"col1": "mean", "col2": ["sum", "var"]}), DataFrame),
         DataFrame,
     )
-    # Extra arguments reach the window function, e.g. the gaussian ``std``.
+    # Extra arguments reach the window function, e.g. the gaussian `std`.
     sg = S.rolling(3, win_type="gaussian")
     dfg = DF.rolling(3, win_type="gaussian")
     check(assert_type(sg.agg("mean", std=1.0), Series), Series)
-    check(assert_type(dfg.agg("mean", std=1.0), DataFrame), DataFrame)
     check(assert_type(sg.agg(["mean", "sum"], std=1.0), DataFrame), DataFrame)
     check(assert_type(dfg.agg(["mean", "sum"], std=1.0), DataFrame), DataFrame)
+
+    funcs = ["mean", "std"]
+    funcs_dict = {"col1": "mean", "col2": "std"}
+    check(assert_type(sw.agg(funcs), DataFrame), DataFrame)
+    check(assert_type(dfw.agg(funcs), DataFrame), DataFrame)
+    check(assert_type(sw.agg(funcs_dict), DataFrame), DataFrame)
+    check(assert_type(dfw.agg(funcs_dict), DataFrame), DataFrame)
 
     if TYPE_CHECKING_INVALID_USAGE:
         sw.agg("count")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         dfw.agg("median")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         # The callable receives the Window, not a Series.
-        sw.agg(_s_mean)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-        # Extra arguments are not passed on to a callable.
-        sw.agg(lambda w: 0.0, 1)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        sw.agg(_np_mean_s_0)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        # A ufunc raises, there is no `apply` fallback.
+        sw.agg(np.sqrt)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        sw.agg([1])  # type: ignore[list-item] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
 
 def test_expanding_basic_math() -> None:

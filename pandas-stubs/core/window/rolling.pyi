@@ -101,7 +101,21 @@ class Window(BaseWindow[NDFrameT]):
     @overload
     def aggregate(
         self: BaseWindow[Series],
+        func: list[str],
+        *args: Any,
+        **kwargs: Any,
+    ) -> DataFrame: ...
+    @overload
+    def aggregate(
+        self: BaseWindow[Series],
         func: WindowWeightedAggFuncTypeSeriesToFrame[..., Any],
+        *args: Any,
+        **kwargs: Any,
+    ) -> DataFrame: ...
+    @overload
+    def aggregate(
+        self: BaseWindow[DataFrame],
+        func: list[str],
         *args: Any,
         **kwargs: Any,
     ) -> DataFrame: ...

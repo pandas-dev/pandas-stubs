@@ -644,7 +644,7 @@ RollingOnlyAggName: TypeAlias = Literal[
     "skew",
 ]
 # Scalar `func` for Rolling/Expanding.aggregate. Weighted Window has its own
-# narrower WindowWeightedAggName (sum/mean/var/std).
+# narrower WindowWeightedAggName.
 WindowAggFuncTypeBase: TypeAlias = (
     Callable[P, Any] | EWMAggName | RollingOnlyAggName | np.ufunc
 )
@@ -658,9 +658,8 @@ WindowAggFuncTypeFrame: TypeAlias = (
     | SequenceNotStr[AggFuncTypeBase[P]]
     | AggFuncTypeDictFrame[HashableT, P]
 )
-# Weighted Window has no `apply` fallback: a scalar callable receives the
-# Window itself and a ufunc raises. List/dict elements stay open `str`; list and
-# tuple, not Sequence, keep a bare `str` out of the list branch.
+# No scalar callable or ufunc (no `apply` fallback). list/tuple, not Sequence,
+# keep a bare `str` out; a stored `list[str]` has its own `aggregate` overload.
 WindowWeightedAggName: TypeAlias = Literal["mean", "std", "sum", "var"]
 WindowWeightedAggFuncTypeSeriesToFrame: TypeAlias = (
     list[AggFuncTypeBase[P]]
