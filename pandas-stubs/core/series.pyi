@@ -1517,35 +1517,35 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Series[Timestamp],
         periods: int = 1,
         axis: Axis = 0,
-        fill_value: datetime | np.datetime64 | NaTType | None = ...,
+        fill_value: datetime | np.datetime64 | NaTType | NoDefault | None = ...,
     ) -> Series: ...
     @overload
     def shift(
         self: Series[Timedelta],
         periods: int = 1,
         axis: Axis = 0,
-        fill_value: timedelta | np.timedelta64 | NaTType | None = ...,
+        fill_value: timedelta | np.timedelta64 | NaTType | NoDefault | None = ...,
     ) -> Series: ...
     @overload
     def shift(
         self: Series[Period],
         periods: int = 1,
         axis: Axis = 0,
-        fill_value: Period | NaTType | None = ...,
+        fill_value: Period | NaTType | NoDefault | None = ...,
     ) -> Series: ...
     @overload
     def shift(
         self: Series[S2_NDTP],
         periods: int = 1,
         axis: Axis = 0,
-        fill_value: ExtScalarOrNA = ...,
+        fill_value: ExtScalarOrNA | NoDefault = ...,
     ) -> Series: ...
     @overload
     def shift(
         self: Series[date] | Series[time],
         periods: int = 1,
         axis: Axis = 0,
-        fill_value: ExtScalarOrNA | time = ...,
+        fill_value: ExtScalarOrNA | time | NoDefault = ...,
     ) -> Series: ...
     @overload
     def shift(
@@ -1568,7 +1568,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Series[Timestamp],
         periods: Sequence[int] | np_1darray_anyint,
         axis: Axis = 0,
-        fill_value: datetime | np.datetime64 | NaTType | None = ...,
+        fill_value: datetime | np.datetime64 | NaTType | NoDefault | None = ...,
         suffix: _str | None = None,
     ) -> DataFrame: ...
     @overload
@@ -1576,7 +1576,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Series[Timedelta],
         periods: Sequence[int] | np_1darray_anyint,
         axis: Axis = 0,
-        fill_value: timedelta | np.timedelta64 | NaTType | None = ...,
+        fill_value: timedelta | np.timedelta64 | NaTType | NoDefault | None = ...,
         suffix: _str | None = None,
     ) -> DataFrame: ...
     @overload
@@ -1584,7 +1584,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Series[Period],
         periods: Sequence[int] | np_1darray_anyint,
         axis: Axis = 0,
-        fill_value: Period | NaTType | None = ...,
+        fill_value: Period | NaTType | NoDefault | None = ...,
         suffix: _str | None = None,
     ) -> DataFrame: ...
     @overload
@@ -1592,7 +1592,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Series[S2_NDTP],
         periods: Sequence[int] | np_1darray_anyint,
         axis: Axis = 0,
-        fill_value: ExtScalarOrNA = ...,
+        fill_value: ExtScalarOrNA | NoDefault = ...,
         suffix: _str | None = None,
     ) -> DataFrame: ...
     @overload
@@ -1600,7 +1600,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Series[date] | Series[time],
         periods: Sequence[int] | np_1darray_anyint,
         axis: Axis = 0,
-        fill_value: ExtScalarOrNA | time = ...,
+        fill_value: ExtScalarOrNA | time | NoDefault = ...,
         suffix: _str | None = None,
     ) -> DataFrame: ...
     @overload

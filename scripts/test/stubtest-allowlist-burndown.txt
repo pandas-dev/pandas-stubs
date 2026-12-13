@@ -351,7 +351,6 @@ pandas.core.series.Series.reset_index
 pandas.core.series.Series.rolling
 pandas.core.series.Series.sem
 pandas.core.series.Series.set_axis
-pandas.core.series.Series.shift
 pandas.core.series.Series.sort_index
 pandas.core.series.Series.sort_values
 pandas.core.series.Series.swaplevel
