@@ -181,8 +181,10 @@ def pytest_warns_bounded(
     """
     version = Version(pd.__version__ if version_str is None else version_str)
     current = Version(version.base_version)
+    if current < Version(lower):
+        return nullcontext()
     return pytest_warns_conditioned(
-        warning, match, Version(lower) <= current < Version(upper), upper_exception
+        warning, match, current < Version(upper), upper_exception
     )
 
 
