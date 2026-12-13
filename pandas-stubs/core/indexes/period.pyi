@@ -4,6 +4,7 @@ from collections.abc import (
 )
 import datetime
 from typing import (
+    Any,
     Literal,
     Never,
     Self,
@@ -30,7 +31,13 @@ from pandas._typing import (
     AnyArrayLikeInt,
     AxesData,
     Dtype,
+    DTypeLike,
     Frequency,
+    GenericT,
+    Scalar,
+    SupportsDType,
+    np_1darray,
+    np_1darray_int64,
     np_1darray_intp,
     np_1darray_object,
     np_ndarray_bool,
@@ -106,6 +113,39 @@ class PeriodIndex(DatetimeIndexOpsMixin[Period, np.object_], PeriodIndexFieldOps
     def shift(self, periods: int = 1, freq: Frequency | None = None) -> Self: ...
     @override
     def diff(self, periods: int = 1) -> Index: ...
+    @overload  # type: ignore[override]
+    @override
+    def to_numpy(
+        self,
+        dtype: None = None,
+        copy: bool = False,
+        na_value: Scalar = ...,
+        **kwargs: Any,
+    ) -> np_1darray_object: ...
+    @overload
+    def to_numpy(
+        self,
+        dtype: type[np.int64],
+        copy: bool = False,
+        na_value: Scalar = ...,
+        **kwargs: Any,
+    ) -> np_1darray_int64: ...
+    @overload
+    def to_numpy(
+        self,
+        dtype: np.dtype[GenericT] | SupportsDType[GenericT] | type[GenericT],
+        copy: bool = False,
+        na_value: Scalar = ...,
+        **kwargs: Any,
+    ) -> np_1darray[GenericT]: ...
+    @overload
+    def to_numpy(  # pyright: ignore[reportIncompatibleMethodOverride]
+        self,
+        dtype: DTypeLike,
+        copy: bool = False,
+        na_value: Scalar = ...,
+        **kwargs: Any,
+    ) -> np_1darray: ...
 
 def period_range(
     start: (

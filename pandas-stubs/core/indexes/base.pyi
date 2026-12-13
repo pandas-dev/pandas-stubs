@@ -66,10 +66,7 @@ from pandas.core.arrays.boolean import (
     BooleanDtype,
 )
 from pandas.core.arrays.floating import FloatingArray
-from pandas.core.base import (
-    T_INTERVAL_NP,
-    IndexOpsMixin,
-)
+from pandas.core.base import IndexOpsMixin
 from pandas.core.frame import DataFrame
 from pandas.core.indexes.category import CategoricalIndex
 from pandas.core.indexes.datetimes import DatetimeIndex
@@ -84,10 +81,8 @@ from typing_extensions import override
 
 from pandas._libs.interval import Interval
 from pandas._libs.lib import NoDefault
-from pandas._libs.tslibs import BaseOffset
 from pandas._libs.tslibs.period import Period
 from pandas._libs.tslibs.timedeltas import Timedelta
-from pandas._libs.tslibs.timestamps import Timestamp
 from pandas._typing import (
     C2,
     S1,
@@ -155,13 +150,10 @@ from pandas._typing import (
     np_1darray_bool,
     np_1darray_bytes,
     np_1darray_complex,
-    np_1darray_dt,
     np_1darray_float,
-    np_1darray_int64,
     np_1darray_intp,
     np_1darray_object,
     np_1darray_str,
-    np_1darray_td,
     np_ndarray,
     np_ndarray_anyint,
     np_ndarray_bool,
@@ -1315,86 +1307,6 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
     def to_numpy(
         self: Index[Never],
         dtype: DTypeLike | None = None,
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray: ...
-    @overload
-    def to_numpy(
-        self: Index[Timestamp],
-        dtype: type[np.datetime64] | NumpyTimestampDtypeArg | None = None,
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray_dt: ...
-    @overload
-    def to_numpy(
-        self: Index[Timestamp],
-        dtype: np.dtype[GenericT] | SupportsDType[GenericT] | type[GenericT],
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray[GenericT]: ...
-    @overload
-    def to_numpy(
-        self: Index[Timedelta],
-        dtype: type[np.timedelta64] | NumpyTimedeltaDtypeArg | None = None,
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray_td: ...
-    @overload
-    def to_numpy(
-        self: Index[Timedelta],
-        dtype: np.dtype[GenericT] | SupportsDType[GenericT] | type[GenericT],
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray[GenericT]: ...
-    @overload
-    def to_numpy(
-        self: Index[Period],
-        dtype: None = None,
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray_object: ...
-    @overload
-    def to_numpy(
-        self: Index[Period],
-        dtype: type[np.int64],
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray_int64: ...
-    @overload
-    def to_numpy(
-        self: Index[BaseOffset],
-        dtype: None = None,
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray_object: ...
-    @overload
-    def to_numpy(
-        self: Index[BaseOffset],
-        dtype: type[np.bytes_],
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray: ...
-    @overload
-    def to_numpy(
-        self: Index[Interval],
-        dtype: type[np.object_] | None = None,
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray_object: ...
-    @overload
-    def to_numpy(
-        self: Index[Interval],
-        dtype: type[T_INTERVAL_NP],
         copy: bool = False,
         na_value: Scalar = ...,
         **kwargs: Any,

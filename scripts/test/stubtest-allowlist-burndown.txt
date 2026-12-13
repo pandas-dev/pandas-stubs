@@ -134,7 +134,6 @@ pandas.core.base.IndexOpsMixin.item
 pandas.core.base.IndexOpsMixin.max
 pandas.core.base.IndexOpsMixin.min
 pandas.core.base.IndexOpsMixin.nunique
-pandas.core.base.IndexOpsMixin.to_numpy
 pandas.core.col.Expression.__init__
 pandas.core.computation.eval.eval
 pandas.core.computation.expr.Expr.__init__
@@ -270,6 +269,7 @@ pandas.core.indexes.base.Index.intersection
 pandas.core.indexes.base.Index.max
 pandas.core.indexes.base.Index.min
 pandas.core.indexes.base.Index.take
+pandas.core.indexes.base.Index.to_numpy
 pandas.core.indexes.base.Index.to_series
 pandas.core.indexes.base.Index.union
 pandas.core.indexes.category.CategoricalIndex.__new__
@@ -283,11 +283,14 @@ pandas.core.indexes.datetimelike.DatetimeTimedeltaMixin.take
 pandas.core.indexes.datetimes.DatetimeIndex.__new__
 pandas.core.indexes.datetimes.DatetimeIndex.diff
 pandas.core.indexes.datetimes.DatetimeIndex.std
+pandas.core.indexes.datetimes.DatetimeIndex.to_numpy
 pandas.core.indexes.datetimes.date_range
+pandas.core.indexes.extension.ExtensionIndex.to_numpy
 pandas.core.indexes.frozen.FrozenList.sort
 pandas.core.indexes.interval.IntervalIndex.__new__
 pandas.core.indexes.interval.IntervalIndex.diff
 pandas.core.indexes.interval.IntervalIndex.length
+pandas.core.indexes.interval.IntervalIndex.to_numpy
 pandas.core.indexes.multi.MultiIndex.__new__
 pandas.core.indexes.multi.MultiIndex.argsort
 pandas.core.indexes.multi.MultiIndex.array
@@ -301,12 +304,15 @@ pandas.core.indexes.multi.MultiIndex.take
 pandas.core.indexes.multi.MultiIndex.to_frame
 pandas.core.indexes.period.PeriodIndex.__new__
 pandas.core.indexes.period.PeriodIndex.diff
+pandas.core.indexes.period.PeriodIndex.to_numpy
 pandas.core.indexes.range.RangeIndex.max
 pandas.core.indexes.range.RangeIndex.min
 pandas.core.indexes.range.RangeIndex.take
+pandas.core.indexes.range.RangeIndex.to_numpy
 pandas.core.indexes.range.RangeIndex.where
 pandas.core.indexes.timedeltas.TimedeltaIndex.__new__
 pandas.core.indexes.timedeltas.TimedeltaIndex.diff
+pandas.core.indexes.timedeltas.TimedeltaIndex.to_numpy
 pandas.core.indexes.timedeltas.timedelta_range
 pandas.core.ops.docstrings
 pandas.core.resample.Resampler.__getattr__

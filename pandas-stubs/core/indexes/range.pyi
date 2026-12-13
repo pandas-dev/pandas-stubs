@@ -3,13 +3,13 @@ from collections.abc import (
     Sequence,
 )
 from typing import (
+    Any,
     Literal,
     Self,
     overload,
 )
 
 import numpy as np
-from pandas._stubs_only import IndexSubclassBase
 from pandas.core.arrays.boolean import BooleanArray
 from pandas.core.base import IndexOpsMixin
 from pandas.core.indexes.base import Index
@@ -18,15 +18,17 @@ from typing_extensions import override
 from pandas._typing import (
     AnyArrayLike,
     Dtype,
+    DTypeLike,
     HashableT,
     MaskType,
     Scalar,
+    np_1darray_anyint,
     np_1darray_intp,
     np_ndarray_anyint,
     np_ndarray_bool,
 )
 
-class RangeIndex(IndexSubclassBase[int, np.int64]):
+class RangeIndex(Index[int]):
     def __new__(
         cls,
         start: int | RangeIndex | range | None = None,
@@ -81,3 +83,11 @@ class RangeIndex(IndexSubclassBase[int, np.int64]):
         cond: Sequence[bool] | np_ndarray_bool | BooleanArray | IndexOpsMixin[bool],
         other: Scalar | AnyArrayLike | None = None,
     ) -> Index: ...
+    @override
+    def to_numpy(  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-method-override]
+        self,
+        dtype: DTypeLike | None = None,
+        copy: bool = False,
+        na_value: Scalar = ...,
+        **kwargs: Any,
+    ) -> np_1darray_anyint: ...
