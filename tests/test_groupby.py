@@ -595,6 +595,12 @@ def test_frame_groupby_rolling() -> None:
     check(assert_type(GB_DF.rolling(1).aggregate(df2series), DataFrame), DataFrame)
     check(assert_type(GB_DF.rolling(1).aggregate(df2scalar), DataFrame), DataFrame)
 
+    def s_add(val: Series, x: int) -> float:
+        return float(val.sum()) + x
+
+    check(assert_type(GB_DF.rolling(1).aggregate(s_add, 1), DataFrame), DataFrame)
+    check(assert_type(GB_DF.rolling(1).aggregate(s_add, x=1), DataFrame), DataFrame)
+
     # getattr
     check(
         assert_type(GB_DF.rolling(1).col1, "RollingGroupBy[DataFrame]"),

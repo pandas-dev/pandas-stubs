@@ -643,18 +643,16 @@ RollingOnlyAggName: TypeAlias = Literal[
     "sem",
     "skew",
 ]
-# Scalar `func` for Rolling/Expanding.aggregate. Weighted Window has its own
-# narrower WindowWeightedAggName.
-WindowAggFuncTypeBase: TypeAlias = (
-    Callable[P, Any] | EWMAggName | RollingOnlyAggName | np.ufunc
-)
+# Scalar name or ufunc for Rolling/Expanding.aggregate; a callable has its own
+# `aggregate` overload. Weighted Window has the narrower WindowWeightedAggName.
+WindowAggFuncTypeBase: TypeAlias = EWMAggName | RollingOnlyAggName | np.ufunc
 # List/dict elements stay open `str` so stored variables still match;
 # SequenceNotStr keeps a bare `str` out of the list branch.
 WindowAggFuncTypeSeriesToFrame: TypeAlias = (
     SequenceNotStr[AggFuncTypeBase[P]] | AggFuncTypeDictSeries[HashableT, P]
 )
 WindowAggFuncTypeFrame: TypeAlias = (
-    WindowAggFuncTypeBase[P]
+    WindowAggFuncTypeBase
     | SequenceNotStr[AggFuncTypeBase[P]]
     | AggFuncTypeDictFrame[HashableT, P]
 )

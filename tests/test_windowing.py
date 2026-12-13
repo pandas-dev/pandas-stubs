@@ -56,6 +56,10 @@ def _np_mean_s_0(s: Series) -> np_ndarray:
         return np.mean(s, axis=0)  # type: ignore[no-any-return]
 
 
+def _s_add(s: Series, x: int) -> float:
+    return float(s.sum()) + x
+
+
 def _df_mean(df: DataFrame) -> Series:
     return df.mean()
 
@@ -182,12 +186,19 @@ def test_rolling_aggregate() -> None:
     check(assert_type(DF.rolling(10).aggregate(funcs), DataFrame), DataFrame)
     check(assert_type(DF.rolling(10).aggregate(funcs_dict), DataFrame), DataFrame)
 
+    # A callable gets a Series and the forwarded arguments, bound by its signature.
+    check(assert_type(DF.rolling(10).agg(_s_add, 1), DataFrame), DataFrame)
+    check(assert_type(DF.rolling(10).agg(_s_add, x=1), DataFrame), DataFrame)
+    check(assert_type(DF.rolling(10).agg(lambda s: s.sum()), DataFrame), DataFrame)
+
     if TYPE_CHECKING_INVALID_USAGE:
-        DF.rolling(10).agg("size")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-        DF.rolling(10).agg("prod")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-        DF.rolling(10).aggregate("random_func")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        DF.rolling(10).agg(_s_add)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        DF.rolling(10).agg(_s_add, 1, z=1)  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        DF.rolling(10).agg("size")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        DF.rolling(10).agg("prod")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        DF.rolling(10).aggregate("random_func")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         S.rolling(10).agg("random_func")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-        DF.expanding().agg("random_func")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        DF.expanding().agg("random_func")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         S.expanding(10).agg("random_func")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
 
@@ -239,6 +250,13 @@ def test_rolling_aggregate_series() -> None:
     check(assert_type(S.rolling(10).agg("sum"), Series), Series)
     check(assert_type(S.rolling(10).agg("nunique"), Series), Series)
     check(assert_type(S.rolling(10).agg("quantile", 0.5), Series), Series)
+    check(assert_type(S.rolling(10).agg(_s_add, 1), Series), Series)
+    check(assert_type(S.rolling(10).agg(_s_add, x=1), Series), Series)
+    check(assert_type(S.rolling(10).agg(lambda s: s.sum()), Series), Series)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        S.rolling(10).agg(_s_add)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        S.rolling(10).agg(_s_add, 1, z=1)  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
 
 def test_window_aggregate() -> None:
@@ -332,6 +350,12 @@ def test_expanding_aggregate() -> None:
         DataFrame,
     )
     check(assert_type(DF.expanding(10).agg("sum"), DataFrame), DataFrame)
+    check(assert_type(DF.expanding(10).agg(_s_add, 1), DataFrame), DataFrame)
+    check(assert_type(DF.expanding(10).agg(_s_add, x=1), DataFrame), DataFrame)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        DF.expanding(10).agg(_s_add)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        DF.expanding(10).agg(_s_add, 1, z=1)  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
 
 def test_expanding_basic_math_series() -> None:
@@ -377,6 +401,12 @@ def test_expanding_aggregate_series() -> None:
         DataFrame,
     )
     check(assert_type(S.expanding(10).agg("sum"), Series), Series)
+    check(assert_type(S.expanding(10).agg(_s_add, 1), Series), Series)
+    check(assert_type(S.expanding(10).agg(_s_add, x=1), Series), Series)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        S.expanding(10).agg(_s_add)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        S.expanding(10).agg(_s_add, 1, z=1)  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
 
 def test_ewm_basic_math() -> None:
