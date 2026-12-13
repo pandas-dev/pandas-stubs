@@ -135,7 +135,7 @@ This applies to any expression that would trigger warnings about unused results 
 
 ### Version-conditional runtime warnings
 
-Use the `pytest_warns_bounded` / `pytest_warns_conditioned` helpers from `tests/__init__.py` when a runtime warning only exists in a certain pandas (or Python) version range, so tests pass on all supported versions (pandas-dev/pandas-stubs#1927, pandas-dev/pandas-stubs#1802):
+Use the `pytest_warns_bounded` helper from `tests/__init__.py` when a runtime warning only exists in a certain pandas (or Python) version range, so tests pass on all supported versions (pandas-dev/pandas-stubs#1927, pandas-dev/pandas-stubs#1802):
 
 ```python
 with pytest_warns_bounded(Pandas4Warning, match="foo", lower="3.1.0", upper="4.0.0"):

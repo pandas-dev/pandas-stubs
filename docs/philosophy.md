@@ -216,7 +216,7 @@ Tests run with warnings as errors, so a call that warns must be handled. Wrap a
 warning that pandas emits in `pytest_warns_bounded` with both bounds, never in
 bare `pytest.warns` or an ignore mark. Ignore a warning from another library
 (e.g. pyiceberg) with `@pytest.mark.filterwarnings("ignore:<message>:<Category>")`
-on the test, because the stubs do not test runtime behavior.
+on the test, because the tests check pandas' warnings, not other libraries'.
 
 ## Using ignore comments
 
