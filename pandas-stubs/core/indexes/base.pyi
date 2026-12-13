@@ -1314,7 +1314,7 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
     @overload
     def to_numpy(
         self: Index[int],
-        dtype: DTypeLike | None = None,
+        dtype: None = None,
         copy: bool = False,
         na_value: Scalar = ...,
         **kwargs: Any,
@@ -1322,7 +1322,7 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
     @overload
     def to_numpy(
         self: Index[float],
-        dtype: DTypeLike | None = None,
+        dtype: None = None,
         copy: bool = False,
         na_value: Scalar = ...,
         **kwargs: Any,
@@ -1330,7 +1330,7 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
     @overload
     def to_numpy(
         self: Index[complex],
-        dtype: DTypeLike | None = None,
+        dtype: None = None,
         copy: bool = False,
         na_value: Scalar = ...,
         **kwargs: Any,
@@ -1338,7 +1338,7 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
     @overload
     def to_numpy(
         self: Index[bool],
-        dtype: DTypeLike | None = None,
+        dtype: None = None,
         copy: bool = False,
         na_value: Scalar = ...,
         **kwargs: Any,
@@ -1367,14 +1367,6 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
         na_value: Scalar = ...,
         **kwargs: Any,
     ) -> np_1darray_object: ...
-    @overload
-    def to_numpy(
-        self: Index[bytes],
-        dtype: DTypeLike | None = None,
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray_bytes: ...
     @overload
     def to_numpy(
         self,
