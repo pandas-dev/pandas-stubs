@@ -158,6 +158,10 @@ New tests follow these conventions:
   that hides an inference regression.
 - Add cases to the method family's existing test file; create a file only for a
   new family or dtype, following `docs/tests.md`.  No section comments.
+- Tests run with warnings as errors.  Test a warning that pandas emits with
+  `pytest_warns_bounded` as in "Deprecated methods", never with bare
+  `pytest.warns` or an ignore mark.  Ignore another library's warning with a
+  `@pytest.mark.filterwarnings` mark on the test.
 
 ## Narrow vs. Wide Arguments
 
@@ -209,14 +213,6 @@ with pytest_warns_bounded(
 ):
     df1.join(df2, lsuffix="_left", rsuffix="_right")
 ```
-
-## Runtime warnings
-
-Tests run with warnings as errors, so a call that warns must be handled. Wrap a
-warning that pandas emits in `pytest_warns_bounded` with both bounds, never in
-bare `pytest.warns` or an ignore mark. Ignore a warning from another library
-(e.g. pyiceberg) with `@pytest.mark.filterwarnings("ignore:<message>:<Category>")`
-on the test, because the tests check pandas' warnings, not other libraries'.
 
 ## Using ignore comments
 
