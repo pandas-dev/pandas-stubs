@@ -1921,6 +1921,24 @@ def test_read_sql_dtype_backend(tmp_path: Path) -> None:
         ),
         pd.DataFrame,
     )
+    check(
+        assert_type(
+            read_sql(
+                "select * from test",
+                conn2,
+                None,
+                True,
+                None,
+                None,
+                None,
+                None,
+                "numpy_nullable",
+                int,
+            ),
+            pd.DataFrame,
+        ),
+        pd.DataFrame,
+    )
     conn2.close()
 
 

@@ -393,7 +393,6 @@ pandas.io.sas.sas_xport.XportReader.__init__
 pandas.io.sql.PandasSQL
 pandas.io.sql.PandasSQL.to_sql
 pandas.io.sql.SQLTable.read
-pandas.io.sql.read_sql
 pandas.plotting._core.PlotAccessor.__call__
 pandas.plotting._core.PlotAccessor.barh
 pandas.plotting._core.boxplot
