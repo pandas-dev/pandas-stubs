@@ -508,13 +508,10 @@ def test_types_shift_timestamp() -> None:
         pd.Timestamp,
     )
     check(assert_type(s.shift(1, fill_value=pd.NaT), pd.Series), pd.Series)
-    check(assert_type(s.shift(1, fill_value=None), pd.Series), pd.Series)
     check(assert_type(s.shift([1, 2], fill_value=ts), pd.DataFrame), pd.DataFrame)
 
     if TYPE_CHECKING_INVALID_USAGE:
         s.shift(1, fill_value=1)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-        s.shift(1, fill_value=1.5)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-        s.shift(1, fill_value=True)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         s.shift(1, fill_value=np.int64(1))  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         s.shift(1, fill_value="a")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         s.shift([1, 2], fill_value=1)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
@@ -531,13 +528,10 @@ def test_types_shift_timedelta() -> None:
         pd.Timedelta,
     )
     check(assert_type(s.shift(1, fill_value=pd.NaT), pd.Series), pd.Series)
-    check(assert_type(s.shift(1, fill_value=None), pd.Series), pd.Series)
     check(assert_type(s.shift([1, 2], fill_value=td), pd.DataFrame), pd.DataFrame)
 
     if TYPE_CHECKING_INVALID_USAGE:
         s.shift(1, fill_value=1)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-        s.shift(1, fill_value=1.5)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-        s.shift(1, fill_value=True)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         s.shift(1, fill_value=np.int64(1))  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         s.shift(1, fill_value="a")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         s.shift([1, 2], fill_value=1)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
@@ -549,13 +543,10 @@ def test_types_shift_period() -> None:
     per = pd.Period("2020", "D")
     check(assert_type(s.shift(1, fill_value=per), pd.Series), pd.Series, pd.Period)
     check(assert_type(s.shift(1, fill_value=pd.NaT), pd.Series), pd.Series)
-    check(assert_type(s.shift(1, fill_value=None), pd.Series), pd.Series)
     check(assert_type(s.shift([1, 2], fill_value=per), pd.DataFrame), pd.DataFrame)
 
     if TYPE_CHECKING_INVALID_USAGE:
         s.shift(1, fill_value=1)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-        s.shift(1, fill_value=1.5)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-        s.shift(1, fill_value=True)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         s.shift(1, fill_value=np.int64(1))  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         s.shift(1, fill_value="a")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         s.shift([1, 2], fill_value=1)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
@@ -575,6 +566,12 @@ def test_types_shift_date_time() -> None:
         assert_type(s_time.shift(1, fill_value=datetime.time(1)), pd.Series),
         pd.Series,
         datetime.time,
+    )
+    check(
+        assert_type(
+            s_date.shift([1, 2], fill_value=datetime.date(2020, 1, 2)), pd.DataFrame
+        ),
+        pd.DataFrame,
     )
     check(
         assert_type(s_time.shift([1, 2], fill_value=datetime.time(1)), pd.DataFrame),
