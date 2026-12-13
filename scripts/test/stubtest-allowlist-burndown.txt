@@ -378,9 +378,6 @@ pandas.core.window.rolling.BaseWindowGroupBy.__init__
 pandas.core.window.rolling.Rolling.aggregate
 pandas.core.window.rolling.RollingAndExpandingMixin.max
 pandas.core.window.rolling.Window.aggregate
-pandas.errors.AccessorRegistrationWarning
-pandas.errors.SettingWithCopyError
-pandas.errors.SettingWithCopyWarning
 pandas.io.clipboards.read_clipboard
 pandas.io.excel._base.ExcelFile.__del__
 pandas.io.excel._base.ExcelFile.parse
