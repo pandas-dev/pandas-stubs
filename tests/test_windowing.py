@@ -259,6 +259,12 @@ def test_window_aggregate() -> None:
     check(assert_type(sg.agg(["mean", "sum"], std=1.0), DataFrame), DataFrame)
     check(assert_type(dfg.agg(["mean", "sum"], std=1.0), DataFrame), DataFrame)
 
+    # A callable in a list or dict gets the Window too: a per-column Series
+    # window, or for a scalar dict value on a DataFrame the selected DataFrame window.
+    check(assert_type(sw.agg([lambda w: w.sum(), "mean"]), DataFrame), DataFrame)
+    check(assert_type(sw.agg({"a": lambda w: w.sum()}), DataFrame), DataFrame)
+    check(assert_type(dfw.agg({"col1": lambda w: w.sum()}), DataFrame), DataFrame)
+
     funcs = ["mean", "std"]
     funcs_dict = {"col1": "mean", "col2": "std"}
     check(assert_type(sw.agg(funcs), DataFrame), DataFrame)
@@ -273,6 +279,8 @@ def test_window_aggregate() -> None:
         sw.agg(_np_mean_s_0)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         # A ufunc raises, there is no `apply` fallback.
         sw.agg(np.sqrt)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        sw.agg([_np_mean_s_0])  # type: ignore[list-item] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        dfw.agg({"col1": _np_mean_s_0})  # type: ignore[dict-item] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         sw.agg([1])  # type: ignore[list-item] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
 

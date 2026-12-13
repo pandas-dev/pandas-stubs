@@ -2,6 +2,7 @@ from collections.abc import (
     Callable,
     Hashable,
     Iterator,
+    Mapping,
     Sequence,
 )
 import datetime as dt
@@ -10,6 +11,7 @@ from typing import (
     Concatenate,
     Generic,
     Self,
+    TypeAlias,
     overload,
 )
 
@@ -25,6 +27,7 @@ from pandas._libs.tslibs import BaseOffset
 from pandas._typing import (
     AxisInt,
     CalculationMethod,
+    HashableT,
     IntervalClosedType,
     NDFrameT,
     P,
@@ -36,9 +39,25 @@ from pandas._typing import (
     WindowingEngine,
     WindowingEngineKwargs,
     WindowingRankType,
-    WindowWeightedAggFuncTypeFrame,
-    WindowWeightedAggFuncTypeSeriesToFrame,
     WindowWeightedAggName,
+)
+
+# A list or dict callable gets a Window, never forwarded arguments: a per-column
+# Series window, except a scalar dict value of a DataFrame (a DataFrame window).
+_WindowWeightedAggElement: TypeAlias = str | Callable[[Window[Series]], Any]
+_WindowWeightedAggFuncTypeSeriesToFrame: TypeAlias = (
+    list[_WindowWeightedAggElement]
+    | tuple[_WindowWeightedAggElement, ...]
+    | Mapping[HashableT, _WindowWeightedAggElement]
+)
+_WindowWeightedAggFuncTypeFrame: TypeAlias = (
+    WindowWeightedAggName
+    | list[_WindowWeightedAggElement]
+    | tuple[_WindowWeightedAggElement, ...]
+    | Mapping[
+        HashableT,
+        str | Callable[[Window[Any]], Any] | Sequence[_WindowWeightedAggElement],
+    ]
 )
 
 class BaseWindow(Generic[NDFrameT]):
@@ -103,14 +122,14 @@ class Window(BaseWindow[NDFrameT]):
     @overload
     def aggregate(
         self: BaseWindow[Series],
-        func: WindowWeightedAggFuncTypeSeriesToFrame[..., Any],
+        func: _WindowWeightedAggFuncTypeSeriesToFrame[Any],
         *args: Any,
         **kwargs: Any,
     ) -> DataFrame: ...
     @overload
     def aggregate(  # pyright: ignore[reportIncompatibleMethodOverride]
         self: BaseWindow[DataFrame],
-        func: WindowWeightedAggFuncTypeFrame[..., Any],
+        func: _WindowWeightedAggFuncTypeFrame[Any],
         *args: Any,
         **kwargs: Any,
     ) -> DataFrame: ...

@@ -658,20 +658,10 @@ WindowAggFuncTypeFrame: TypeAlias = (
     | SequenceNotStr[AggFuncTypeBase[P]]
     | AggFuncTypeDictFrame[HashableT, P]
 )
-# No scalar callable or ufunc (no `apply` fallback). list/tuple, not Sequence,
-# keep a bare `str` out; `list[str]` has its own `aggregate` overload.
+# No scalar callable or ufunc (no `apply` fallback); the list/dict forms live
+# in core/window/rolling.pyi. list/tuple, not Sequence, keep a bare `str` out;
+# `list[str]` has its own `aggregate` overload.
 WindowWeightedAggName: TypeAlias = Literal["mean", "std", "sum", "var"]
-WindowWeightedAggFuncTypeSeriesToFrame: TypeAlias = (
-    list[AggFuncTypeBase[P]]
-    | tuple[AggFuncTypeBase[P], ...]
-    | AggFuncTypeDictSeries[HashableT, P]
-)
-WindowWeightedAggFuncTypeFrame: TypeAlias = (
-    WindowWeightedAggName
-    | list[AggFuncTypeBase[P]]
-    | tuple[AggFuncTypeBase[P], ...]
-    | AggFuncTypeDictFrame[HashableT, P]
-)
 # List/dict forms of EWM.aggregate: list/tuple, not SequenceNotStr, because
 # mypy does not check SequenceNotStr elements of an inline list (GH #1609).
 EWMAggFuncTypeSeriesToFrame: TypeAlias = (
