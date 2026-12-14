@@ -31,3 +31,65 @@ def test_to_numpy() -> None:
         np_1darray,
         dtype=np.integer,
     )
+
+    # all the strings in NumpyTimedeltaDtypeArg
+    check(
+        assert_type(td_idx.to_numpy(dtype="timedelta64[s]"), np_1darray_td),
+        np_1darray,
+        np.timedelta64,
+    )
+    check(
+        assert_type(td_idx.to_numpy(dtype="timedelta64[ms]"), np_1darray_td),
+        np_1darray,
+        np.timedelta64,
+    )
+    check(
+        assert_type(td_idx.to_numpy(dtype="timedelta64[us]"), np_1darray_td),
+        np_1darray,
+        np.timedelta64,
+    )
+    check(
+        assert_type(td_idx.to_numpy(dtype="timedelta64[ns]"), np_1darray_td),
+        np_1darray,
+        np.timedelta64,
+    )
+    check(
+        assert_type(td_idx.to_numpy(dtype="m8[s]"), np_1darray_td),
+        np_1darray,
+        np.timedelta64,
+    )
+    check(
+        assert_type(td_idx.to_numpy(dtype="m8[ms]"), np_1darray_td),
+        np_1darray,
+        np.timedelta64,
+    )
+    check(
+        assert_type(td_idx.to_numpy(dtype="m8[us]"), np_1darray_td),
+        np_1darray,
+        np.timedelta64,
+    )
+    check(
+        assert_type(td_idx.to_numpy(dtype="m8[ns]"), np_1darray_td),
+        np_1darray,
+        np.timedelta64,
+    )
+    check(
+        assert_type(td_idx.to_numpy(dtype="<m8[s]"), np_1darray_td),
+        np_1darray,
+        np.timedelta64,
+    )
+    check(
+        assert_type(td_idx.to_numpy(dtype="<m8[ms]"), np_1darray_td),
+        np_1darray,
+        np.timedelta64,
+    )
+    check(
+        assert_type(td_idx.to_numpy(dtype="<m8[us]"), np_1darray_td),
+        np_1darray,
+        np.timedelta64,
+    )
+    check(
+        assert_type(td_idx.to_numpy(dtype="<m8[ns]"), np_1darray_td),
+        np_1darray,
+        np.timedelta64,
+    )
