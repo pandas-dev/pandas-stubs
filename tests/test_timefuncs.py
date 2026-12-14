@@ -1452,7 +1452,7 @@ def test_timestamp_sub_series() -> None:
 
 def test_creating_date_range() -> None:
     dr = pd.date_range(start="2021-12-01", periods=24, freq="h")
-    check(assert_type(dr.strftime("%H:%M:%S"), pd.Index), pd.Index, str)
+    check(assert_type(dr.strftime("%H:%M:%S"), "pd.Index[str]"), pd.Index, str)
 
 
 def test_timestamp_to_list_add() -> None:

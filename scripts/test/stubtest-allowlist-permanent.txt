@@ -28,7 +28,7 @@ pandas\.core\.computation\.expr\.BaseExprVisitor\..*
 pandas\.core\.indexes\.multi\.MultiIndex\.__(?:r?(?:add|sub|mul|truediv|floordiv|mod|pow|divmod)|neg)__
 pandas\.core\.arrays\.datetimelike\.DatetimeLikeArrayMixin\.__r?(?:divmod|mod|pow)__
 
-# Stub-only protocol helpers behind the datetime-like accessors and Index.dt
+# Stub-only field mixins of DatetimeIndex, TimedeltaIndex and PeriodIndex, and private accessor helpers
 pandas\.core\.indexes\.accessors\.(?:\w+IndexProperties|PeriodIndexFieldOps|_\w+)
 
 # Stub-only private indexer and mixin helpers

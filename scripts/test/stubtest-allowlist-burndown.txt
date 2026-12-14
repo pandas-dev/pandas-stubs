@@ -254,9 +254,7 @@ pandas.core.indexers.objects.BaseIndexer.get_window_bounds
 pandas.core.indexers.objects.FixedForwardWindowIndexer.get_window_bounds
 pandas.core.indexers.objects.VariableOffsetWindowIndexer.get_window_bounds
 pandas.core.indexes.accessors.CombinedDatetimelikeProperties.__new__
-pandas.core.indexes.accessors.DatetimeProperties.as_unit
 pandas.core.indexes.accessors.Properties.__init__
-pandas.core.indexes.accessors.TimedeltaProperties.as_unit
 pandas.core.indexes.base.Index.__bool__
 pandas.core.indexes.base.Index.__new__
 pandas.core.indexes.base.Index.__nonzero__
@@ -311,8 +309,6 @@ pandas.core.ops.docstrings
 pandas.core.resample.Resampler.__getattr__
 pandas.core.resample.Resampler.__init__
 pandas.core.resample.Resampler.__str__
-pandas.core.resample.Resampler.first
-pandas.core.resample.Resampler.last
 pandas.core.resample.TimeGrouper.__init__
 pandas.core.resample._GroupByMixin.__init__
 pandas.core.reshape.concat.concat

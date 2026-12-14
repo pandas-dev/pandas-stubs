@@ -35,7 +35,8 @@ dev = [
   # TODO: lift the cap once mypy 2.5 accepts the reflected-operand `Never` overloads
   "mypy>=2.4.1,<2.5",
   "pandas==3.1.2",
-  "numpy>=2.5.2,<=2.5.5;python_version>='3.12'",
+  # TODO: lift the cap once the tests pass with NumPy 2.6 (numpy-typing-compat 20261209.2.6 pulls 2.6.0rc1)
+  "numpy>=2.5.2,<2.6;python_version>='3.12'",
   "pyarrow>=10.0.1",
   "pytest>=8.4.2",
   "pyright==1.1.411",
@@ -519,7 +520,6 @@ exclude = [
   "tests.indexes.datetimeindex.test_sub.py",
   "tests.indexes.float.test_add.py",
   "tests.indexes.float.test_dtypes.py",
-  "tests.indexes.float.test_relops.py",
   "tests.indexes.float.test_sub.py",
   "tests.indexes.int.test_add.py",
   "tests.indexes.int.test_sub.py",
@@ -545,7 +545,6 @@ exclude = [
   "tests.series.int.test_sub.py",
   "tests.series.str.test_add.py",
   "tests.series.test_add.py",
-  "tests.series.test_properties.py",
   "tests.series.test_series.py",
   "tests.series.test_sub.py",
   "tests.series.timedelta.test_add.py",
