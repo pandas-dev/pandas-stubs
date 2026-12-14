@@ -9,6 +9,7 @@ from tests import check
 from tests._typing import (
     np_1darray,
     np_1darray_anyint,
+    np_1darray_bool,
     np_1darray_float,
     np_1darray_intp,
     np_1darray_object,
@@ -89,4 +90,19 @@ def test_to_numpy() -> None:
         assert_type(r_idx.to_numpy(dtype=object), np_1darray_object),
         np_1darray_object,
         int,
+    )
+    check(
+        assert_type(r_idx.to_numpy(dtype=bool), np_1darray_bool),
+        np_1darray_bool,
+        np.bool_,
+    )
+    check(
+        assert_type(r_idx.to_numpy(dtype=int), np_1darray_anyint),
+        np_1darray,
+        np.integer,
+    )
+    check(
+        assert_type(r_idx.to_numpy(dtype=float), np_1darray_float),
+        np_1darray,
+        np.float64,
     )
