@@ -1346,7 +1346,7 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
     @overload
     def to_numpy(
         self: Index[_str],
-        dtype: NumpyStrDtypeArg,
+        dtype: NumpyStrDtypeArg | BuiltinStrDtypeArg,
         copy: bool = False,
         na_value: Scalar = ...,
         **kwargs: Any,
