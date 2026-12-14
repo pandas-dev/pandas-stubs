@@ -1354,14 +1354,6 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
     @overload
     def to_numpy(
         self: Index[_str],
-        dtype: DTypeLike,
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray: ...
-    @overload
-    def to_numpy(
-        self: Index[_str],
         dtype: None = None,
         copy: bool = False,
         na_value: Scalar = ...,
