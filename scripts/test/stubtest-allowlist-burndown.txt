@@ -255,9 +255,7 @@ pandas.core.indexers.objects.BaseIndexer.get_window_bounds
 pandas.core.indexers.objects.FixedForwardWindowIndexer.get_window_bounds
 pandas.core.indexers.objects.VariableOffsetWindowIndexer.get_window_bounds
 pandas.core.indexes.accessors.CombinedDatetimelikeProperties.__new__
-pandas.core.indexes.accessors.DatetimeProperties.as_unit
 pandas.core.indexes.accessors.Properties.__init__
-pandas.core.indexes.accessors.TimedeltaProperties.as_unit
 pandas.core.indexes.base.Index.__bool__
 pandas.core.indexes.base.Index.__new__
 pandas.core.indexes.base.Index.__nonzero__
