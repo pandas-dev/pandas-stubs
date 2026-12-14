@@ -113,7 +113,7 @@ def test_index_str() -> None:
         np.str_,
     )
     check(  # <U1, not str_
-        assert_type(s_idx.to_numpy(dtype="str", copy=True), np_1darray), np_1darray
+        assert_type(s_idx.to_numpy(dtype="str", copy=True), np_1darray_str), np_1darray
     )
     check(
         assert_type(s_idx.to_numpy(na_value="x"), np_1darray_object),
