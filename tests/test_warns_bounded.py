@@ -1,3 +1,8 @@
+from contextlib import (
+    nullcontext,
+    suppress,
+)
+
 import pytest
 
 from tests import pytest_warns_bounded
@@ -22,3 +27,24 @@ def test_pytest_warns_bounded_bounds(version: str, expected: bool) -> None:
         UserWarning, "foo", lower="3.1.0", upper="4.0.0", version_str=version
     )
     assert isinstance(cm, pytest.WarningsRecorder) is expected
+
+
+@pytest.mark.parametrize(
+    ("version", "expected"),
+    [
+        ("3.0.6", nullcontext),
+        ("4.0.0", suppress),
+    ],
+)
+def test_pytest_warns_bounded_upper_exception(
+    version: str, expected: type[object]
+) -> None:
+    cm = pytest_warns_bounded(
+        UserWarning,
+        "foo",
+        lower="3.1.0",
+        upper="4.0.0",
+        version_str=version,
+        upper_exception=AttributeError,
+    )
+    assert isinstance(cm, expected)

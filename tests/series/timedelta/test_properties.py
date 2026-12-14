@@ -32,6 +32,7 @@ def test_dt_accessors() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         "The behavior of TimedeltaProperties.to_pytimedelta is deprecated",
+        lower="3.0.0",
         upper="4.0.0",
     ):
         check(

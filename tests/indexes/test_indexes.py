@@ -1265,6 +1265,40 @@ def test_append_str() -> None:
     check(assert_type(first.append([second]), "pd.Index[str]"), pd.Index, str)
 
 
+def test_append_timestamp() -> None:
+    """Test pd.DatetimeIndex.append"""
+    first = pd.DatetimeIndex(["2020-01-01"])
+    second = pd.DatetimeIndex(["2020-01-02"])
+    check(
+        assert_type(first.append(second), pd.DatetimeIndex),
+        pd.DatetimeIndex,
+        pd.Timestamp,
+    )
+    check(
+        assert_type(first.append([second]), pd.DatetimeIndex),
+        pd.DatetimeIndex,
+        pd.Timestamp,
+    )
+    check(assert_type(first.append(pd.Index([1])), pd.Index), pd.Index)
+
+
+def test_append_timedelta() -> None:
+    """Test pd.TimedeltaIndex.append"""
+    first = pd.TimedeltaIndex(["1D"])
+    second = pd.TimedeltaIndex(["2D"])
+    check(
+        assert_type(first.append(second), pd.TimedeltaIndex),
+        pd.TimedeltaIndex,
+        pd.Timedelta,
+    )
+    check(
+        assert_type(first.append([second]), pd.TimedeltaIndex),
+        pd.TimedeltaIndex,
+        pd.Timedelta,
+    )
+    check(assert_type(first.append(pd.Index([1])), pd.Index), pd.Index)
+
+
 def test_range_index_range() -> None:
     """Test that pd.RangeIndex can be initialized from range."""
     iri = pd.RangeIndex(range(5))
@@ -1828,8 +1862,7 @@ def test_index_droplevel() -> None:
     if TYPE_CHECKING_INVALID_USAGE:
         idx.droplevel()  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[missing-argument] # ty: ignore[missing-argument]
         idx.droplevel(0)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
-        # TODO: the following change is caused by python/mypy#21497. Remove unused-ignore after mypy 2.2.0.
-        idx.droplevel([0])  # type: ignore[arg-type,list-item,unused-ignore] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        idx.droplevel([0])  # type: ignore[list-item] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
         idx.droplevel("name")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
 
