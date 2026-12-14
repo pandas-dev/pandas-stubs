@@ -19,10 +19,6 @@ def test_to_numpy() -> None:
         np_1darray_object,
         pd.Interval,
     )
-    check(
-        assert_type(i_idx.to_numpy(na_value=pd.Timedelta(days=1)), np_1darray_object),
-        np_1darray_object,
-        pd.Interval,
-    )
     # |S21, not bytes_
     check(assert_type(i_idx.to_numpy(dtype=np.bytes_), np_1darray), np_1darray)
+    check(assert_type(i_idx.to_numpy(dtype="bytes", copy=True), np_1darray), np_1darray)

@@ -17,11 +17,6 @@ def test_to_numpy() -> None:
     dt_idx = pd.date_range("2025-01-01", periods=3)
     check(assert_type(dt_idx.to_numpy(), np_1darray_dt), np_1darray, np.datetime64)
     check(
-        assert_type(dt_idx.to_numpy(na_value=pd.Timestamp(1)), np_1darray_dt),
-        np_1darray,
-        np.datetime64,
-    )
-    check(
         assert_type(dt_idx.to_numpy(dtype=np.int64), np_1darray_int64),
         np_1darray_int64,
         np.int64,

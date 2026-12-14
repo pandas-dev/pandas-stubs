@@ -1346,14 +1346,6 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
     @overload
     def to_numpy(
         self: Index[_str],
-        dtype: NumpyStrDtypeArg | BuiltinStrDtypeArg,
-        copy: bool = False,
-        na_value: Scalar | NoDefault = ...,
-        **kwargs: Any,
-    ) -> np_1darray_str: ...
-    @overload
-    def to_numpy(
-        self: Index[_str],
         dtype: None = None,
         copy: bool = False,
         na_value: Scalar | NoDefault = ...,
@@ -1408,6 +1400,14 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
         **kwargs: Any,
     ) -> np_1darray_bytes: ...
     @overload
+    def to_numpy(  # pyright: ignore[reportOverlappingOverload]
+        self,
+        dtype: np.dtype[GenericT] | SupportsDType[GenericT] | type[GenericT],
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray[GenericT]: ...
+    @overload
     def to_numpy(
         self,
         dtype: NumpyObjectDtypeArg | BuiltinObjectDtypeArg,
@@ -1415,14 +1415,6 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
         na_value: Scalar | NoDefault = ...,
         **kwargs: Any,
     ) -> np_1darray_object: ...
-    @overload
-    def to_numpy(
-        self,
-        dtype: np.dtype[GenericT] | SupportsDType[GenericT] | type[GenericT],
-        copy: bool = False,
-        na_value: Scalar | NoDefault = ...,
-        **kwargs: Any,
-    ) -> np_1darray[GenericT]: ...
     @overload
     def to_numpy(
         self,

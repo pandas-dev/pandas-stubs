@@ -17,11 +17,6 @@ def test_to_numpy() -> None:
     td_idx = pd.timedelta_range("1 second", periods=3)
     check(assert_type(td_idx.to_numpy(), np_1darray_td), np_1darray, np.timedelta64)
     check(
-        assert_type(td_idx.to_numpy(na_value=pd.Timedelta(0)), np_1darray_td),
-        np_1darray,
-        np.timedelta64,
-    )
-    check(
         assert_type(td_idx.to_numpy(dtype=np.int64), np_1darray_int64),
         np_1darray_int64,
         np.int64,

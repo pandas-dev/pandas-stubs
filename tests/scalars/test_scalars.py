@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import datetime as dt
-import sys
 from typing import (
     Any,
     Literal,
@@ -901,30 +900,18 @@ def test_timedelta_cmp_array() -> None:
     assert (lt_1d2 != ge_1d2).all()
 
     # ==, !=
-
     # TODO: facebook/pyrefly#3977
-    if sys.version_info >= (3, 12):
-        # TODO: python/mypy#21733 the mypy bugs have manifested in numpy >= 2.5
-        eq_nd1 = check(
-            assert_type(td == arr_nd, np_ndarray_bool), np_ndarray_bool, np.bool
-        )  # pyrefly: ignore[assert-type]
-        ne_nd1 = check(
-            assert_type(td != arr_nd, np_ndarray_bool), np_ndarray_bool, np.bool
-        )  # pyrefly: ignore[assert-type]
-        assert (eq_nd1 != ne_nd1).all()
-
-    else:
-        eq_nd1 = check(
-            assert_type(td == arr_nd, np_ndarray_bool),  # pyrefly: ignore[assert-type]
-            np_ndarray_bool,
-            np.bool,
-        )
-        ne_nd1 = check(
-            assert_type(td != arr_nd, np_ndarray_bool),  # pyrefly: ignore[assert-type]
-            np_ndarray_bool,
-            np.bool,
-        )
-        assert (eq_nd1 != ne_nd1).all()
+    eq_nd1 = check(
+        assert_type(td == arr_nd, np_ndarray_bool),  # pyrefly: ignore[assert-type]
+        np_ndarray_bool,
+        np.bool,
+    )
+    ne_nd1 = check(
+        assert_type(td != arr_nd, np_ndarray_bool),  # pyrefly: ignore[assert-type]
+        np_ndarray_bool,
+        np.bool,
+    )
+    assert (eq_nd1 != ne_nd1).all()
 
     eq_2d1 = check(assert_type(td == arr_2d, np_2darray[np.bool]), np_2darray[np.bool])
     ne_2d1 = check(assert_type(td != arr_2d, np_2darray[np.bool]), np_2darray[np.bool])
@@ -1368,26 +1355,17 @@ def test_timestamp_cmp_array() -> None:
 
     # ==, !=
     # TODO: facebook/pyrefly#3977
-    if sys.version_info >= (3, 12):
-        eq_nd1 = check(
-            assert_type(ts == arr_nd, np_ndarray_bool), np_ndarray_bool, np.bool
-        )  # pyrefly: ignore[assert-type]
-        ne_nd1 = check(
-            assert_type(ts != arr_nd, np_ndarray_bool), np_ndarray_bool, np.bool
-        )  # pyrefly: ignore[assert-type]
-        assert (eq_nd1 != ne_nd1).all()
-    else:
-        eq_nd1 = check(
-            assert_type(ts == arr_nd, np_ndarray_bool),  # pyrefly: ignore[assert-type]
-            np_ndarray_bool,
-            np.bool,
-        )
-        ne_nd1 = check(
-            assert_type(ts != arr_nd, np_ndarray_bool),  # pyrefly: ignore[assert-type]
-            np_ndarray_bool,
-            np.bool,
-        )
-        assert (eq_nd1 != ne_nd1).all()
+    eq_nd1 = check(
+        assert_type(ts == arr_nd, np_ndarray_bool),  # pyrefly: ignore[assert-type]
+        np_ndarray_bool,
+        np.bool,
+    )
+    ne_nd1 = check(
+        assert_type(ts != arr_nd, np_ndarray_bool),  # pyrefly: ignore[assert-type]
+        np_ndarray_bool,
+        np.bool,
+    )
+    assert (eq_nd1 != ne_nd1).all()
     eq_2d1 = check(assert_type(ts == arr_2d, np_2darray[np.bool]), np_2darray[np.bool])
     ne_2d1 = check(assert_type(ts != arr_2d, np_2darray[np.bool]), np_2darray[np.bool])
     assert (eq_2d1 != ne_2d1).all()

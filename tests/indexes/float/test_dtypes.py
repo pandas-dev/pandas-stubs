@@ -187,8 +187,12 @@ def test_astype_float(cast_arg: "FloatNotNumpy16DtypeArg", target_type: type) ->
 
 def test_to_numpy() -> None:
     f_idx = pd.Index([2.3, 3.4])
-    check(assert_type(f_idx.to_numpy(), np_1darray_float), np_1darray)
-    check(assert_type(f_idx.to_numpy(dtype="f8"), np_1darray_float), np_1darray)
+    check(assert_type(f_idx.to_numpy(), np_1darray_float), np_1darray, np.floating)
+    check(
+        assert_type(f_idx.to_numpy(dtype="f8"), np_1darray_float),
+        np_1darray,
+        np.floating,
+    )
     check(
         assert_type(f_idx.to_numpy(dtype=np.float64), np_1darray_float),
         np_1darray,
