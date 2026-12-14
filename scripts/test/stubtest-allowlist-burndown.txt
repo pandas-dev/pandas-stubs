@@ -312,8 +312,6 @@ pandas.core.ops.docstrings
 pandas.core.resample.Resampler.__getattr__
 pandas.core.resample.Resampler.__init__
 pandas.core.resample.Resampler.__str__
-pandas.core.resample.Resampler.first
-pandas.core.resample.Resampler.last
 pandas.core.resample.TimeGrouper.__init__
 pandas.core.resample._GroupByMixin.__init__
 pandas.core.reshape.concat.concat
