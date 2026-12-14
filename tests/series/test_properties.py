@@ -207,6 +207,7 @@ def test_series_dt_any_timedelta() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         "The behavior of TimedeltaProperties.to_pytimedelta is deprecated",
+        lower="3.1.2",
         upper="4.0.0",
     ):
         check(
@@ -251,12 +252,14 @@ def test_series_dt_any_freq() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         "return a BaseOffset object instead of a string from Series.dt.freq",
+        lower="3.1.2",
         upper="4.0.0",
     ):
         check(assert_type(df["ts"].dt.freq, Any), str)
     with pytest_warns_bounded(
         Pandas4Warning,
         "return a BaseOffset object instead of a string from Series.dt.freq",
+        lower="3.1.2",
         upper="4.0.0",
     ):
         check(assert_type(df["td"].dt.freq, Any), str)
