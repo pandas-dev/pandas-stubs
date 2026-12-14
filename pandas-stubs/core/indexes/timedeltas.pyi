@@ -179,7 +179,7 @@ class TimedeltaIndex(
         self,
         dtype: type[np.timedelta64] | NumpyTimedeltaDtypeArg | None = None,
         copy: bool = False,
-        na_value: Scalar = ...,
+        na_value: Scalar | NoDefault = ...,
         **kwargs: Any,
     ) -> np_1darray_td: ...
     @overload
@@ -187,7 +187,7 @@ class TimedeltaIndex(
         self,
         dtype: np.dtype[GenericT] | SupportsDType[GenericT] | type[GenericT],
         copy: bool = False,
-        na_value: Scalar = ...,
+        na_value: Scalar | NoDefault = ...,
         **kwargs: Any,
     ) -> np_1darray[GenericT]: ...
     @overload
@@ -195,7 +195,7 @@ class TimedeltaIndex(
         self,
         dtype: DTypeLike,
         copy: bool = False,
-        na_value: Scalar = ...,
+        na_value: Scalar | NoDefault = ...,
         **kwargs: Any,
     ) -> np_1darray: ...
 

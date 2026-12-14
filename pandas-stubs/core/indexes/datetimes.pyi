@@ -149,7 +149,7 @@ class DatetimeIndex(
         self,
         dtype: type[np.datetime64] | NumpyTimestampDtypeArg | None = None,
         copy: bool = False,
-        na_value: Scalar = ...,
+        na_value: Scalar | NoDefault = ...,
         **kwargs: Any,
     ) -> np_1darray_dt: ...
     @overload
@@ -157,7 +157,7 @@ class DatetimeIndex(
         self,
         dtype: np.dtype[GenericT] | SupportsDType[GenericT] | type[GenericT],
         copy: bool = False,
-        na_value: Scalar = ...,
+        na_value: Scalar | NoDefault = ...,
         **kwargs: Any,
     ) -> np_1darray[GenericT]: ...
     @overload
@@ -165,7 +165,7 @@ class DatetimeIndex(
         self,
         dtype: DTypeLike,
         copy: bool = False,
-        na_value: Scalar = ...,
+        na_value: Scalar | NoDefault = ...,
         **kwargs: Any,
     ) -> np_1darray: ...
 

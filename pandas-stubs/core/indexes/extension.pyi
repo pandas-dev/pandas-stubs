@@ -8,6 +8,7 @@ import numpy as np
 from pandas.core.indexes.base import Index
 from typing_extensions import override
 
+from pandas._libs.lib import NoDefault
 from pandas._typing import (
     S1,
     DTypeLike,
@@ -25,7 +26,7 @@ class ExtensionIndex(Index[S1], Generic[S1, GenericT_co]):
         self,
         dtype: None = None,
         copy: bool = False,
-        na_value: Scalar = ...,
+        na_value: Scalar | NoDefault = ...,
         **kwargs: Any,
     ) -> np_1darray[GenericT_co]: ...
     @overload
@@ -33,7 +34,7 @@ class ExtensionIndex(Index[S1], Generic[S1, GenericT_co]):
         self,
         dtype: np.dtype[GenericT] | SupportsDType[GenericT] | type[GenericT],
         copy: bool = False,
-        na_value: Scalar = ...,
+        na_value: Scalar | NoDefault = ...,
         **kwargs: Any,
     ) -> np_1darray[GenericT]: ...
     @overload
@@ -41,6 +42,6 @@ class ExtensionIndex(Index[S1], Generic[S1, GenericT_co]):
         self,
         dtype: DTypeLike,
         copy: bool = False,
-        na_value: Scalar = ...,
+        na_value: Scalar | NoDefault = ...,
         **kwargs: Any,
     ) -> np_1darray: ...

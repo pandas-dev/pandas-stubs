@@ -29,6 +29,7 @@ from pandas._libs.interval import (
     Interval as Interval,
     IntervalMixin,
 )
+from pandas._libs.lib import NoDefault
 from pandas._libs.tslibs.timedeltas import Timedelta
 from pandas._typing import (
     DatetimeLike,
@@ -331,7 +332,7 @@ class IntervalIndex(ExtensionIndex[IntervalT, np.object_], IntervalMixin):
         self,
         dtype: type[np.object_] | None = None,
         copy: bool = False,
-        na_value: Scalar = ...,
+        na_value: Scalar | NoDefault = ...,
         **kwargs: Any,
     ) -> np_1darray_object: ...
     @overload
@@ -339,7 +340,7 @@ class IntervalIndex(ExtensionIndex[IntervalT, np.object_], IntervalMixin):
         self,
         dtype: type[T_INTERVAL_NP],
         copy: bool = False,
-        na_value: Scalar = ...,
+        na_value: Scalar | NoDefault = ...,
         **kwargs: Any,
     ) -> np_1darray: ...
     @overload
@@ -347,7 +348,7 @@ class IntervalIndex(ExtensionIndex[IntervalT, np.object_], IntervalMixin):
         self,
         dtype: np.dtype[GenericT] | SupportsDType[GenericT] | type[GenericT],
         copy: bool = False,
-        na_value: Scalar = ...,
+        na_value: Scalar | NoDefault = ...,
         **kwargs: Any,
     ) -> np_1darray[GenericT]: ...
     @overload
@@ -355,7 +356,7 @@ class IntervalIndex(ExtensionIndex[IntervalT, np.object_], IntervalMixin):
         self,
         dtype: DTypeLike,
         copy: bool = False,
-        na_value: Scalar = ...,
+        na_value: Scalar | NoDefault = ...,
         **kwargs: Any,
     ) -> np_1darray: ...
 

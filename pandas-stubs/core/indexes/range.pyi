@@ -3,7 +3,6 @@ from collections.abc import (
     Sequence,
 )
 from typing import (
-    Any,
     Literal,
     Self,
     overload,
@@ -18,14 +17,9 @@ from typing_extensions import override
 from pandas._typing import (
     AnyArrayLike,
     Dtype,
-    DTypeLike,
-    GenericT,
     HashableT,
     MaskType,
     Scalar,
-    SupportsDType,
-    np_1darray,
-    np_1darray_anyint,
     np_1darray_intp,
     np_ndarray_anyint,
     np_ndarray_bool,
@@ -86,28 +80,3 @@ class RangeIndex(Index[int]):
         cond: Sequence[bool] | np_ndarray_bool | BooleanArray | IndexOpsMixin[bool],
         other: Scalar | AnyArrayLike | None = None,
     ) -> Index: ...
-    @overload  # type: ignore[override]
-    @override
-    def to_numpy(  # pyrefly: ignore[bad-override]
-        self,
-        dtype: None = None,
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray_anyint: ...
-    @overload
-    def to_numpy(
-        self,
-        dtype: np.dtype[GenericT] | SupportsDType[GenericT] | type[GenericT],
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray[GenericT]: ...
-    @overload
-    def to_numpy(  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
-        self,
-        dtype: DTypeLike,
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray: ...
