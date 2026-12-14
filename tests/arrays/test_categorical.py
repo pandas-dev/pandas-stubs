@@ -202,6 +202,11 @@ def test_categorical_set_categories() -> None:
     result = cat.set_categories(["x", "y", "z"])
     check(assert_type(result, "Categorical[str]"), Categorical)
 
+    ordered_cat = Categorical(["a", "b", "c"], ordered=True)
+    ordered_result = ordered_cat.set_categories(["a", "b", "c", "d"], ordered=None)
+    check(assert_type(ordered_result, "Categorical[str]"), Categorical)
+    assert ordered_result.ordered is True
+
 
 def test_categorical_set_categories_ndarray() -> None:
     """Test set_categories for Categorical."""

@@ -169,7 +169,7 @@ class Categorical(NDArrayBackedExtensionArray, Generic[CategoricalValueT]):
     def set_categories(
         self,
         new_categories: AnyArrayLike | SequenceNotStr[Hashable],
-        ordered: bool | None = False,
+        ordered: bool | None = None,
         rename: bool = False,
     ) -> Self: ...
     def rename_categories(self, new_categories: Renamer) -> Self: ...
