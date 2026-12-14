@@ -14,7 +14,11 @@ from tests import (
     MAC,
     check,
 )
-from tests._typing import IntDtypeArg
+from tests._typing import (
+    IntDtypeArg,
+    np_1darray,
+    np_1darray_anyint,
+)
 from tests.dtypes import (
     ASTYPE_INT_ARGS,
     ASTYPE_UINT_ARGS,
@@ -138,3 +142,18 @@ def test_astype_uint(cast_arg: IntDtypeArg, target_type: type) -> None:
         assert_type(i.astype("uint16[pyarrow]"), "pd.Index[int]")
         assert_type(i.astype("uint32[pyarrow]"), "pd.Index[int]")
         assert_type(i.astype("uint64[pyarrow]"), "pd.Index[int]")
+
+
+def test_to_numpy() -> None:
+    idx = pd.Index([1, 2])
+    check(assert_type(idx.to_numpy(), np_1darray_anyint), np_1darray, np.integer)
+    check(
+        assert_type(idx.to_numpy(dtype="int", copy=True), np_1darray_anyint),
+        np_1darray,
+        np.integer,
+    )
+    check(
+        assert_type(idx.to_numpy(na_value=0), np_1darray_anyint),
+        np_1darray,
+        np.integer,
+    )
