@@ -849,6 +849,10 @@ def test_groupby_skipna_dataframe() -> None:
     check(assert_type(gb.sum(skipna=False), pd.DataFrame), pd.DataFrame)
     check(assert_type(gb.mean(skipna=True), pd.DataFrame), pd.DataFrame)
     check(assert_type(gb.mean(skipna=False), pd.DataFrame), pd.DataFrame)
+    check(assert_type(gb.mean(False, False), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(gb.mean(False, True, "cython", None), pd.DataFrame), pd.DataFrame
+    )
     check(assert_type(gb.median(skipna=True), pd.DataFrame), pd.DataFrame)
     check(assert_type(gb.median(skipna=False), pd.DataFrame), pd.DataFrame)
     check(assert_type(gb.prod(skipna=True), pd.DataFrame), pd.DataFrame)
@@ -873,6 +877,7 @@ def test_groupby_skipna_series() -> None:
     check(assert_type(gb.sum(skipna=False), pd.Series), pd.Series)
     check(assert_type(gb.mean(skipna=True), pd.Series), pd.Series)
     check(assert_type(gb.mean(skipna=False), pd.Series), pd.Series)
+    check(assert_type(gb.mean(False, False), pd.Series), pd.Series)
     check(assert_type(gb.median(skipna=True), pd.Series), pd.Series)
     check(assert_type(gb.median(skipna=False), pd.Series), pd.Series)
     check(assert_type(gb.prod(skipna=True), pd.Series), pd.Series)
