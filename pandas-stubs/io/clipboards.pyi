@@ -30,8 +30,8 @@ from pandas.io.parsers import TextFileReader
 @overload
 def read_clipboard(
     sep: str | None = r"\s+",
-    *,
     dtype_backend: DtypeBackend | NoDefault = ...,
+    *,
     header: int | Sequence[int] | Literal["infer"] | None = "infer",
     names: ListLikeHashable | None = ...,
     index_col: int | str | Sequence[str | int] | Literal[False] | None = None,
@@ -84,8 +84,8 @@ def read_clipboard(
 @overload
 def read_clipboard(
     sep: str | None = r"\s+",
-    *,
     dtype_backend: DtypeBackend | NoDefault = ...,
+    *,
     header: int | Sequence[int] | Literal["infer"] | None = "infer",
     names: ListLikeHashable | None = ...,
     index_col: int | str | Sequence[str | int] | Literal[False] | None = None,
@@ -138,8 +138,8 @@ def read_clipboard(
 @overload
 def read_clipboard(
     sep: str | None = r"\s+",
-    *,
     dtype_backend: DtypeBackend | NoDefault = ...,
+    *,
     header: int | Sequence[int] | Literal["infer"] | None = "infer",
     names: ListLikeHashable | None = ...,
     index_col: int | str | Sequence[str | int] | Literal[False] | None = None,

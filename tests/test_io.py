@@ -2012,6 +2012,7 @@ def test_all_read_without_lxml_dtype_backend(tmp_path: Path) -> None:
         ),
         TextFileReader,
     )
+    check(assert_type(read_clipboard(r"\s+", "pyarrow"), DataFrame), DataFrame)
 
     if TYPE_CHECKING:
         # sqlite3 doesn't support read_table, which is required for this function
