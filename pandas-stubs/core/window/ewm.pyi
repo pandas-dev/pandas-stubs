@@ -66,7 +66,7 @@ class ExponentialMovingWindow(BaseWindow[NDFrameT]):
         **kwargs: Any,
     ) -> DataFrame: ...
     @overload
-    def aggregate(
+    def aggregate(  # pyright: ignore[reportIncompatibleMethodOverride]
         self: BaseWindow[DataFrame],
         func: EWMAggFuncTypeFrame[Any],
         *args: Any,

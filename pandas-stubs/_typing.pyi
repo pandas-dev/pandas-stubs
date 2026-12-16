@@ -644,21 +644,23 @@ RollingOnlyAggName: TypeAlias = Literal[
     "sem",
     "skew",
 ]
-# Scalar `func` for Rolling/Expanding.aggregate. Weighted Window inherits it
-# but only has sum/mean/var/std.
-WindowAggFuncTypeBase: TypeAlias = (
-    Callable[P, Any] | EWMAggName | RollingOnlyAggName | np.ufunc
-)
+# Scalar name or ufunc for Rolling/Expanding.aggregate; a callable has its own
+# `aggregate` overload. Weighted Window has the narrower WindowWeightedAggName.
+WindowAggFuncTypeBase: TypeAlias = EWMAggName | RollingOnlyAggName | np.ufunc
 # List/dict elements stay open `str` so stored variables still match;
 # SequenceNotStr keeps a bare `str` out of the list branch.
 WindowAggFuncTypeSeriesToFrame: TypeAlias = (
     SequenceNotStr[AggFuncTypeBase[P]] | AggFuncTypeDictSeries[HashableT, P]
 )
 WindowAggFuncTypeFrame: TypeAlias = (
-    WindowAggFuncTypeBase[P]
+    WindowAggFuncTypeBase
     | SequenceNotStr[AggFuncTypeBase[P]]
     | AggFuncTypeDictFrame[HashableT, P]
 )
+# No scalar callable or ufunc (no `apply` fallback); the list/dict forms live
+# in core/window/rolling.pyi. list/tuple, not Sequence, keep a bare `str` out;
+# `list[str]` has its own `aggregate` overload.
+WindowWeightedAggName: TypeAlias = Literal["mean", "std", "sum", "var"]
 # List/dict forms of EWM.aggregate: list/tuple, not SequenceNotStr, because
 # mypy does not check SequenceNotStr elements of an inline list (GH #1609).
 EWMAggFuncTypeSeriesToFrame: TypeAlias = (

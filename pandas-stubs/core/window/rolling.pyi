@@ -2,6 +2,7 @@ from collections.abc import (
     Callable,
     Hashable,
     Iterator,
+    Mapping,
     Sequence,
 )
 import datetime as dt
@@ -10,6 +11,7 @@ from typing import (
     Concatenate,
     Generic,
     Self,
+    TypeAlias,
     overload,
 )
 
@@ -19,21 +21,41 @@ from pandas import (
     Series,
 )
 from pandas.core.indexers import BaseIndexer
+from typing_extensions import override
 
 from pandas._libs.tslibs import BaseOffset
 from pandas._typing import (
     AxisInt,
     CalculationMethod,
+    HashableT,
     IntervalClosedType,
     NDFrameT,
     P,
     QuantileInterpolation,
+    T,
     WindowAggFuncTypeBase,
     WindowAggFuncTypeFrame,
     WindowAggFuncTypeSeriesToFrame,
     WindowingEngine,
     WindowingEngineKwargs,
     WindowingRankType,
+    WindowWeightedAggName,
+)
+
+# A list or dict callable gets a per-column Series window, never forwarded arguments.
+_WindowWeightedAggElement: TypeAlias = str | Callable[[Window[Series]], Any]
+_WindowWeightedAggFuncTypeSeriesToFrame: TypeAlias = (
+    list[_WindowWeightedAggElement]
+    | tuple[_WindowWeightedAggElement, ...]
+    | Mapping[HashableT, _WindowWeightedAggElement]
+)
+_WindowWeightedAggFuncTypeFrame: TypeAlias = (
+    WindowWeightedAggName
+    | list[_WindowWeightedAggElement]
+    | tuple[_WindowWeightedAggElement, ...]
+    | Mapping[
+        HashableT, _WindowWeightedAggElement | Sequence[_WindowWeightedAggElement]
+    ]
 )
 
 class BaseWindow(Generic[NDFrameT]):
@@ -49,10 +71,26 @@ class BaseWindow(Generic[NDFrameT]):
     def __getitem__(self, key: Hashable | Sequence[Hashable], /) -> Self: ...
     def __getattr__(self, attr: str, /) -> Self: ...
     def __iter__(self) -> Iterator[NDFrameT]: ...
+    # A callable gets a Series, even from a DataFrame window, plus the forwarded
+    # arguments. `Any`, not `Series`: pyrefly cannot match an overloaded `np.mean`.
     @overload
     def aggregate(
         self: BaseWindow[Series],
-        func: WindowAggFuncTypeBase[...],
+        func: Callable[Concatenate[Any, P], Any],
+        *args: P.args,
+        **kwargs: P.kwargs,
+    ) -> Series: ...
+    @overload
+    def aggregate(
+        self: BaseWindow[DataFrame],
+        func: Callable[Concatenate[Any, P], Any],
+        *args: P.args,
+        **kwargs: P.kwargs,
+    ) -> DataFrame: ...
+    @overload
+    def aggregate(
+        self: BaseWindow[Series],
+        func: WindowAggFuncTypeBase,
         *args: Any,
         **kwargs: Any,
     ) -> Series: ...
@@ -83,6 +121,33 @@ class Window(BaseWindow[NDFrameT]):
     def std(
         self, ddof: int = ..., numeric_only: bool = False, **kwargs: Any
     ) -> NDFrameT: ...
+    @overload  # type: ignore[override]
+    @override
+    def aggregate(self, func: Callable[[Self], T]) -> T: ...
+    @overload
+    def aggregate(
+        self: BaseWindow[Series],
+        func: WindowWeightedAggName,
+        *args: Any,
+        **kwargs: Any,
+    ) -> Series: ...
+    @overload
+    def aggregate(self, func: list[str], *args: Any, **kwargs: Any) -> DataFrame: ...
+    @overload
+    def aggregate(
+        self: BaseWindow[Series],
+        func: _WindowWeightedAggFuncTypeSeriesToFrame[Any],
+        *args: Any,
+        **kwargs: Any,
+    ) -> DataFrame: ...
+    @overload
+    def aggregate(  # pyright: ignore[reportIncompatibleMethodOverride]
+        self: BaseWindow[DataFrame],
+        func: _WindowWeightedAggFuncTypeFrame[Any],
+        *args: Any,
+        **kwargs: Any,
+    ) -> DataFrame: ...
+    agg = aggregate  # type: ignore[assignment]
 
 class RollingAndExpandingMixin(BaseWindow[NDFrameT]):
     def count(self, numeric_only: bool = ...) -> NDFrameT: ...
