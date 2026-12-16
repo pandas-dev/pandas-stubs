@@ -196,16 +196,6 @@ ScalarArrayIndexPeriod: TypeAlias = (
     PeriodAddSub | Sequence[PeriodAddSub] | ArrayIndexPeriodNoSeq
 )
 
-NumListLike: TypeAlias = (  # TODO: pandas-dev/pandas-stubs#1474 deprecated, do not use
-    ExtensionArray
-    | np_ndarray_bool
-    | np_ndarray_anyint
-    | np_ndarray_float
-    | np_ndarray_complex
-    | dict[str, np_ndarray]
-    | Sequence[complex]
-)
-
 OrderableScalars: TypeAlias = int | float
 OrderableTimes: TypeAlias = Timestamp | Timedelta
 Orderables: TypeAlias = OrderableScalars | OrderableTimes

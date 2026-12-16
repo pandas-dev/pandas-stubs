@@ -100,6 +100,7 @@ class Styler(StylerRenderer):
         verbose: bool = True,
         freeze_panes: tuple[int, int] | None = None,
         storage_options: StorageOptions | None = None,
+        autofilter: bool = False,
     ) -> None: ...
     @overload
     def to_latex(

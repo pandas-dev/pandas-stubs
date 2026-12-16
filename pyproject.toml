@@ -35,12 +35,13 @@ dev = [
   # TODO: lift the cap once mypy 2.5 accepts the reflected-operand `Never` overloads
   "mypy>=2.2.0,<2.5",
   "pandas==3.1.2",
-  "numpy>=2.5.2;python_version>='3.12'",
+  # TODO: lift the cap once the tests pass with NumPy 2.6 (numpy-typing-compat 20261209.2.6 pulls 2.6.0rc1)
+  "numpy>=2.5.2,<2.6;python_version>='3.12'",
   "pyarrow>=10.0.1",
   "pytest>=8.4.2",
   "pyright==1.1.411",
-  "ty>=0.0.109",
-  "zuban>=0.10.2",
+  "ty>=1.4.0",
+  "zuban>=0.11.2",
   # TODO: lift the cap once pyrefly 1.5 accepts the reflected-operand `Never` overloads
   "pyrefly>=1.4.0,<1.5",
   "poethepoet>=0.16.5",
@@ -449,8 +450,6 @@ unused-call-result = false  # results of check(...) are never used
 unused-ignore = false
 # TODO: remove when facebook/pyrefly#4439 is resolved
 missing-source = false
-# TOdo: remove when facebook/pyrefly#4443 is resolved
-missing-super-call = false
 
 [tool.ty.environment]
 python-platform = "all"
@@ -471,8 +470,12 @@ exclude = [
   "tests/arrays/test_string_.py",
   "tests/arrays/test_string_arrow.py",
   "tests/**/*add.py",
+  "!tests/scalars/offsets/base_offset/test_add.py",
+  "!tests/scalars/offsets/business_day/test_add.py",
   "!tests/scalars/offsets/easter/test_add.py",
   "!tests/scalars/offsets/day/test_add.py",
+  "!tests/scalars/offsets/tick/test_add.py",
+  "!tests/scalars/offsets/week/test_add.py",
   "tests/**/*sub.py",
   "tests/**/*truediv.py",
   "tests/**/*mul.py",
@@ -507,7 +510,6 @@ exclude = [
   "tests.arrays.test_categorical.py",
   "tests.arrays.test_string_.py",
   "tests.arrays.test_string_arrow.py",
-  "tests.frame.test_arithmetic.py",
   "tests.frame.test_frame.py",
   "tests.indexes.bool.test_add.py",
   "tests.indexes.bool.test_sub.py",
@@ -518,7 +520,6 @@ exclude = [
   "tests.indexes.datetimeindex.test_sub.py",
   "tests.indexes.float.test_add.py",
   "tests.indexes.float.test_dtypes.py",
-  "tests.indexes.float.test_relops.py",
   "tests.indexes.float.test_sub.py",
   "tests.indexes.int.test_add.py",
   "tests.indexes.int.test_sub.py",
@@ -544,7 +545,6 @@ exclude = [
   "tests.series.int.test_sub.py",
   "tests.series.str.test_add.py",
   "tests.series.test_add.py",
-  "tests.series.test_properties.py",
   "tests.series.test_series.py",
   "tests.series.test_sub.py",
   "tests.series.timedelta.test_add.py",
