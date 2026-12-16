@@ -556,7 +556,7 @@ def test_types_shift_period() -> None:
 
 
 def test_types_shift_date_time() -> None:
-    """Test fill_value of pd.Series[datetime.date] and pd.Series[datetime.time].shift."""
+    """Test fill_value of pd.Series[date], [time], and object-dtype [datetime], [timedelta]."""
     s = pd.Series(pd.date_range("2020", periods=3))
     s_date = s.dt.date
     s_time = s.dt.time
@@ -579,6 +579,13 @@ def test_types_shift_date_time() -> None:
     check(
         assert_type(s_time.shift([1, 2], fill_value=datetime.time(1)), pd.DataFrame),
         pd.DataFrame,
+    )
+    s_datetime = pd.Series([datetime.datetime(2020, 1, 1)], dtype=object)
+    s_timedelta = pd.Series([datetime.timedelta(1)], dtype=object)
+    check(assert_type(s_datetime.shift(1, fill_value=0), pd.Series), pd.Series, int)
+    check(assert_type(s_timedelta.shift(1, fill_value=0), pd.Series), pd.Series, int)
+    check(
+        assert_type(s_datetime.shift([1, 2], fill_value=0), pd.DataFrame), pd.DataFrame
     )
 
 

@@ -1547,8 +1547,9 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     # Series[date] / Series[time] have no pandas dtype (object at runtime); drop with them.
     # date cannot join the S2_NDTP bound: Timestamp subclasses it.
+    # Series[datetime] / Series[timedelta] may be object dtype, which takes any fill.
     def shift(
-        self: Series[date] | Series[time],
+        self: Series[date] | Series[time] | Series[datetime] | Series[timedelta],
         periods: int = 1,
         axis: Axis = 0,
         fill_value: ExtScalarOrNA | time | NoDefault = ...,
@@ -1608,8 +1609,9 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     # Series[date] / Series[time] have no pandas dtype (object at runtime); drop with them.
     # date cannot join the S2_NDTP bound: Timestamp subclasses it.
+    # Series[datetime] / Series[timedelta] may be object dtype, which takes any fill.
     def shift(
-        self: Series[date] | Series[time],
+        self: Series[date] | Series[time] | Series[datetime] | Series[timedelta],
         periods: Sequence[int] | np_1darray_anyint,
         axis: Axis = 0,
         fill_value: ExtScalarOrNA | time | NoDefault = ...,
