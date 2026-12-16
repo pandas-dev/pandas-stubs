@@ -800,8 +800,7 @@ def test_groupby_and_transform() -> None:
     )
     if TYPE_CHECKING_INVALID_USAGE:
         # dict of lists raises NotImplementedError
-        dict_of_lists = {"val": ["sum", "min"]}
-        grouped2.transform(dict_of_lists)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        grouped2.transform({"val": ["sum", "min"]})  # type: ignore[dict-item] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
 
 def test_getattr_and_dataframe_groupby() -> None:
