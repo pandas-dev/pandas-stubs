@@ -589,6 +589,15 @@ def test_types_shift_date_time() -> None:
     )
 
 
+def test_types_shift_mixed_temporal() -> None:
+    """Test missing fills of a Series that mixes datetime-like types."""
+    s = pd.Series([pd.Timestamp("2020"), pd.Period("2020", "D")], dtype=object)
+    check(assert_type(s.shift(1, fill_value=pd.NaT), pd.Series), pd.Series)
+    check(assert_type(s.shift(1, fill_value=pd.NA), pd.Series), pd.Series)
+    check(assert_type(s.shift([1, 2], fill_value=pd.NaT), pd.DataFrame), pd.DataFrame)
+    check(assert_type(s.shift([1, 2], fill_value=pd.NA), pd.DataFrame), pd.DataFrame)
+
+
 def test_types_shift_any() -> None:
     """Test fill_value of pd.Series[Any].shift."""
     s_any = pd.DataFrame({"a": [1, 2, 3]})["a"]

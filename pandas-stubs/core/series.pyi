@@ -1560,7 +1560,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         periods: int = 1,
         freq: None = None,
         axis: Axis = 0,
-        fill_value: None = None,
+        fill_value: NaTType | NAType | NoDefault | None = None,
     ) -> Series: ...
     @overload
     def shift(
@@ -1623,7 +1623,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         periods: Sequence[int] | np_1darray_anyint,
         freq: None = None,
         axis: Axis = 0,
-        fill_value: None = None,
+        fill_value: NaTType | NAType | NoDefault | None = None,
         suffix: _str | None = None,
     ) -> DataFrame: ...
     def info(
