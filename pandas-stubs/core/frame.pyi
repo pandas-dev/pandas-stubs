@@ -963,7 +963,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     @overload
     def select(
         self,
-        columns: SequenceNotStr[Hashable | Expression] | Index | np_ndarray,
+        columns: ListLike,
         /,
         **kwargs: IntoColumn,
     ) -> Self: ...
