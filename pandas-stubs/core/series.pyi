@@ -1517,21 +1517,25 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Series[Timestamp],
         periods: int = 1,
         axis: Axis = 0,
-        fill_value: datetime | np.datetime64 | NaTType | NoDefault | None = ...,
+        fill_value: (
+            datetime | np.datetime64 | NaTType | NAType | NoDefault | None
+        ) = ...,
     ) -> Series: ...
     @overload
     def shift(
         self: Series[Timedelta],
         periods: int = 1,
         axis: Axis = 0,
-        fill_value: timedelta | np.timedelta64 | NaTType | NoDefault | None = ...,
+        fill_value: (
+            timedelta | np.timedelta64 | NaTType | NAType | NoDefault | None
+        ) = ...,
     ) -> Series: ...
     @overload
     def shift(
         self: Series[Period],
         periods: int = 1,
         axis: Axis = 0,
-        fill_value: Period | NaTType | NoDefault | None = ...,
+        fill_value: Period | NaTType | NAType | NoDefault | None = ...,
     ) -> Series: ...
     @overload
     def shift(
@@ -1570,7 +1574,9 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Series[Timestamp],
         periods: Sequence[int] | np_1darray_anyint,
         axis: Axis = 0,
-        fill_value: datetime | np.datetime64 | NaTType | NoDefault | None = ...,
+        fill_value: (
+            datetime | np.datetime64 | NaTType | NAType | NoDefault | None
+        ) = ...,
         suffix: _str | None = None,
     ) -> DataFrame: ...
     @overload
@@ -1578,7 +1584,9 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Series[Timedelta],
         periods: Sequence[int] | np_1darray_anyint,
         axis: Axis = 0,
-        fill_value: timedelta | np.timedelta64 | NaTType | NoDefault | None = ...,
+        fill_value: (
+            timedelta | np.timedelta64 | NaTType | NAType | NoDefault | None
+        ) = ...,
         suffix: _str | None = None,
     ) -> DataFrame: ...
     @overload
@@ -1586,7 +1594,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Series[Period],
         periods: Sequence[int] | np_1darray_anyint,
         axis: Axis = 0,
-        fill_value: Period | NaTType | NoDefault | None = ...,
+        fill_value: Period | NaTType | NAType | NoDefault | None = ...,
         suffix: _str | None = None,
     ) -> DataFrame: ...
     @overload

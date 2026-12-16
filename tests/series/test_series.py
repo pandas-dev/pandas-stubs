@@ -507,6 +507,7 @@ def test_types_shift_timestamp() -> None:
         pd.Series,
         pd.Timestamp,
     )
+    check(assert_type(s.shift(1, fill_value=pd.NA), pd.Series), pd.Series)
     check(assert_type(s.shift(1, fill_value=pd.NaT), pd.Series), pd.Series)
     check(assert_type(s.shift([1, 2], fill_value=ts), pd.DataFrame), pd.DataFrame)
 
@@ -527,6 +528,7 @@ def test_types_shift_timedelta() -> None:
         pd.Series,
         pd.Timedelta,
     )
+    check(assert_type(s.shift(1, fill_value=pd.NA), pd.Series), pd.Series)
     check(assert_type(s.shift(1, fill_value=pd.NaT), pd.Series), pd.Series)
     check(assert_type(s.shift([1, 2], fill_value=td), pd.DataFrame), pd.DataFrame)
 
@@ -542,6 +544,7 @@ def test_types_shift_period() -> None:
     s = pd.Series(pd.period_range("2020", periods=3, freq="D"))
     per = pd.Period("2020", "D")
     check(assert_type(s.shift(1, fill_value=per), pd.Series), pd.Series, pd.Period)
+    check(assert_type(s.shift(1, fill_value=pd.NA), pd.Series), pd.Series)
     check(assert_type(s.shift(1, fill_value=pd.NaT), pd.Series), pd.Series)
     check(assert_type(s.shift([1, 2], fill_value=per), pd.DataFrame), pd.DataFrame)
 
