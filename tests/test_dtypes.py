@@ -98,6 +98,7 @@ def test_period_dtype() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         "is deprecated for offsets that are not DateOffse",
+        lower="3.1.0",
         upper="4.0.0",
     ):
         check(

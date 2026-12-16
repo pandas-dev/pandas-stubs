@@ -63,6 +63,7 @@ from pandas._typing import (
     TimestampConvertibleTypes,
     WindowingEngine,
     WindowingEngineKwargs,
+    np_1darray_anyint,
     np_1darray_int64,
     np_ndarray_dt,
 )
@@ -123,9 +124,9 @@ class GroupBy(BaseGroupBy[NDFrameT]):
     def mean(
         self,
         numeric_only: bool = False,
+        skipna: bool = True,
         engine: WindowingEngine = None,
         engine_kwargs: WindowingEngineKwargs = None,
-        skipna: bool = True,
     ) -> NDFrameT: ...
     @final
     def median(self, numeric_only: bool = False, skipna: bool = True) -> NDFrameT: ...
@@ -319,19 +320,32 @@ class GroupBy(BaseGroupBy[NDFrameT]):
     @overload
     def shift(
         self,
-        periods: int | Sequence[int] = 1,
+        periods: int = 1,
         freq: None = None,
         fill_value: Scalar | None = None,
-        suffix: str | None = ...,
     ) -> NDFrameT: ...
     @overload
     def shift(
         self,
-        periods: int | Sequence[int] = 1,
+        periods: int = 1,
+        freq: Frequency | None = ...,
+    ) -> NDFrameT: ...
+    @overload
+    def shift(
+        self,
+        periods: Sequence[int] | np_1darray_anyint,
+        freq: None = None,
+        fill_value: Scalar | None = None,
+        suffix: str | None = ...,
+    ) -> DataFrame: ...
+    @overload
+    def shift(
+        self,
+        periods: Sequence[int] | np_1darray_anyint,
         freq: Frequency | None = ...,
         *,
         suffix: str | None = ...,
-    ) -> NDFrameT: ...
+    ) -> DataFrame: ...
     @final
     def diff(self, periods: int = 1) -> NDFrameT: ...
     @final

@@ -463,9 +463,7 @@ def test_groupby_series_methods() -> None:
     check(assert_type(gb.nsmallest(), pd.Series), pd.Series)
     check(assert_type(gb.nth(0), pd.DataFrame | pd.Series), pd.Series)
     with pytest_warns_bounded(
-        Pandas4Warning,
-        "GroupBy.nth",
-        upper="4.0.0",
+        Pandas4Warning, "GroupBy.nth", lower="3.1.0", upper="4.0.0"
     ):
         check(assert_type(gb.nth[0, 1, 2], pd.DataFrame | pd.Series), pd.Series)
     check(assert_type(gb.nth((0, 1, 2)), pd.DataFrame | pd.Series), pd.Series)
@@ -849,6 +847,8 @@ def test_groupby_skipna_dataframe() -> None:
     check(assert_type(gb.sum(skipna=False), pd.DataFrame), pd.DataFrame)
     check(assert_type(gb.mean(skipna=True), pd.DataFrame), pd.DataFrame)
     check(assert_type(gb.mean(skipna=False), pd.DataFrame), pd.DataFrame)
+    check(assert_type(gb.mean(False, False), pd.DataFrame), pd.DataFrame)
+    check(assert_type(gb.mean(False, True, "cython", None), pd.DataFrame), pd.DataFrame)
     check(assert_type(gb.median(skipna=True), pd.DataFrame), pd.DataFrame)
     check(assert_type(gb.median(skipna=False), pd.DataFrame), pd.DataFrame)
     check(assert_type(gb.prod(skipna=True), pd.DataFrame), pd.DataFrame)
@@ -873,6 +873,7 @@ def test_groupby_skipna_series() -> None:
     check(assert_type(gb.sum(skipna=False), pd.Series), pd.Series)
     check(assert_type(gb.mean(skipna=True), pd.Series), pd.Series)
     check(assert_type(gb.mean(skipna=False), pd.Series), pd.Series)
+    check(assert_type(gb.mean(False, False), pd.Series), pd.Series)
     check(assert_type(gb.median(skipna=True), pd.Series), pd.Series)
     check(assert_type(gb.median(skipna=False), pd.Series), pd.Series)
     check(assert_type(gb.prod(skipna=True), pd.Series), pd.Series)
