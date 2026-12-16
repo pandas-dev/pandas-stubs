@@ -42,8 +42,7 @@ from pandas._typing import (
     WindowWeightedAggName,
 )
 
-# A list or dict callable gets a Window, never forwarded arguments: a per-column
-# Series window, except a scalar dict value of a DataFrame (a DataFrame window).
+# A list or dict callable gets a per-column Series window, never forwarded arguments.
 _WindowWeightedAggElement: TypeAlias = str | Callable[[Window[Series]], Any]
 _WindowWeightedAggFuncTypeSeriesToFrame: TypeAlias = (
     list[_WindowWeightedAggElement]
@@ -55,8 +54,7 @@ _WindowWeightedAggFuncTypeFrame: TypeAlias = (
     | list[_WindowWeightedAggElement]
     | tuple[_WindowWeightedAggElement, ...]
     | Mapping[
-        HashableT,
-        str | Callable[[Window[Any]], Any] | Sequence[_WindowWeightedAggElement],
+        HashableT, _WindowWeightedAggElement | Sequence[_WindowWeightedAggElement]
     ]
 )
 

@@ -60,6 +60,14 @@ def _s_add(s: Series, x: int) -> float:
     return float(s.sum()) + x
 
 
+def _w_mean(w: Window[Series]) -> Series:
+    return w.mean()
+
+
+def _w_df_columns(w: Window[DataFrame]) -> pd.Index:
+    return w.mean().columns
+
+
 def _df_mean(df: DataFrame) -> Series:
     return df.mean()
 
@@ -277,11 +285,11 @@ def test_window_aggregate() -> None:
     check(assert_type(sg.agg(["mean", "sum"], std=1.0), DataFrame), DataFrame)
     check(assert_type(dfg.agg(["mean", "sum"], std=1.0), DataFrame), DataFrame)
 
-    # A callable in a list or dict gets the Window too: a per-column Series
-    # window, or for a scalar dict value on a DataFrame the selected DataFrame window.
+    # A callable in a list or dict gets a per-column Series window.
     check(assert_type(sw.agg([lambda w: w.sum(), "mean"]), DataFrame), DataFrame)
     check(assert_type(sw.agg({"a": lambda w: w.sum()}), DataFrame), DataFrame)
     check(assert_type(dfw.agg({"col1": lambda w: w.sum()}), DataFrame), DataFrame)
+    check(assert_type(dfw.agg({"col1": _w_mean}), DataFrame), DataFrame)
 
     funcs = ["mean", "std"]
     funcs_dict = {"col1": "mean", "col2": "std"}
@@ -299,6 +307,8 @@ def test_window_aggregate() -> None:
         sw.agg(np.sqrt)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         sw.agg([_np_mean_s_0])  # type: ignore[list-item] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         dfw.agg({"col1": _np_mean_s_0})  # type: ignore[dict-item] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        # A scalar dict value of a DataFrame window gets a Series window too.
+        dfw.agg({"col1": _w_df_columns})  # type: ignore[dict-item] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         sw.agg([1])  # type: ignore[list-item] # pyright: ignore[reportCallIssue, reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
 
