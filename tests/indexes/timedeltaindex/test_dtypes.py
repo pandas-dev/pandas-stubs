@@ -88,3 +88,9 @@ def test_to_numpy() -> None:
         np_1darray,
         np.timedelta64,
     )
+
+    check(
+        assert_type(td_idx.to_numpy(na_value=pd.Timedelta(0)), np_1darray_td),
+        np_1darray,
+        np.timedelta64,
+    )

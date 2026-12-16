@@ -30,3 +30,9 @@ def test_to_numpy() -> None:
         np_1darray,
         dtype=np.integer,
     )
+
+    check(
+        assert_type(p_idx.to_numpy(na_value=pd.Timestamp(1)), np_1darray_object),
+        np_1darray_object,
+        pd.Period,
+    )

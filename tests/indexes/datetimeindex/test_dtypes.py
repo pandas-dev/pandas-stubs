@@ -88,3 +88,9 @@ def test_to_numpy() -> None:
         np_1darray,
         np.datetime64,
     )
+
+    check(
+        assert_type(dt_idx.to_numpy(na_value=pd.Timestamp(1)), np_1darray_dt),
+        np_1darray,
+        np.datetime64,
+    )
