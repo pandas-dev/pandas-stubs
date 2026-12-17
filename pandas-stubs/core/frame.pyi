@@ -1043,12 +1043,13 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         level: Level | None = None,
         errors: IgnoreRaise = ...,
     ) -> Self: ...
+    @final
     def fillna(
         self,
-        value: ScalarOrNA | dict[Any, Any] | Series | DataFrame = ...,
+        value: ScalarOrNA | dict[Any, Any] | Series | DataFrame,
         *,
-        axis: Axis | None = ...,
-        limit: int = ...,
+        axis: Axis | None = None,
+        limit: int | None = None,
         inplace: bool = False,
     ) -> Self: ...
     @final

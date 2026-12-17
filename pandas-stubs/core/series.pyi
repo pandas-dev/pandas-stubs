@@ -1468,12 +1468,13 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         limit: int | None = None,
         tolerance: Scalar | AnyArrayLike | Sequence[Scalar] | None = None,
     ) -> Self: ...
+    @final
     def fillna(
         self,
-        value: ScalarOrNA | dict[Any, Any] | Series[S1] | DataFrame = ...,
+        value: ScalarOrNA | dict[Any, Any] | Series[S1] | DataFrame,
         *,
-        axis: AxisIndex = ...,
-        limit: int | None = ...,
+        axis: AxisIndex | None = None,
+        limit: int | None = None,
         inplace: _bool = False,
     ) -> Series[S1]: ...
     @overload

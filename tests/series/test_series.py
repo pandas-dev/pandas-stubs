@@ -390,6 +390,11 @@ def test_types_fillna() -> None:
         pd.Series,
         float,
     )
+    check(
+        assert_type(s.fillna(0, axis=None, limit=None), "pd.Series[float]"),
+        pd.Series,
+        float,
+    )
     # GH 263
     check(assert_type(s.fillna(pd.NA), "pd.Series[float]"), pd.Series, float)
 

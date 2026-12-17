@@ -978,6 +978,10 @@ def test_types_fillna() -> None:
     df = pd.DataFrame(data={"col1": [np.nan, np.nan], "col2": [3, np.nan]})
     check(assert_type(df.fillna(0), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.fillna(0, axis=1, inplace=True), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.fillna(0, axis=None, limit=None), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(df.fillna(value={"col1": 0}, limit=1), pd.DataFrame), pd.DataFrame
+    )
 
     missing = pd.DataFrame({"col": [pd.NA]})
     check(assert_type(missing.fillna(pd.NaT), pd.DataFrame), pd.DataFrame)
