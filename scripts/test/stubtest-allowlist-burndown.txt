@@ -92,7 +92,6 @@ pandas.core.arrays.base.ExtensionArray.take
 pandas.core.arrays.base.ExtensionArray.to_numpy
 pandas.core.arrays.boolean.BooleanDtype.type
 pandas.core.arrays.categorical.Categorical.__init__
-pandas.core.arrays.categorical.Categorical.set_categories
 pandas.core.arrays.categorical.CategoricalAccessor.__init__
 pandas.core.arrays.datetimelike.DatetimeLikeArrayMixin.__init__
 pandas.core.arrays.datetimelike.DatetimeLikeArrayMixin.mean
