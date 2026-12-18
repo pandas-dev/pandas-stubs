@@ -2888,8 +2888,12 @@ def test_types_window() -> None:
         assert_type(df.rolling(2).agg("max"), pd.DataFrame),
         pd.DataFrame,
     )
+    # TODO: remove ty ignores astral-sh/ty#3131
     check(
-        assert_type(df.rolling(2).agg(max), pd.DataFrame),
+        assert_type(  # ty: ignore[type-assertion-failure]
+            df.rolling(2).agg(max),  # ty: ignore[no-matching-overload]
+            pd.DataFrame,
+        ),
         pd.DataFrame,
     )
     check(
