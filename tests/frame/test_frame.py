@@ -989,6 +989,9 @@ def test_types_fillna() -> None:
     timestamps = pd.DataFrame({"col": [pd.Timestamp("2020-01-01"), pd.NaT]})
     check(assert_type(timestamps.fillna(pd.NaT), pd.DataFrame), pd.DataFrame)
 
+    if TYPE_CHECKING_INVALID_USAGE:
+        df.fillna()  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[missing-argument] # ty: ignore[missing-argument]
+
 
 def test_types_sort_index() -> None:
     df = pd.DataFrame(data={"col1": [1, 2, 3, 4]}, index=[5, 1, 3, 2])

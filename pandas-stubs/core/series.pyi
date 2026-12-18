@@ -1471,7 +1471,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @final
     def fillna(
         self,
-        value: ScalarOrNA | dict[Any, Any] | Series[S1] | DataFrame,
+        value: ScalarOrNA | dict[Any, Any] | Series[S1],
         *,
         axis: AxisIndex | None = None,
         limit: int | None = None,

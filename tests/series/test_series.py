@@ -405,6 +405,10 @@ def test_types_fillna() -> None:
         pd.Timestamp,
     )
 
+    if TYPE_CHECKING_INVALID_USAGE:
+        s.fillna()  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[missing-argument] # ty: ignore[missing-argument]
+        s.fillna(s.to_frame())  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+
 
 def test_types_sort_index() -> None:
     s = pd.Series([1, 2, 3], index=[2, 3, 1])
