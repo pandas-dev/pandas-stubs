@@ -220,7 +220,13 @@ def test_types_to_csv(tmp_path: Path) -> None:
 
     # This keyword was added in 1.1.0 https://pandas.pydata.org/docs/whatsnew/v1.1.0.html
     path_str = str(tmp_path / f"{uuid.uuid4()}test2.csv")
-    df.to_csv(path_str, errors="replace")
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        "The 'errors' keyword in DataFrame.to_csv is deprecated",
+        lower="3.2.0",
+        upper="4.0.0",
+    ):
+        df.to_csv(path_str, errors="replace")
     check(assert_type(pd.read_csv(path_str), pd.DataFrame), pd.DataFrame)
 
     # Testing support for binary file handles, added in 1.2.0 https://pandas.pydata.org/docs/whatsnew/v1.2.0.html
@@ -2961,7 +2967,13 @@ def test_to_markdown(tmp_path: Path) -> None:
     df = pd.DataFrame(data={"col1": [1, 1, 2], "col2": [3, 4, 5]})
     check(assert_type(df.to_markdown(), str), str)
     check(assert_type(df.to_markdown(None), str), str)
-    check(assert_type(df.to_markdown(buf=None, mode="wt"), str), str)
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        "Passing 'buf' as a keyword argument to DataFrame.to_markdown is deprecated",
+        lower="3.2.0",
+        upper="4.0.0",
+    ):
+        check(assert_type(df.to_markdown(buf=None, mode="wt"), str), str)
     # index param was added in 1.1.0 https://pandas.pydata.org/docs/whatsnew/v1.1.0.html
     check(assert_type(df.to_markdown(index=False), str), str)
     path = tmp_path / str(uuid.uuid4())
@@ -3521,7 +3533,9 @@ def test_types_rename() -> None:
         assert_type(df.rename(columns=lambda s: s.upper()), pd.DataFrame), pd.DataFrame
     )
 
-    df_multiindex = pd.DataFrame(columns=[("a", 1), ("a", 2)])
+    df_multiindex = pd.DataFrame(
+        columns=pd.Index([("a", 1), ("a", 2)], tupleize_cols=False)
+    )
     check(
         assert_type(df_multiindex.rename(columns={(1, 2): ("b", "a")}), pd.DataFrame),
         pd.DataFrame,

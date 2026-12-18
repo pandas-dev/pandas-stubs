@@ -223,7 +223,13 @@ def test_types_csv(tmp_path: Path) -> None:
 
     # This keyword was added in 1.1.0 https://pandas.pydata.org/docs/whatsnew/v1.1.0.html
     path_str = str(tmp_path / f"{uuid.uuid4()}test2.csv")
-    s.to_csv(path_str, errors="replace")
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        "The 'errors' keyword in Series.to_csv is deprecated",
+        lower="3.2.0",
+        upper="4.0.0",
+    ):
+        s.to_csv(path_str, errors="replace")
     check(assert_type(pd.read_csv(path_str), pd.DataFrame), pd.DataFrame)
 
 
@@ -1542,7 +1548,13 @@ def test_to_markdown() -> None:
     pytest.importorskip("tabulate")
     s = pd.Series([0, 1, 1, 0, 5, 1, -10])
     check(assert_type(s.to_markdown(), str), str)
-    check(assert_type(s.to_markdown(buf=None, mode="wt"), str), str)
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        "Passing 'buf' as a keyword argument to Series.to_markdown is deprecated",
+        lower="3.2.0",
+        upper="4.0.0",
+    ):
+        check(assert_type(s.to_markdown(buf=None, mode="wt"), str), str)
     # index param was added in 1.1.0 https://pandas.pydata.org/docs/whatsnew/v1.1.0.html
     check(assert_type(s.to_markdown(index=False), str), str)
 
