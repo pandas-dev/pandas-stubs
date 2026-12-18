@@ -29,7 +29,7 @@ from pandas.io.parsers import TextFileReader
 
 @overload
 def read_clipboard(
-    sep: str | None = r"\s+",
+    sep: str = r"\s+",
     dtype_backend: DtypeBackend | NoDefault = ...,
     *,
     header: int | Sequence[int] | Literal["infer"] | None = "infer",
@@ -83,7 +83,7 @@ def read_clipboard(
 ) -> TextFileReader: ...
 @overload
 def read_clipboard(
-    sep: str | None = r"\s+",
+    sep: str = r"\s+",
     dtype_backend: DtypeBackend | NoDefault = ...,
     *,
     header: int | Sequence[int] | Literal["infer"] | None = "infer",
@@ -137,7 +137,7 @@ def read_clipboard(
 ) -> TextFileReader: ...
 @overload
 def read_clipboard(
-    sep: str | None = r"\s+",
+    sep: str = r"\s+",
     dtype_backend: DtypeBackend | NoDefault = ...,
     *,
     header: int | Sequence[int] | Literal["infer"] | None = "infer",
