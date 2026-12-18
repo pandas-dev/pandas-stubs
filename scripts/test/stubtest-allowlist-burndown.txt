@@ -92,7 +92,6 @@ pandas.core.arrays.base.ExtensionArray.take
 pandas.core.arrays.base.ExtensionArray.to_numpy
 pandas.core.arrays.boolean.BooleanDtype.type
 pandas.core.arrays.categorical.Categorical.__init__
-pandas.core.arrays.categorical.Categorical.set_categories
 pandas.core.arrays.categorical.CategoricalAccessor.__init__
 pandas.core.arrays.datetimelike.DatetimeLikeArrayMixin.__init__
 pandas.core.arrays.datetimelike.DatetimeLikeArrayMixin.mean
@@ -235,7 +234,6 @@ pandas.core.generic.NDFrame.xs
 pandas.core.groupby.generic.DataFrameGroupBy.agg
 pandas.core.groupby.generic.DataFrameGroupBy.boxplot
 pandas.core.groupby.generic.DataFrameGroupBy.dtypes
-pandas.core.groupby.generic.DataFrameGroupBy.transform
 pandas.core.groupby.generic.SeriesGroupBy.describe
 pandas.core.groupby.groupby.GroupBy.__init__
 pandas.core.groupby.groupby.GroupBy.cumprod
@@ -345,7 +343,6 @@ pandas.core.series.Series.reset_index
 pandas.core.series.Series.rolling
 pandas.core.series.Series.sem
 pandas.core.series.Series.set_axis
-pandas.core.series.Series.shift
 pandas.core.series.Series.sort_index
 pandas.core.series.Series.sort_values
 pandas.core.series.Series.swaplevel

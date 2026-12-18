@@ -143,6 +143,7 @@ from pandas._libs.tslibs.nattype import NaTType
 from pandas._typing import (
     S1,
     S2,
+    S2_NDTP,
     S2_NSDT,
     T_COMPLEX,
     AggFuncTypeBase,
@@ -174,6 +175,7 @@ from pandas._typing import (
     Dtype,
     DTypeLike,
     DtypeObj,
+    ExtScalarOrNA,
     FilePath,
     FillnaOptions,
     FloatDtypeArg,
@@ -1512,10 +1514,45 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> Series: ...
     @overload
     def shift(
-        self,
+        self: Series[Timestamp],
         periods: int = 1,
         axis: Axis = 0,
-        fill_value: Scalar | NAType | None = ...,
+        fill_value: (
+            datetime | np.datetime64 | NaTType | NAType | NoDefault | None
+        ) = ...,
+    ) -> Series: ...
+    @overload
+    def shift(
+        self: Series[Timedelta],
+        periods: int = 1,
+        axis: Axis = 0,
+        fill_value: (
+            timedelta | np.timedelta64 | NaTType | NAType | NoDefault | None
+        ) = ...,
+    ) -> Series: ...
+    @overload
+    def shift(
+        self: Series[Period],
+        periods: int = 1,
+        axis: Axis = 0,
+        fill_value: Period | NaTType | NAType | NoDefault | None = ...,
+    ) -> Series: ...
+    @overload
+    def shift(
+        self: Series[S2_NDTP],
+        periods: int = 1,
+        axis: Axis = 0,
+        fill_value: ExtScalarOrNA | NoDefault = ...,
+    ) -> Series: ...
+    @overload
+    # Series[date] / Series[time] have no pandas dtype (object at runtime); drop with them.
+    # date cannot join the S2_NDTP bound: Timestamp subclasses it.
+    # Series[datetime] / Series[timedelta] may be object dtype, which takes any fill.
+    def shift(
+        self: Series[date] | Series[time] | Series[datetime] | Series[timedelta],
+        periods: int = 1,
+        axis: Axis = 0,
+        fill_value: ExtScalarOrNA | time | NoDefault = ...,
     ) -> Series: ...
     @overload
     def shift(
@@ -1523,7 +1560,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         periods: int = 1,
         freq: None = None,
         axis: Axis = 0,
-        fill_value: None = None,
+        fill_value: NaTType | NAType | NoDefault | None = None,
     ) -> Series: ...
     @overload
     def shift(
@@ -1535,10 +1572,49 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> DataFrame: ...
     @overload
     def shift(
-        self,
+        self: Series[Timestamp],
         periods: Sequence[int] | np_1darray_anyint,
         axis: Axis = 0,
-        fill_value: Scalar | NAType | None = ...,
+        fill_value: (
+            datetime | np.datetime64 | NaTType | NAType | NoDefault | None
+        ) = ...,
+        suffix: _str | None = None,
+    ) -> DataFrame: ...
+    @overload
+    def shift(
+        self: Series[Timedelta],
+        periods: Sequence[int] | np_1darray_anyint,
+        axis: Axis = 0,
+        fill_value: (
+            timedelta | np.timedelta64 | NaTType | NAType | NoDefault | None
+        ) = ...,
+        suffix: _str | None = None,
+    ) -> DataFrame: ...
+    @overload
+    def shift(
+        self: Series[Period],
+        periods: Sequence[int] | np_1darray_anyint,
+        axis: Axis = 0,
+        fill_value: Period | NaTType | NAType | NoDefault | None = ...,
+        suffix: _str | None = None,
+    ) -> DataFrame: ...
+    @overload
+    def shift(
+        self: Series[S2_NDTP],
+        periods: Sequence[int] | np_1darray_anyint,
+        axis: Axis = 0,
+        fill_value: ExtScalarOrNA | NoDefault = ...,
+        suffix: _str | None = None,
+    ) -> DataFrame: ...
+    @overload
+    # Series[date] / Series[time] have no pandas dtype (object at runtime); drop with them.
+    # date cannot join the S2_NDTP bound: Timestamp subclasses it.
+    # Series[datetime] / Series[timedelta] may be object dtype, which takes any fill.
+    def shift(
+        self: Series[date] | Series[time] | Series[datetime] | Series[timedelta],
+        periods: Sequence[int] | np_1darray_anyint,
+        axis: Axis = 0,
+        fill_value: ExtScalarOrNA | time | NoDefault = ...,
         suffix: _str | None = None,
     ) -> DataFrame: ...
     @overload
@@ -1547,7 +1623,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         periods: Sequence[int] | np_1darray_anyint,
         freq: None = None,
         axis: Axis = 0,
-        fill_value: None = None,
+        fill_value: NaTType | NAType | NoDefault | None = None,
         suffix: _str | None = None,
     ) -> DataFrame: ...
     def info(
