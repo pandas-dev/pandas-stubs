@@ -7,6 +7,7 @@ from datetime import (
     timedelta,
 )
 from typing import (
+    Any,
     Literal,
     Never,
     Self,
@@ -37,10 +38,17 @@ from pandas._libs.tslibs.timestamps import Timestamp
 from pandas._typing import (
     AxesData,
     DateAndDatetimeLike,
+    DTypeLike,
     Frequency,
+    GenericT,
     IntervalClosedType,
+    NumpyTimestampDtypeArg,
+    Scalar,
+    SupportsDType,
     TimeUnit,
     TimeZones,
+    np_1darray,
+    np_1darray_dt,
     np_1darray_intp,
     np_ndarray,
     np_ndarray_bool,
@@ -135,6 +143,31 @@ class DatetimeIndex(
     ) -> Self: ...
     @override
     def diff(self, periods: int = 1) -> TimedeltaIndex: ...
+    @overload  # type: ignore[override]
+    @override
+    def to_numpy(
+        self,
+        dtype: type[np.datetime64] | NumpyTimestampDtypeArg | None = None,
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray_dt: ...
+    @overload
+    def to_numpy(
+        self,
+        dtype: np.dtype[GenericT] | SupportsDType[GenericT] | type[GenericT],
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray[GenericT]: ...
+    @overload
+    def to_numpy(
+        self,
+        dtype: DTypeLike,
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray: ...
 
 @overload
 def date_range(

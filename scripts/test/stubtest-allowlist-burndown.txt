@@ -133,7 +133,6 @@ pandas.core.base.IndexOpsMixin.item
 pandas.core.base.IndexOpsMixin.max
 pandas.core.base.IndexOpsMixin.min
 pandas.core.base.IndexOpsMixin.nunique
-pandas.core.base.IndexOpsMixin.to_numpy
 pandas.core.col.Expression.__init__
 pandas.core.computation.eval.eval
 pandas.core.computation.expr.Expr.__init__
