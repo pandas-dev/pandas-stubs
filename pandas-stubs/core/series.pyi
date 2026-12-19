@@ -5335,7 +5335,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def to_numpy(
         self: Series[int],
-        dtype: DTypeLike | None = None,
+        dtype: None = None,
         copy: bool = False,
         na_value: Scalar = ...,
         **kwargs: Any,
@@ -5343,7 +5343,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def to_numpy(
         self: Series[float],
-        dtype: DTypeLike | None = None,
+        dtype: None = None,
         copy: bool = False,
         na_value: Scalar = ...,
         **kwargs: Any,
@@ -5351,7 +5351,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def to_numpy(
         self: Series[complex],
-        dtype: DTypeLike | None = None,
+        dtype: None = None,
         copy: bool = False,
         na_value: Scalar = ...,
         **kwargs: Any,
@@ -5359,7 +5359,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def to_numpy(
         self: Series[bool],
-        dtype: DTypeLike | None = None,
+        dtype: None = None,
         copy: bool = False,
         na_value: Scalar = ...,
         **kwargs: Any,
@@ -5391,7 +5391,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def to_numpy(
         self: Series[bytes],
-        dtype: DTypeLike | None = None,
+        dtype: None = None,
         copy: bool = False,
         na_value: Scalar = ...,
         **kwargs: Any,
@@ -5399,11 +5399,11 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def to_numpy(
         self,
-        dtype: NumpyFloat16DtypeArg | NumpyFloatNot16DtypeArg | BuiltinFloatDtypeArg,
+        dtype: NumpyBooleanDtypeArg | BuiltinBooleanDtypeArg,
         copy: bool = False,
         na_value: Scalar = ...,
         **kwargs: Any,
-    ) -> np_1darray_float: ...
+    ) -> np_1darray_bool: ...
     @overload
     def to_numpy(
         self,
@@ -5415,11 +5415,11 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def to_numpy(
         self,
-        dtype: NumpyBooleanDtypeArg | BuiltinBooleanDtypeArg,
+        dtype: NumpyFloat16DtypeArg | NumpyFloatNot16DtypeArg | BuiltinFloatDtypeArg,
         copy: bool = False,
         na_value: Scalar = ...,
         **kwargs: Any,
-    ) -> np_1darray_bool: ...
+    ) -> np_1darray_float: ...
     @overload
     def to_numpy(
         self,
