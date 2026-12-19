@@ -2268,6 +2268,9 @@ def test_series_array() -> None:
     check(assert_type(np.asarray(s, "f8"), np_ndarray), np_ndarray, np.float64)
 
 
+@pytest.mark.filterwarnings(
+    "ignore:Casting complex values to real discards the imaginary part:numpy.exceptions.ComplexWarning"
+)
 def test_types_to_numpy() -> None:
     s = pd.Series(["a", "b", "c"], dtype=str)
     check(assert_type(s.to_numpy(), np_1darray_object), np_1darray_object)
@@ -2998,6 +3001,47 @@ def test_types_to_numpy() -> None:
             np_1darray,
             np.void,
         )
+
+    check(
+        assert_type(pd.Series([1]).to_numpy(), np_1darray_anyint),
+        np_1darray,
+        np.integer,
+    )
+    check(
+        assert_type(pd.Series([1]).to_numpy(dtype="float64"), np_1darray_float),
+        np_1darray,
+        np.float64,
+    )
+    check(
+        assert_type(pd.Index([1]).to_numpy(dtype="float64"), np_1darray_float),
+        np_1darray,
+        np.float64,
+    )
+    check(
+        assert_type(
+            pd.Series([1]).to_numpy(dtype=np.dtype("float64")), np_1darray[np.float64]
+        ),
+        np_1darray[np.float64],
+    )
+    check(
+        assert_type(pd.Series([1.0]).to_numpy(dtype="int64"), np_1darray_anyint),
+        np_1darray,
+        np.int64,
+    )
+    check(
+        assert_type(pd.Series([True]).to_numpy(dtype="int64"), np_1darray_anyint),
+        np_1darray,
+        np.int64,
+    )
+    check(
+        assert_type(pd.Series([1 + 2j]).to_numpy(dtype="float64"), np_1darray_float),
+        np_1darray,
+        np.float64,
+    )
+    check(
+        assert_type(s_bytes.to_numpy(dtype=object), np_1darray_object),
+        np_1darray_object,
+    )
 
 
 def test_where() -> None:
