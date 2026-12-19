@@ -396,6 +396,11 @@ def test_types_fillna() -> None:
         pd.Series,
         float,
     )
+    check(
+        assert_type(s.fillna(0, axis=None, limit=None), "pd.Series[float]"),
+        pd.Series,
+        float,
+    )
     # GH 263
     check(assert_type(s.fillna(pd.NA), "pd.Series[float]"), pd.Series, float)
 
@@ -405,6 +410,10 @@ def test_types_fillna() -> None:
         pd.Series,
         pd.Timestamp,
     )
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        s.fillna()  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[missing-argument] # ty: ignore[missing-argument]
+        s.fillna(s.to_frame())  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
 
 def test_types_sort_index() -> None:
