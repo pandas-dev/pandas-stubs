@@ -4280,3 +4280,16 @@ def test_relops_any() -> None:
     check(assert_type(left.le(2), "pd.Series[bool]"), pd.Series, np.bool_)
     check(assert_type(left.gt(2), "pd.Series[bool]"), pd.Series, np.bool_)
     check(assert_type(left.ge(2), "pd.Series[bool]"), pd.Series, np.bool_)
+
+
+def test_to_period() -> None:
+    idx = pd.date_range("2024-01-01", periods=3, freq="h")
+    s = pd.Series([1, 2, 3], index=idx)
+    check(assert_type(s.to_period(), "pd.Series[int]"), pd.Series, np.integer)
+    check(assert_type(s.to_period("h"), "pd.Series[int]"), pd.Series, np.integer)
+    check(assert_type(s.to_period(freq="D"), "pd.Series[int]"), pd.Series, np.integer)
+    check(
+        assert_type(s.to_period().to_timestamp(), "pd.Series[int]"),
+        pd.Series,
+        np.integer,
+    )
