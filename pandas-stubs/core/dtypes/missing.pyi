@@ -18,6 +18,7 @@ from typing_extensions import (
 from pandas._libs.missing import NAType
 from pandas._libs.tslibs import NaTType
 from pandas._typing import (
+    AnyArrayLike,
     ExtScalarOrNA,
     ExtScalarT,
     ScalarT,
@@ -27,7 +28,8 @@ from pandas._typing import (
     np_ndarray_bool,
 )
 
-# Bind the input type to preserve mypy's ndarray overload selection with Any.
+# Bind the fallback inputs to preserve mypy's ndarray overload selection with Any.
+_ArrayLikeT = TypeVar("_ArrayLikeT", bound=AnyArrayLike)
 _ObjectT = TypeVar("_ObjectT", bound=object)
 
 @overload
@@ -40,6 +42,10 @@ def isna(obj: Index | ExtensionArray | list[ScalarT]) -> np_1darray_bool: ...
 def isna(obj: np_ndarray[ShapeT]) -> np_ndarray_bool[ShapeT]: ...
 @overload
 def isna(obj: list[Any]) -> np_ndarray_bool: ...
+@overload
+def isna(
+    obj: _ArrayLikeT,  # pyright: ignore[reportInvalidTypeVarUse]
+) -> Series[bool] | np_ndarray_bool: ...
 @overload
 def isna(obj: tuple[Any, ...]) -> bool: ...
 @overload
@@ -61,6 +67,10 @@ def notna(obj: Index | ExtensionArray | list[ScalarT]) -> np_1darray_bool: ...
 def notna(obj: np_ndarray[ShapeT]) -> np_ndarray_bool[ShapeT]: ...
 @overload
 def notna(obj: list[Any]) -> np_ndarray_bool: ...
+@overload
+def notna(
+    obj: _ArrayLikeT,  # pyright: ignore[reportInvalidTypeVarUse]
+) -> Series[bool] | np_ndarray_bool: ...
 @overload
 def notna(obj: tuple[Any, ...]) -> bool: ...
 @overload
