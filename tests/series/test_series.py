@@ -4229,6 +4229,11 @@ def test_series_copy_deprecated() -> None:
         _8 = s.swaplevel(copy=True)  # type: ignore[call-arg] # pyright: ignore[reportCallIssue,reportUnknownVariableType] # pyrefly: ignore[unexpected-keyword] # ty: ignore[unknown-argument]
 
 
+def test_series_to_period() -> None:
+    s = pd.Series(range(3), index=pd.date_range("2020-01-01", periods=3))
+    check(assert_type(s.to_period("D"), "pd.Series[int]"), pd.Series, np.integer)
+
+
 def test_series_primitive_conversions() -> None:
     s_int = pd.Series([1, 2, 3])
     check(assert_type(str(s_int), str), str)
