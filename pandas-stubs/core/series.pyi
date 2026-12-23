@@ -92,6 +92,7 @@ from pandas.core.api import (
     Int32Dtype as Int32Dtype,
     Int64Dtype as Int64Dtype,
 )
+from pandas.core.arrays.arrow.accessors import ListDescriptor
 from pandas.core.arrays.base import ExtensionArray
 from pandas.core.arrays.boolean import BooleanDtype
 from pandas.core.arrays.categorical import (
@@ -361,21 +362,6 @@ class _CatDescriptor:
     ) -> CategoricalAccessor[CategoricalValueT]: ...
     @overload
     def __get__(self, instance: Series, owner: Any, /) -> CategoricalAccessor[Any]: ...
-
-@type_check_only
-class _ListAccessor:
-    def len(self) -> Series[int]: ...
-    def flatten(self) -> Series: ...
-    def __getitem__(self, key: int | slice, /) -> Series: ...
-
-@type_check_only
-class _ListDescriptor:
-    @overload
-    def __get__(self, instance: Series, owner: type[Series], /) -> _ListAccessor: ...
-    @overload
-    def __get__(
-        self, instance: None, owner: type[Series], /
-    ) -> type[_ListAccessor]: ...
 
 _StrOrPattern: TypeAlias = _str | Pattern[_str]
 _ReplaceValueStr: TypeAlias = (
@@ -1687,7 +1673,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def to_period(self, freq: PeriodFrequency | None = None) -> DataFrame: ...
     str = StrDescriptor()
     dt = DtDescriptor()
-    list = _ListDescriptor()
+    list = ListDescriptor()
     @property
     def plot(self) -> PlotAccessor: ...
     sparse = ...
