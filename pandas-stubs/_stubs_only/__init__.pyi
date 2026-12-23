@@ -27,35 +27,23 @@ from pandas.core.arrays.datetimes import DatetimeArray
 from pandas.core.arrays.floating import FloatingArray
 from pandas.core.arrays.integer import IntegerArray
 from pandas.core.arrays.timedeltas import TimedeltaArray
-from pandas.core.base import T_INTERVAL_NP
 from pandas.core.groupby.base import ReductionKernelType
 from pandas.core.groupby.grouper import Grouper
 from pandas.core.indexes.base import Index
 from pandas.core.indexes.datetimes import DatetimeIndex
 from pandas.core.indexes.timedeltas import TimedeltaIndex
 from pandas.core.series import Series
-from typing_extensions import (
-    TypeVar,
-    override,
-)
+from typing_extensions import TypeVar
 
-from pandas._libs.interval import Interval
 from pandas._libs.tslibs.offsets import BaseOffset
 from pandas._libs.tslibs.timedeltas import Timedelta
 from pandas._libs.tslibs.timestamps import Timestamp
 from pandas._typing import (
-    S1,
     S2,
-    DTypeLike,
-    GenericT,
-    GenericT_co,
     Just,
     Label,
-    Scalar,
     ScalarT,
     ShapeT,
-    SupportsDType,
-    np_1darray,
     np_ndarray,
     np_ndarray_anyint,
     np_ndarray_bool,
@@ -452,39 +440,3 @@ class Supports_ProtoFloorDiv(Protocol[T_contra, S2]):
 @type_check_only
 class Supports_ProtoRFloorDiv(Protocol[T_contra, S2]):
     def _proto_rfloordiv(self, other: T_contra, /) -> ElementOpsMixin[S2]: ...
-
-@type_check_only
-class IndexSubclassBase(Index[S1], Generic[S1, GenericT_co]):
-    @overload
-    @override
-    def to_numpy(
-        self: IndexSubclassBase[Interval],
-        dtype: type[T_INTERVAL_NP],
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray: ...
-    @overload
-    def to_numpy(
-        self,
-        dtype: None = None,
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray[GenericT_co]: ...
-    @overload
-    def to_numpy(
-        self,
-        dtype: np.dtype[GenericT] | SupportsDType[GenericT] | type[GenericT],
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray[GenericT]: ...
-    @overload
-    def to_numpy(  # pyright: ignore[reportIncompatibleMethodOverride]
-        self,
-        dtype: DTypeLike,
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray: ...

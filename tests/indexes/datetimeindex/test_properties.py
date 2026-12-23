@@ -7,6 +7,7 @@ from pandas.api.typing.aliases import TimeUnit
 import pytz
 
 from tests import (
+    TYPE_CHECKING_INVALID_USAGE,
     check,
     pytest_warns_dt_alias_pandas4,
 )
@@ -96,7 +97,7 @@ def test_accessors() -> None:
     )
     check(assert_type(ilocal.tz, dt.tzinfo | None), dt.tzinfo)
     check(assert_type(i0.normalize(), pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
-    check(assert_type(i0.strftime("%Y"), pd.Index), pd.Index, str)
+    check(assert_type(i0.strftime("%Y"), "pd.Index[str]"), pd.Index, str)
     check(assert_type(i0.round("D"), pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
     check(assert_type(i0.floor("D"), pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
     check(assert_type(i0.ceil("D"), pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
@@ -115,11 +116,25 @@ def test_accessors() -> None:
         pd.DatetimeIndex,
         pd.Timestamp,
     )
-    check(assert_type(i0.month_name(), pd.Index), pd.Index, str)
-    check(assert_type(i0.day_name(), pd.Index), pd.Index, str)
+    check(assert_type(i0.month_name(), "pd.Index[str]"), pd.Index, str)
+    check(assert_type(i0.day_name(), "pd.Index[str]"), pd.Index, str)
     check(assert_type(i0.is_normalized, bool), bool)
     check(assert_type(i0.unit, TimeUnit), str)
     check(assert_type(i0.as_unit("s"), pd.DatetimeIndex), pd.DatetimeIndex)
     check(assert_type(i0.as_unit("ms"), pd.DatetimeIndex), pd.DatetimeIndex)
     check(assert_type(i0.as_unit("us"), pd.DatetimeIndex), pd.DatetimeIndex)
     check(assert_type(i0.as_unit("ns"), pd.DatetimeIndex), pd.DatetimeIndex)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        _to_pytimedelta = i0.to_pytimedelta()  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[missing-attribute] # ty: ignore[missing-attribute]
+        _components = i0.components  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[missing-attribute] # ty: ignore[missing-attribute]
+        _days = i0.days  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[missing-attribute] # ty: ignore[missing-attribute]
+        _seconds = i0.seconds  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[missing-attribute] # ty: ignore[missing-attribute]
+        _microseconds = i0.microseconds  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[missing-attribute] # ty: ignore[missing-attribute]
+        _nanoseconds = i0.nanoseconds  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[missing-attribute] # ty: ignore[missing-attribute]
+        _total_seconds = i0.total_seconds()  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[missing-attribute] # ty: ignore[missing-attribute]
+        _start_time = i0.start_time  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[missing-attribute] # ty: ignore[missing-attribute]
+        _end_time = i0.end_time  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[missing-attribute] # ty: ignore[missing-attribute]
+        _qyear = i0.qyear  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[missing-attribute] # ty: ignore[missing-attribute]
+        _to_timestamp = i0.to_timestamp()  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[missing-attribute] # ty: ignore[missing-attribute]
+        _asfreq = i0.asfreq("D")  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[missing-attribute] # ty: ignore[missing-attribute]

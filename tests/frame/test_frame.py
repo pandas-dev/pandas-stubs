@@ -151,6 +151,8 @@ def test_types_init() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         r"Constructing a DataFrame from a list of sequences with mismatched",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(
             assert_type(pd.DataFrame(data=(range(i) for i in range(5))), pd.DataFrame),
@@ -218,7 +220,13 @@ def test_types_to_csv(tmp_path: Path) -> None:
 
     # This keyword was added in 1.1.0 https://pandas.pydata.org/docs/whatsnew/v1.1.0.html
     path_str = str(tmp_path / f"{uuid.uuid4()}test2.csv")
-    df.to_csv(path_str, errors="replace")
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        "The 'errors' keyword in DataFrame.to_csv is deprecated",
+        lower="3.2.0",
+        upper="4.0.0",
+    ):
+        df.to_csv(path_str, errors="replace")
     check(assert_type(pd.read_csv(path_str), pd.DataFrame), pd.DataFrame)
 
     # Testing support for binary file handles, added in 1.2.0 https://pandas.pydata.org/docs/whatsnew/v1.2.0.html
@@ -833,6 +841,40 @@ def test_assign() -> None:
     )
 
 
+def test_select() -> None:
+    df = pd.DataFrame(
+        {
+            "first_name": ["John", "Alice", "Bob"],
+            "last_name": ["Smith", "Cooper", "Marley"],
+            "age": [61, 22, 35],
+        }
+    )
+    check(assert_type(df.select("first_name", "age"), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.select(["last_name", "age"]), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.select(pd.Index(["age"])), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.select(pd.Series(["age"])), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.select(np.array(["age"])), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(
+            df.select("first_name", pd.col("age"), age_months=pd.col("age") * 12),
+            pd.DataFrame,
+        ),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(
+            df.select(["first_name"], age_next=lambda d: d["age"] + 1), pd.DataFrame
+        ),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(df.select([pd.col("age"), "last_name"]), pd.DataFrame), pd.DataFrame
+    )
+    if TYPE_CHECKING_INVALID_USAGE:
+        # a list cannot be mixed with further positional arguments
+        df.select(["first_name"], "age")  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+
+
 def test_types_sample() -> None:
     df = pd.DataFrame(data={"col1": [1, 2], "col2": [3, 4]})
     # GH 67
@@ -976,12 +1018,19 @@ def test_types_fillna() -> None:
     df = pd.DataFrame(data={"col1": [np.nan, np.nan], "col2": [3, np.nan]})
     check(assert_type(df.fillna(0), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.fillna(0, axis=1, inplace=True), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.fillna(0, axis=None, limit=None), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(df.fillna(value={"col1": 0}, limit=1), pd.DataFrame), pd.DataFrame
+    )
 
     missing = pd.DataFrame({"col": [pd.NA]})
     check(assert_type(missing.fillna(pd.NaT), pd.DataFrame), pd.DataFrame)
 
     timestamps = pd.DataFrame({"col": [pd.Timestamp("2020-01-01"), pd.NaT]})
     check(assert_type(timestamps.fillna(pd.NaT), pd.DataFrame), pd.DataFrame)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        df.fillna()  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[missing-argument] # ty: ignore[missing-argument]
 
 
 def test_types_sort_index() -> None:
@@ -2852,8 +2901,12 @@ def test_types_window() -> None:
         assert_type(df.rolling(2).agg("max"), pd.DataFrame),
         pd.DataFrame,
     )
+    # TODO: remove ty ignores astral-sh/ty#3131
     check(
-        assert_type(df.rolling(2).agg(max), pd.DataFrame),
+        assert_type(  # ty: ignore[type-assertion-failure]
+            df.rolling(2).agg(max),  # ty: ignore[no-matching-overload]
+            pd.DataFrame,
+        ),
         pd.DataFrame,
     )
     check(
@@ -2921,7 +2974,13 @@ def test_to_markdown(tmp_path: Path) -> None:
     df = pd.DataFrame(data={"col1": [1, 1, 2], "col2": [3, 4, 5]})
     check(assert_type(df.to_markdown(), str), str)
     check(assert_type(df.to_markdown(None), str), str)
-    check(assert_type(df.to_markdown(buf=None, mode="wt"), str), str)
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        "Passing 'buf' as a keyword argument to DataFrame.to_markdown is deprecated",
+        lower="3.2.0",
+        upper="4.0.0",
+    ):
+        check(assert_type(df.to_markdown(buf=None, mode="wt"), str), str)
     # index param was added in 1.1.0 https://pandas.pydata.org/docs/whatsnew/v1.1.0.html
     check(assert_type(df.to_markdown(index=False), str), str)
     path = tmp_path / str(uuid.uuid4())
@@ -3481,7 +3540,9 @@ def test_types_rename() -> None:
         assert_type(df.rename(columns=lambda s: s.upper()), pd.DataFrame), pd.DataFrame
     )
 
-    df_multiindex = pd.DataFrame(columns=[("a", 1), ("a", 2)])
+    df_multiindex = pd.DataFrame(
+        columns=pd.Index([("a", 1), ("a", 2)], tupleize_cols=False)
+    )
     check(
         assert_type(df_multiindex.rename(columns={(1, 2): ("b", "a")}), pd.DataFrame),
         pd.DataFrame,
@@ -4619,7 +4680,10 @@ def test_align() -> None:
     )
 
     with pytest_warns_bounded(
-        Pandas4Warning, "'int' is not supported as a fill value for str dtype. In"
+        Pandas4Warning,
+        "'int' is not supported as a fill value for str dtype. In",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         aligned_df0, aligned_s0 = df0.align(s0, axis="index", fill_value=0)
         check(assert_type(aligned_df0, pd.DataFrame), pd.DataFrame)
@@ -4719,6 +4783,8 @@ def test_convert_dtypes_convert_floating() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="convert_floating keyword in DataFrame.convert_dtypes is deprecated",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         dfn = df.convert_dtypes(convert_floating=False)
     check(assert_type(dfn, pd.DataFrame), pd.DataFrame)

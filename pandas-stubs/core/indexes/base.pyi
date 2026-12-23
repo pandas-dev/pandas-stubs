@@ -95,13 +95,21 @@ from pandas._typing import (
     ArrayLike,
     AxesData,
     Axis,
+    BuiltinBooleanDtypeArg,
+    BuiltinBytesDtypeArg,
+    BuiltinComplexDtypeArg,
     BuiltinFloatDtypeArg,
+    BuiltinIntDtypeArg,
+    BuiltinObjectDtypeArg,
+    BuiltinStrDtypeArg,
     CategoryDtypeArg,
     ComplexDtypeArg,
     DropKeep,
     Dtype,
     DtypeArg,
+    DTypeLike,
     DtypeObj,
+    GenericT,
     HashableT,
     IgnoreRaise,
     IndexReplaceValue,
@@ -112,11 +120,18 @@ from pandas._typing import (
     MaskType,
     NaPosition,
     NDArrayT,
+    NumpyBooleanDtypeArg,
+    NumpyBytesDtypeArg,
+    NumpyComplexDtypeArg,
     NumpyFloat16DtypeArg,
     NumpyFloatNot16DtypeArg,
+    NumpyIntDtypeArg,
     NumpyNotTimeDtypeArg,
+    NumpyObjectDtypeArg,
+    NumpyStrDtypeArg,
     NumpyTimedeltaDtypeArg,
     NumpyTimestampDtypeArg,
+    NumpyUIntDtypeArg,
     PandasFloatDtypeArg,
     PyArrowFloatDtypeArg,
     ReindexMethod,
@@ -125,13 +140,20 @@ from pandas._typing import (
     Scalar,
     SequenceNotStr,
     SliceType,
+    SupportsDType,
     TakeIndexer,
     TimedeltaDtypeArg,
     TimestampDtypeArg,
     UIntDtypeArg,
     np_1darray,
+    np_1darray_anyint,
     np_1darray_bool,
+    np_1darray_bytes,
+    np_1darray_complex,
+    np_1darray_float,
     np_1darray_intp,
+    np_1darray_object,
+    np_1darray_str,
     np_ndarray,
     np_ndarray_anyint,
     np_ndarray_bool,
@@ -1281,3 +1303,123 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
         /,
     ) -> Index[float]: ...
     def infer_objects(self, copy: bool = True) -> Self: ...
+    @overload
+    def to_numpy(
+        self: Index[Never],
+        dtype: DTypeLike | None = None,
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray: ...
+    @overload
+    def to_numpy(
+        self: Index[int],
+        dtype: None = None,
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray_anyint: ...
+    @overload
+    def to_numpy(
+        self: Index[float],
+        dtype: None = None,
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray_float: ...
+    @overload
+    def to_numpy(
+        self: Index[complex],
+        dtype: None = None,
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray_complex: ...
+    @overload
+    def to_numpy(
+        self: Index[bool],
+        dtype: None = None,
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray_bool: ...
+    @overload
+    def to_numpy(
+        self: Index[_str],
+        dtype: None = None,
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray_object: ...
+    @overload
+    def to_numpy(
+        self,
+        dtype: NumpyBooleanDtypeArg | BuiltinBooleanDtypeArg,
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray_bool: ...
+    @overload
+    def to_numpy(
+        self,
+        dtype: NumpyIntDtypeArg | NumpyUIntDtypeArg | BuiltinIntDtypeArg,
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray_anyint: ...
+    @overload
+    def to_numpy(
+        self,
+        dtype: NumpyFloat16DtypeArg | NumpyFloatNot16DtypeArg | BuiltinFloatDtypeArg,
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray_float: ...
+    @overload
+    def to_numpy(
+        self,
+        dtype: NumpyComplexDtypeArg | BuiltinComplexDtypeArg,
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray_complex: ...
+    @overload
+    def to_numpy(
+        self,
+        dtype: NumpyStrDtypeArg | BuiltinStrDtypeArg,
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray_str: ...
+    @overload
+    def to_numpy(
+        self,
+        dtype: NumpyBytesDtypeArg | BuiltinBytesDtypeArg,
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray_bytes: ...
+    @overload
+    def to_numpy(  # pyright: ignore[reportOverlappingOverload]
+        self,
+        dtype: np.dtype[GenericT] | SupportsDType[GenericT] | type[GenericT],
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray[GenericT]: ...
+    @overload
+    def to_numpy(
+        self,
+        dtype: NumpyObjectDtypeArg | BuiltinObjectDtypeArg,
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray_object: ...
+    @overload
+    def to_numpy(
+        self,
+        dtype: DTypeLike | None = None,
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray: ...

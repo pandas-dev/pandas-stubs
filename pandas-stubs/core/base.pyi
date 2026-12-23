@@ -20,12 +20,8 @@ from pandas._typing import (
     S1,
     AxisIndex,
     DropKeep,
-    DTypeLike,
-    GenericT,
-    GenericT_co,
     ListLike,
     Scalar,
-    SupportsDType,
     np_1darray,
     np_1darray_intp,
 )
@@ -34,7 +30,7 @@ T_INTERVAL_NP = TypeVar("T_INTERVAL_NP", bound=np.bytes_ | np.str_)
 
 class PandasObject(DirNamesMixin): ...
 
-class IndexOpsMixin(OpsMixin, Generic[S1, GenericT_co]):
+class IndexOpsMixin(OpsMixin, Generic[S1]):
     __array_priority__: int = ...
     @property
     def T(self) -> Self: ...
@@ -48,30 +44,6 @@ class IndexOpsMixin(OpsMixin, Generic[S1, GenericT_co]):
     @property
     def size(self) -> int: ...
     array = ArrayDescriptor()
-    @overload
-    def to_numpy(
-        self,
-        dtype: None = None,
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray[GenericT_co]: ...
-    @overload
-    def to_numpy(
-        self,
-        dtype: np.dtype[GenericT] | SupportsDType[GenericT] | type[GenericT],
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray[GenericT]: ...
-    @overload
-    def to_numpy(
-        self,
-        dtype: DTypeLike,
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray: ...
     @property
     def empty(self) -> bool: ...
     def max(

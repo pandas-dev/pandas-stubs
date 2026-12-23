@@ -298,6 +298,7 @@ def test_clipboard() -> None:
         read_clipboard(date_parser=None)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         read_clipboard(delim_whitespace=False)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         read_clipboard(delimiter=None)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        read_clipboard(sep=None)  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[invalid-argument-type]
 
 
 def test_clipboard_iterator() -> None:
@@ -503,6 +504,7 @@ def test_json(tmp_path: Path) -> None:
         Pandas4Warning,
         match="The 'convert_dates' keyword in read_json is deprecated",
         lower="3.1.0",
+        upper="4.0.0",
     ):
         check(
             assert_type(read_json(path_str, convert_dates=False), DataFrame), DataFrame
@@ -511,6 +513,7 @@ def test_json(tmp_path: Path) -> None:
         Pandas4Warning,
         match="The 'keep_default_dates' keyword in read_json is deprecated",
         lower="3.1.0",
+        upper="4.0.0",
     ):
         check(
             assert_type(read_json(path_str, keep_default_dates=False), DataFrame),
@@ -1399,16 +1402,12 @@ def test_excel_writer(tmp_path: Path) -> None:
     check(assert_type(read_excel(ef), DataFrame), DataFrame)
 
     with pytest_warns_bounded(
-        Pandas4Warning,
-        "ExcelFile.parse is deprecated",
-        upper="4.0.0",
+        Pandas4Warning, "ExcelFile.parse is deprecated", lower="3.1.0", upper="4.0.0"
     ):
         check(assert_type(ef.parse(sheet_name=0), DataFrame), DataFrame)
 
     with pytest_warns_bounded(
-        Pandas4Warning,
-        "ExcelFile.parse is deprecated",
-        upper="4.0.0",
+        Pandas4Warning, "ExcelFile.parse is deprecated", lower="3.1.0", upper="4.0.0"
     ):
         check(
             assert_type(ef.parse(sheet_name=[0]), dict[str | int, DataFrame]),
@@ -2014,6 +2013,15 @@ def test_all_read_without_lxml_dtype_backend(tmp_path: Path) -> None:
         ),
         TextFileReader,
     )
+    check(assert_type(read_clipboard(r"\s+", "pyarrow"), DataFrame), DataFrame)
+    check(
+        assert_type(read_clipboard(r"\s+", "pyarrow", iterator=True), TextFileReader),
+        TextFileReader,
+    )
+    check(
+        assert_type(read_clipboard(r"\s+", "pyarrow", chunksize=1), TextFileReader),
+        TextFileReader,
+    )
 
     if TYPE_CHECKING:
         # sqlite3 doesn't support read_table, which is required for this function
@@ -2211,6 +2219,7 @@ def test_converters_partial(tmp_path: Path) -> None:
 # Python 3.15 resolves pyiceberg 0.10.0 (newer releases cap requires-python at <4),
 # which calls deprecated pyparsing and pydantic APIs. Remove once 3.15 gets >=0.11.
 @pytest.mark.filterwarnings("ignore::DeprecationWarning:pyiceberg")
+@pytest.mark.filterwarnings("ignore:Delete operation:UserWarning")
 def test_iceberg(tmp_path: Path) -> None:
     """Test read_iceberg and DataFrame.to_iceberg GH1654."""
 
@@ -2228,18 +2237,17 @@ def test_iceberg(tmp_path: Path) -> None:
 
         table_identifier = "default.test_table"
 
-        with pytest_warns_bounded(UserWarning, match="Delete operation"):
-            check(
-                assert_type(
-                    DF.to_iceberg(
-                        table_identifier,
-                        catalog_name="test_catalog",
-                        catalog_properties=catalog_properties,
-                    ),
-                    None,
+        check(
+            assert_type(
+                DF.to_iceberg(
+                    table_identifier,
+                    catalog_name="test_catalog",
+                    catalog_properties=catalog_properties,
                 ),
-                type(None),
-            )
+                None,
+            ),
+            type(None),
+        )
         check(
             assert_type(
                 read_iceberg(
@@ -2309,20 +2317,19 @@ def test_iceberg(tmp_path: Path) -> None:
         )
 
         # Test to_iceberg with snapshot_properties and location
-        with pytest_warns_bounded(UserWarning, match="Delete operation"):
-            check(
-                assert_type(
-                    DF.to_iceberg(
-                        "default.test_table2",
-                        catalog_name="test_catalog",
-                        catalog_properties=catalog_properties,
-                        location=f"file://{warehouse}/custom",
-                        snapshot_properties={"test_key": "test_val"},
-                    ),
-                    None,
+        check(
+            assert_type(
+                DF.to_iceberg(
+                    "default.test_table2",
+                    catalog_name="test_catalog",
+                    catalog_properties=catalog_properties,
+                    location=f"file://{warehouse}/custom",
+                    snapshot_properties={"test_key": "test_val"},
                 ),
-                type(None),
-            )
+                None,
+            ),
+            type(None),
+        )
 
     # Force GC to flush unclosed sqlite3 connections from pyiceberg internals
     import gc

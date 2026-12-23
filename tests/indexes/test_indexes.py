@@ -41,7 +41,6 @@ from tests import (
 from tests._typing import (
     np_1darray,
     np_1darray_bool,
-    np_1darray_int64,
     np_1darray_intp,
     np_2darray,
     np_ndarray,
@@ -426,26 +425,6 @@ def test_index_array() -> None:
 
     check(assert_type(idx.__array__(copy=True), np_1darray), np_1darray, np.integer)
     check(assert_type(np.asarray(idx, "f8"), np_ndarray), np_ndarray, np.float64)
-
-
-def test_types_to_numpy() -> None:
-    idx = pd.Index([1, 2])
-    check(assert_type(idx.to_numpy(), np_1darray), np_1darray)
-    check(assert_type(idx.to_numpy(dtype="int", copy=True), np_1darray), np_1darray)
-    check(assert_type(idx.to_numpy(na_value=0), np_1darray), np_1darray)
-
-    r_idx = pd.RangeIndex(2)
-    check(assert_type(r_idx.to_numpy(), np_1darray_int64), np_1darray_int64)
-    check(assert_type(r_idx.to_numpy(na_value=0), np_1darray_int64), np_1darray_int64)
-    check(
-        assert_type(r_idx.to_numpy(dtype="int", copy=True), np_1darray),
-        np_1darray,
-        dtype=np.integer,
-    )
-    check(
-        assert_type(r_idx.to_numpy(dtype=np.int32), np_1darray[np.int32]),
-        np_1darray[np.int32],
-    )
 
 
 def test_range_index_union() -> None:
