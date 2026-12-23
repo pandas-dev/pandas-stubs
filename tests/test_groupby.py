@@ -1383,3 +1383,9 @@ def test_groupby_indices() -> None:
             assert_type(positions, Index | np_1darray_int64 | list[int]),
             np_1darray_int64,
         )
+
+
+def test_series_groupby_describe() -> None:
+    check(assert_type(GB_S.describe(), DataFrame), DataFrame)
+    check(assert_type(GB_S.describe([0.25, 0.5, 0.75]), DataFrame), DataFrame)
+    check(assert_type(GB_S.describe(percentiles=[0.5]), DataFrame), DataFrame)
