@@ -112,6 +112,7 @@ def test_types_dot() -> None:
     check(assert_type([1, 2] @ df1, pd.Series), pd.Series)
     check(assert_type(df1.__rmatmul__(np.eye(2)), pd.DataFrame), pd.DataFrame)
     check(assert_type(df1.__rmatmul__(np.ones(2)), pd.Series), pd.Series)
+    check(assert_type(df1.__rmatmul__(s1[:2]), pd.Series), pd.Series)
     check(assert_type(df1.dot(s1), pd.Series), pd.Series)
 
     # pyrefly / ty infer `Unknown` and zuban infers `Any` (pyrefly-org/pyrefly#4910, astral-sh/ty#665)
