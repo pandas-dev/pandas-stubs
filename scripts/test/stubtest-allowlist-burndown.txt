@@ -247,9 +247,6 @@ pandas.core.groupby.groupby.ResamplerGroupBy
 pandas.core.groupby.grouper.Grouper.__init__
 pandas.core.groupby.indexing.GroupByNthSelector.__init__
 pandas.core.groupby.ops.DataSplitter.__init__
-pandas.core.indexers.objects.BaseIndexer.get_window_bounds
-pandas.core.indexers.objects.FixedForwardWindowIndexer.get_window_bounds
-pandas.core.indexers.objects.VariableOffsetWindowIndexer.get_window_bounds
 pandas.core.indexes.accessors.CombinedDatetimelikeProperties.__new__
 pandas.core.indexes.accessors.Properties.__init__
 pandas.core.indexes.base.Index.__bool__
