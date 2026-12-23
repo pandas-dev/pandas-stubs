@@ -175,3 +175,103 @@ def test_relops_invalid_pd_index(left: pd.Series[str]) -> None:
         left.le(index)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         left.gt(index)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         left.ge(index)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+
+
+def test_relops_fill_value(left: pd.Series[str]) -> None:
+    """Test fill_value for string Series comparison methods (GH 1797)."""
+    s_str = pd.Series(["a", "b"], dtype="string")
+    other_str = pd.Series(["a", "c"], index=[0, 2], dtype="string")
+    other = pd.Series(["1", "4", "3"], index=[0, 1, 3])
+    arr = np.array(["a", "b", "c"], dtype=np.str_)
+
+    check(
+        assert_type(s_str.eq(other_str, fill_value="a"), "pd.Series[bool]"),
+        pd.Series,
+        bool,
+    )
+    check(
+        assert_type(s_str.eq(other_str, fill_value=pd.NA), "pd.Series[bool]"),
+        pd.Series,
+        bool,
+    )
+    check(
+        assert_type(s_str.eq(other_str, fill_value=None), "pd.Series[bool]"),
+        pd.Series,
+        bool,
+    )
+    check(
+        assert_type(s_str.ne(other_str, fill_value="a"), "pd.Series[bool]"),
+        pd.Series,
+        bool,
+    )
+    check(
+        assert_type(s_str.ne(other_str, fill_value=pd.NA), "pd.Series[bool]"),
+        pd.Series,
+        bool,
+    )
+    check(
+        assert_type(s_str.ne(other_str, fill_value=None), "pd.Series[bool]"),
+        pd.Series,
+        bool,
+    )
+
+    check(
+        assert_type(left.lt(other, fill_value="0"), "pd.Series[bool]"),
+        pd.Series,
+        np.bool_,
+    )
+    check(
+        assert_type(left.le(other, fill_value="0"), "pd.Series[bool]"),
+        pd.Series,
+        np.bool_,
+    )
+    check(
+        assert_type(left.gt(other, fill_value="0"), "pd.Series[bool]"),
+        pd.Series,
+        np.bool_,
+    )
+    check(
+        assert_type(left.ge(other, fill_value="0"), "pd.Series[bool]"),
+        pd.Series,
+        np.bool_,
+    )
+    check(
+        assert_type(left.lt(other, fill_value=pd.NA), "pd.Series[bool]"),
+        pd.Series,
+        np.bool_,
+    )
+    check(
+        assert_type(left.le(other, fill_value=None), "pd.Series[bool]"),
+        pd.Series,
+        np.bool_,
+    )
+    check(
+        assert_type(left.lt(arr, fill_value="0"), "pd.Series[bool]"),
+        pd.Series,
+        np.bool_,
+    )
+    check(
+        assert_type(left.le(arr, fill_value="0"), "pd.Series[bool]"),
+        pd.Series,
+        np.bool_,
+    )
+    check(
+        assert_type(left.gt(arr, fill_value="0"), "pd.Series[bool]"),
+        pd.Series,
+        np.bool_,
+    )
+    check(
+        assert_type(left.ge(arr, fill_value="0"), "pd.Series[bool]"),
+        pd.Series,
+        np.bool_,
+    )
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        s_str.eq(other_str, fill_value=1)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        s_str.eq(other_str, fill_value=1.5)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        s_str.eq(other_str, fill_value=True)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        s_str.ne(other_str, fill_value=1)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        left.lt(other, fill_value=1)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        left.le(other, fill_value=1.5)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        left.gt(other, fill_value=True)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        left.ge(other, fill_value=1)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
