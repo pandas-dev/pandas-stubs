@@ -168,3 +168,20 @@ def test_add_pd_series(left: "pd.Series[str]") -> None:
     if TYPE_CHECKING_INVALID_USAGE:
         left.radd(i)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType, reportCallIssue] # pyrefly: ignore[no-matching-overload]
     check(assert_type(left.radd(r0), "pd.Series[str]"), pd.Series, str)
+
+
+def test_add_fill_value() -> None:
+    """Test fill_value for string Series add and radd (GH 1797)."""
+    s = pd.Series(["a", "b"], dtype="string")
+    other = pd.Series(["c", "d"], index=[0, 2], dtype="string")
+
+    check(assert_type(s.add(other, fill_value="x"), "pd.Series[str]"), pd.Series, str)
+    check(assert_type(s.add(other, fill_value=pd.NA), "pd.Series[str]"), pd.Series)
+    check(assert_type(s.add(other, fill_value=None), "pd.Series[str]"), pd.Series)
+    check(assert_type(s.radd(other, fill_value="x"), "pd.Series[str]"), pd.Series, str)
+    check(assert_type(s.radd(other, fill_value=pd.NA), "pd.Series[str]"), pd.Series)
+    check(assert_type(s.radd(other, fill_value=None), "pd.Series[str]"), pd.Series)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        s.add(other, fill_value=1)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
+        s.radd(other, fill_value=1.5)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
