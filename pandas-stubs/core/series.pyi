@@ -1721,6 +1721,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def reindex(
         self,
         index: Axes | None = None,
+        *,
         method: ReindexMethod | None = None,
         level: int | _str | None = None,
         fill_value: Scalar | None = None,
