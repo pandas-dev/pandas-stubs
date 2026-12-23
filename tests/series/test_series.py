@@ -273,10 +273,40 @@ def test_types_filter() -> None:
     check(assert_type(s.filter(items=["cow"]), "pd.Series[int]"), pd.Series, np.integer)
     check(assert_type(s.filter(regex="co.*"), "pd.Series[int]"), pd.Series, np.integer)
     check(assert_type(s.filter(like="al"), "pd.Series[int]"), pd.Series, np.integer)
-    result = assert_type(
-        s.filter(cond=lambda values: values > 2, na="raise"), "pd.Series[int]"
+    check(
+        assert_type(s.filter(lambda values: values > 2), "pd.Series[int]"),
+        pd.Series,
+        np.integer,
     )
-    assert result.equals(s.iloc[2:])
+    check(assert_type(s.filter(cond=s > 2), "pd.Series[int]"), pd.Series, np.integer)
+    bools = [True, False, True, False]
+    check(assert_type(s.filter(cond=bools), "pd.Series[int]"), pd.Series, np.integer)
+    check(
+        assert_type(s.filter(cond=np.array(bools)), "pd.Series[int]"),
+        pd.Series,
+        np.integer,
+    )
+    check(
+        assert_type(s.filter(cond=pd.Index(bools)), "pd.Series[int]"),
+        pd.Series,
+        np.integer,
+    )
+    mask = pd.array([True, None, True, False], dtype="boolean")
+    check(
+        assert_type(s.filter(cond=mask, na=True), "pd.Series[int]"),
+        pd.Series,
+        np.integer,
+    )
+    check(
+        assert_type(
+            s.filter(cond=lambda values: values > 2, na="raise"), "pd.Series[int]"
+        ),
+        pd.Series,
+        np.integer,
+    )
+    if TYPE_CHECKING_INVALID_USAGE:
+        s.filter(pd.col("a") > 1)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        s.filter(cond=pd.col("a") > 1)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
 
 def test_types_setting() -> None:

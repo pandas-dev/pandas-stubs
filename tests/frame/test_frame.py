@@ -898,17 +898,33 @@ def test_types_filter() -> None:
     check(assert_type(df.filter(items=["col1"]), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.filter(regex="co.*"), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.filter(like="1"), pd.DataFrame), pd.DataFrame)
-    rows = assert_type(df.filter(pd.col("col1") > 1), pd.DataFrame)
-    assert rows.equals(df.iloc[[1]])
-    columns = assert_type(df.filter(cond=[False, True], axis=1), pd.DataFrame)
-    assert columns.equals(df[["col2"]])
+    check(assert_type(df.filter(pd.col("col1") > 1), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.filter(lambda d: d["col1"] > 1), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.filter(cond=pd.col("col1") > 1), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.filter(cond=df["col1"] > 1), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(df.filter(cond=np.array([True, False])), pd.DataFrame), pd.DataFrame
+    )
+    check(
+        assert_type(df.filter(cond=[False, True], axis=1), pd.DataFrame), pd.DataFrame
+    )
+    check(
+        assert_type(df.filter(cond=pd.Index([True, False]), axis=1), pd.DataFrame),
+        pd.DataFrame,
+    )
     mask = pd.array([True, None], dtype="boolean")
-    assert df.filter(cond=mask, na=True).equals(df)
+    check(assert_type(df.filter(cond=mask, na=True), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(df.filter(cond=lambda d: d["col1"] > 1, na="raise"), pd.DataFrame),
+        pd.DataFrame,
+    )
     # GH964 Docs state `items` is `list-like`
     check(
         assert_type(df.filter(items=("col2", "col2", 1, (4,))), pd.DataFrame),
         pd.DataFrame,
     )
+    if TYPE_CHECKING_INVALID_USAGE:
+        df.filter(cond=mask, na="ignore")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
 
 def test_types_setting() -> None:

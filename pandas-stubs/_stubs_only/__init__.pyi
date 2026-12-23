@@ -23,6 +23,7 @@ from typing import (
 
 import numpy as np
 from pandas.core.arrays import ExtensionArray
+from pandas.core.arrays.boolean import BooleanArray
 from pandas.core.arrays.datetimes import DatetimeArray
 from pandas.core.arrays.floating import FloatingArray
 from pandas.core.arrays.integer import IntegerArray
@@ -42,6 +43,7 @@ from pandas._typing import (
     S2,
     Just,
     Label,
+    MaskType,
     ScalarT,
     ShapeT,
     np_ndarray,
@@ -55,6 +57,8 @@ from pandas._typing import (
 
 T_co = TypeVar("T_co", covariant=True)
 T_contra = TypeVar("T_contra", contravariant=True)
+
+FilterMask: TypeAlias = MaskType | Index[bool] | BooleanArray
 
 PivotAggCallable: TypeAlias = Callable[[Series], ScalarT]
 PivotAggFunc: TypeAlias = (

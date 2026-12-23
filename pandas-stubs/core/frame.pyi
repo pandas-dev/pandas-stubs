@@ -44,6 +44,7 @@ from pandas import (
     Timestamp,
 )
 from pandas._stubs_only import (
+    FilterMask,
     Orderables,
     PivotAggFuncTypes,
     PivotTableColumnsTypes,
@@ -116,7 +117,6 @@ from pandas._typing import (
     ExtScalarOrNA,
     FilePath,
     FillnaOptions,
-    FilterMask,
     FloatFormatType,
     FormattersType,
     Frequency,
