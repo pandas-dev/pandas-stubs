@@ -52,16 +52,14 @@ _Ambiguous: TypeAlias = bool | Literal["raise", "NaT"]
 TimeZones: TypeAlias = str | _tzinfo | int | None
 
 class Timestamp(datetime, SupportsIndex):
-    # invalid-mutable-override is only enabled by ty_all.
-    # TODO: reduce the double unused-ignore-comment when astral-sh/ty#2681 is resolved
-    min: ClassVar[  # pyright: ignore[reportIncompatibleVariableOverride] # ty: ignore[incompatible-mutable-override,unused-ignore-comment,unused-ignore-comment]
+    min: ClassVar[  # pyright: ignore[reportIncompatibleVariableOverride] # ty: ignore[incompatible-mutable-override]
         Timestamp
     ]
-    max: ClassVar[  # pyright: ignore[reportIncompatibleVariableOverride] # ty: ignore[incompatible-mutable-override,unused-ignore-comment,unused-ignore-comment]
+    max: ClassVar[  # pyright: ignore[reportIncompatibleVariableOverride] # ty: ignore[incompatible-mutable-override]
         Timestamp
     ]
 
-    resolution: ClassVar[  # pyright: ignore[reportIncompatibleVariableOverride] # ty: ignore[incompatible-mutable-override,unused-ignore-comment,unused-ignore-comment]
+    resolution: ClassVar[  # pyright: ignore[reportIncompatibleVariableOverride] # ty: ignore[incompatible-mutable-override]
         Timedelta
     ]
     value: int
@@ -217,7 +215,7 @@ class Timestamp(datetime, SupportsIndex):
     @override
     def ctime(self) -> str: ...
     @override
-    def isoformat(  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-method-override]
+    def isoformat(  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override]
         self,
         sep: str = "T",
         timespec: Literal[

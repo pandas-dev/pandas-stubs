@@ -14,5 +14,5 @@ def read_feather(
     columns: list[HashableT] | None = None,
     use_threads: bool = True,
     storage_options: StorageOptions = None,
-    dtype_backend: DtypeBackend | NoDefault = "numpy_nullable",
+    dtype_backend: DtypeBackend | NoDefault = ...,
 ) -> DataFrame: ...

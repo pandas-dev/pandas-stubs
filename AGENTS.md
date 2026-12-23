@@ -22,6 +22,11 @@ The `pandas-stubs` project is introduced in `README.md`.
 - Before changing an existing stub, confirm the API is listed there. If it is not, do not change the stub: draft the issue text for pandas-dev/pandas in chat, let the user open it, and add its link to the PR body.
 - When a reviewer asks for an issue, draft it the same way. Never act on pandas-dev/pandas yourself.
 
+## Issues and Discussions
+
+- Follow "Issues and discussions" in `docs/README.md`.
+- Never draft a comment that asks whether someone is working on an issue, announces a plan nobody asked for, or restates the issue. Draft only comments that carry a reproducer, a measurement, or a PR link, and let the user post them. The user claims issues with `/take`.
+
 ## Citation & Reference Formatting Rules (Important)
 
 When generating documentation or writing PR descriptions, format all GitHub references as plain text so that GitHub renders them as native autolinks.
@@ -41,13 +46,13 @@ When generating documentation or writing PR descriptions, format all GitHub refe
   - PERF: Performance improvement
   - TYP: Type annotations
   - CLN: Code cleanup
-- **PR descriptions**: follow the template; keep the visible text succinct (usually a few sentences). PRs resolving an existing issue should include a link to it in the description.
+- **PR descriptions**: follow the template; keep the visible text succinct (usually a few sentences).
 - **PR body — concise for humans, comprehensive for agents**:
   - Humans read the rendered page: lead with a concise summary, checklist, and links.
-  - AI agents read the raw body and can consume far more detail than a human reviewer wants to scroll through. Put a comprehensive implementation record at the bottom of the body inside a `<details><summary>AI Implementation Plan</summary>` block: motivation, experiments and attempts (including failures), caveats, outcome, out-of-scope items, and a to-do list. This information lives in a developer's head; an AI agent can write it down cheaply, and later agents (e.g. pandas-dev/pandas-stubs#1926 sub-PRs) can pick it up without re-deriving it.
+  - AI agents read the raw body and can consume far more detail than a human reviewer wants to scroll through. Put a comprehensive implementation record at the bottom of the body inside a `<details><summary>AI Implementation Plan</summary>` block: motivation, experiments and attempts (including failures), caveats, outcome, out-of-scope items, and a to-do list, so later agents can pick it up without re-deriving it.
   - Rules: never put machine-only detail in the visible text; never hide information a human reviewer needs. The `<details>` block stays visible when expanded, so both audiences keep full access.
 - **Keep the PR in sync with its code**: after every push, re-read the title, the visible summary, the template checkboxes, and the `<details><summary>AI Implementation Plan</summary>` block. Update the current-state parts (summary, outcome, to-do, checkboxes) and append new attempts to the history; never erase recorded failed attempts.
-- **After a review round**: follow "After a review round" in `docs/README.md`. If your branch conflicts with `main`, merge the latest `main` of pandas-dev/pandas-stubs into it and push; once review has started, merge rather than rebase. Then wait for green CI and re-request review from each reviewer whose comments you addressed. If your tool cannot re-request, tell the user to do it.
+- **After a review round**: follow "After a review round" in `docs/README.md`. Never resolve a human reviewer's thread, even through the API (`resolveReviewThread`). If your tool cannot re-request review, tell the user to do it.
 - **Commit messages**: do not add summaries or additional comments to individual commits. The single PR description is sufficient.
 - **Commit signatures**: When AI generates commits, add a `Co-authored-by:` trailer naming the actual model or tool. This applies to any AI-written code, including commits you make yourself. Use the address the provider or GitHub uses, as in these examples:
   - `Co-authored-by: claude-opus-5-5 <noreply@anthropic.com>`
@@ -66,11 +71,9 @@ When generating documentation or writing PR descriptions, format all GitHub refe
 - Add tests for behavioral changes.
 - If new code is clear from naming and references, do not add detailed comments. Keep code self-documenting.
 
-## Testing Philosophy: Static Type Checking Focus (The 4-Checker Paradigm)
+## Testing Philosophy: Static Type Checking Focus (The Multi-Checker Paradigm)
 
-This project prioritizes **static type checking** over runtime error testing and enforces a 4-checker CI pipeline: `mypy`, `pyright`, `pyrefly`, and `ty`. `zuban` is being added gradually (see the note on `zuban` below).
-
-When designing stubs and tests:
+This project prioritizes **static type checking** over runtime error testing and enforces a multi-checker CI pipeline: `mypy`, `pyright` and `pyrefly` check every file; `ty` and `zuban` skip the files in their exclude lists (see `docs/philosophy.md`).
 
 ### Invalid Usage Testing Pattern
 
@@ -93,11 +96,12 @@ if TYPE_CHECKING_INVALID_USAGE:
 Arithmetic operators that return `Never` do not stop type checkers from checking the rest of the scope, so assert the return type directly without an uncalled-function wrapper (tested in `tests/indexes/test_floordiv.py`):
 
 ```python
-from tests import TYPE_CHECKING_INVALID_USAGE
 from typing import Never, assert_type
 
 import numpy as np
 import pandas as pd
+
+from tests import TYPE_CHECKING_INVALID_USAGE
 
 left_i = pd.MultiIndex.from_arrays([[1, 2, 3]]).levels[0]  # pd.Index[int]
 c = np.array([1.1j, 2.2j, 4.1j], np.complex128)
@@ -107,47 +111,15 @@ if TYPE_CHECKING_INVALID_USAGE:
 
 **Why:** The goal is to catch errors at **type-check time**, not runtime. The `TYPE_CHECKING_INVALID_USAGE` guard (which is `False` at runtime) prevents runtime execution while `assert_type(expr, Never)` verifies the stub really returns `Never` — no ignore comments needed.
 
-**Example 3: Guarding `Never`-returning calls with an uncalled function**
-Some `Never`-returning calls make everything after them unreachable, so type checkers stop checking the rest of the block. Confine such an assertion to an uncalled function (tested in `tests/indexes/test_indexes.py`):
+**Example 3**: a `Never`-returning call that makes the rest of the block unreachable goes in an uncalled function, as shown in "Testing the Type Stubs" in `docs/philosophy.md`. When in doubt, the wrapper is always safe.
 
-```python
-def test_multiindex_from_product_forbid_strings() -> None:
-    """Test that passing strings directly to `MultiIndex.from_product` is forbidden."""
-    if TYPE_CHECKING_INVALID_USAGE:
+**Note on `ty`**: Report `ty` bugs to astral-sh/ty, as for `mypy`, `pyright` and `pyrefly`.
 
-        def _0() -> None:  # pyright: ignore[reportUnusedFunction]
-            assert_type(pd.MultiIndex.from_product(["12", "34"]), Never)
-```
-
-`# pyright: ignore[reportUnusedFunction]` silences pyright's unused-function diagnostic. When in doubt, the wrapper is always safe.
-
-**Note on `ty`**: `ty` is being gradually integrated into `pandas-stubs`, fully parallel with the other three type checkers. It is currently in beta; we actively report bugs to `astral-sh/ty` (and similarly to `mypy`, `pyright`, and `pyrefly`).
-
-**Note on `zuban`**: `zuban` runs in CI on every file not listed in `[tool.zuban] exclude` in `pyproject.toml`; remove a file's entry once `zuban` passes on it. `zuban` also honours `# type: ignore[<code>]`, so a line ignored for mypy with the same code is hidden from `zuban` too. When only `zuban` reports an error, append `# zuban: ignore[<code>]` at the end of the ignore chain. `zuban` does not report unused ignores (zubanls/zuban#300).
-
-### Do NOT use pytest.raises for type checking
-
-**Incorrect pattern:**
-
-```python
-with pytest.raises(TypeError):
-    s1 + s2  # adding two timestamps
-```
-
-**Correct pattern:**
-
-```python
-import pandas as pd
-
-s1 = pd.Series([pd.Timestamp("2000-01-01")])
-s2 = pd.Series([pd.Timestamp("2000-01-02")])
-if TYPE_CHECKING_INVALID_USAGE:
-    _0 = s1 + s2  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-```
+**Note on `zuban`**: Never draft issues or comments for zubanls/zuban: its maintainer does not accept LLM-written text. Give the user a minimal reproducer.
 
 ### Avoiding ruff useless-comparison warnings
 
-When testing operations, assign the result to a dummy variable (e.g., `_0`, `_1`, etc.) to avoid [ruff's useless-comparison rule](https://docs.astral.sh/ruff/rules/useless-comparison/):
+When testing operations, assign the result to a dummy variable (e.g., `_0`, `_1`, etc.) to avoid [ruff's useless-comparison rule](https://docs.astral.sh/ruff/rules/useless-comparison/) (tested in `tests/scalars/test_scalars.py`):
 
 ```python
 import datetime as dt
@@ -163,14 +135,14 @@ This applies to any expression that would trigger warnings about unused results 
 
 ### Version-conditional runtime warnings
 
-Use the `pytest_warns_bounded` / `pytest_warns_conditioned` helpers from `tests/__init__.py` when a runtime warning only exists in a certain pandas (or Python) version range, so tests pass on all supported versions (pandas-dev/pandas-stubs#1927, pandas-dev/pandas-stubs#1802):
+Use the `pytest_warns_bounded` helper from `tests/__init__.py` when a runtime warning only exists in a certain pandas (or Python) version range, so tests pass on all supported versions (pandas-dev/pandas-stubs#1927, pandas-dev/pandas-stubs#1802):
 
 ```python
-with pytest_warns_bounded(UserWarning, match="foo", lower="1.2.99", upper="1.5.99"):
+with pytest_warns_bounded(Pandas4Warning, match="foo", lower="3.1.0", upper="4.0.0"):
     ...
 ```
 
-See `docs/philosophy.md` sections "Testing the Type Stubs" and "Narrow vs. Wide Arguments" for full details.
+`lower` is the first release that emits the warning (inclusive), `upper` the release that removes it (exclusive, `"4.0.0"` for `Pandas4Warning`).
 
 For a deprecated method, also add `@deprecated` (see `docs/philosophy.md`, "Deprecated methods").
 
@@ -185,6 +157,6 @@ poetry run poe stubtest
 
 All checks must pass before submitting changes. These commands verify:
 
-- Type stubs are correctly annotated (`mypy`, `pyright`, `pyrefly`, `ty`)
+- Type stubs are correctly annotated (`mypy`, `pyright`, `pyrefly`, `ty`, `zuban`)
 - Tests execute successfully at runtime (`pytest`)
 - Stubs match the pandas runtime, and no allowlist entry is stale (`stubtest`). `test_all` does not run it. Run it on Python 3.15, as CI does: the burn-down allowlist is pinned to that version. When a stub change fixes a mismatch, delete its entry from `scripts/test/stubtest-allowlist-burndown.txt`.

@@ -142,6 +142,7 @@ Scalar: TypeAlias = ScalarNoComplex | complex | np.complexfloating
 ScalarOrNA: TypeAlias = Scalar | NAType | NaTType | None
 ExtScalar: TypeAlias = Scalar | np.bool_ | Period | Interval
 ExtScalarOrNA: TypeAlias = ExtScalar | NAType | NaTType | None
+ExtScalarT = TypeVar("ExtScalarT", bound=ExtScalar, default=ExtScalar)
 IntStrT = TypeVar("IntStrT", int, str)
 
 # timestamp and timedelta convertible types
@@ -643,18 +644,16 @@ RollingOnlyAggName: TypeAlias = Literal[
     "sem",
     "skew",
 ]
-# Scalar `func` for Rolling/Expanding.aggregate. Weighted Window inherits it
-# but only has sum/mean/var/std.
-WindowAggFuncTypeBase: TypeAlias = (
-    Callable[P, Any] | EWMAggName | RollingOnlyAggName | np.ufunc
-)
+# Scalar name or ufunc for Rolling/Expanding.aggregate; a callable has its own
+# `aggregate` overload. Weighted Window inherits it but only has sum/mean/var/std.
+WindowAggFuncTypeBase: TypeAlias = EWMAggName | RollingOnlyAggName | np.ufunc
 # List/dict elements stay open `str` so stored variables still match;
 # SequenceNotStr keeps a bare `str` out of the list branch.
 WindowAggFuncTypeSeriesToFrame: TypeAlias = (
     SequenceNotStr[AggFuncTypeBase[P]] | AggFuncTypeDictSeries[HashableT, P]
 )
 WindowAggFuncTypeFrame: TypeAlias = (
-    WindowAggFuncTypeBase[P]
+    WindowAggFuncTypeBase
     | SequenceNotStr[AggFuncTypeBase[P]]
     | AggFuncTypeDictFrame[HashableT, P]
 )
@@ -1045,7 +1044,7 @@ if TYPE_CHECKING:
 
 T_INT = TypeVar("T_INT", bound=int)
 T_COMPLEX = TypeVar("T_COMPLEX", bound=complex)
-SeriesDTypeNoStrDateTime: TypeAlias = (
+SeriesDTypeNoStrDateTimePeriod: TypeAlias = (
     bytes
     | bool
     | int
@@ -1053,14 +1052,15 @@ SeriesDTypeNoStrDateTime: TypeAlias = (
     | complex
     | NpDtypeNoStr
     | ExtensionDtype
-    | Period
     | Interval
     | CategoricalDtype
     | BaseOffset
 )
-SeriesDTypeNoDateTime: TypeAlias = (
-    str | SeriesDTypeNoStrDateTime | type[str] | list[str]
+SeriesDTypeNoStrDateTime: TypeAlias = SeriesDTypeNoStrDateTimePeriod | Period
+SeriesDTypeNoDateTimePeriod: TypeAlias = (
+    str | SeriesDTypeNoStrDateTimePeriod | type[str] | list[str]
 )
+SeriesDTypeNoDateTime: TypeAlias = SeriesDTypeNoDateTimePeriod | Period
 SeriesDType: TypeAlias = (
     SeriesDTypeNoDateTime
     | datetime.date
@@ -1076,6 +1076,7 @@ S2_contra = TypeVar("S2_contra", bound=SeriesDType, contravariant=True)
 S2_NDT_contra = TypeVar(
     "S2_NDT_contra", bound=SeriesDTypeNoDateTime, contravariant=True
 )
+S2_NDTP = TypeVar("S2_NDTP", bound=SeriesDTypeNoDateTimePeriod)
 S2_NSDT = TypeVar("S2_NSDT", bound=SeriesDTypeNoStrDateTime)
 S3 = TypeVar("S3", bound=SeriesDType)
 

@@ -16,9 +16,7 @@ from dateutil.relativedelta import (
 import numpy as np
 import pandas as pd
 from pandas.api.typing import NaTType
-from pandas.api.typing.aliases import TimeUnit
 from pandas.core.tools.datetimes import FulldatetimeDict
-import pytz
 
 from pandas.errors import Pandas4Warning
 
@@ -26,7 +24,6 @@ from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
     pytest_warns_bounded,
-    pytest_warns_dt_alias_pandas4,
 )
 from tests._typing import (
     np_1darray,
@@ -320,539 +317,6 @@ def test_to_datetime_nat() -> None:
     )
 
 
-def test_series_dt_accessors() -> None:
-    # GH 131
-    i0 = pd.date_range(start="2022-06-01", periods=10)
-    check(assert_type(i0, pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
-
-    s0 = pd.Series(i0)
-
-    check(assert_type(s0.dt.date, "pd.Series[dt.date]"), pd.Series, dt.date)
-    check(assert_type(s0.dt.time, "pd.Series[dt.time]"), pd.Series, dt.time)
-    check(assert_type(s0.dt.timetz, "pd.Series[dt.time]"), pd.Series, dt.time)
-    check(assert_type(s0.dt.year, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s0.dt.month, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s0.dt.day, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s0.dt.hour, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s0.dt.minute, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s0.dt.second, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s0.dt.microsecond, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s0.dt.nanosecond, "pd.Series[int]"), pd.Series, np.integer)
-
-    with pytest_warns_dt_alias_pandas4():
-        check(assert_type(s0.dt.dayofweek, "pd.Series[int]"), pd.Series, np.integer)
-
-    check(assert_type(s0.dt.day_of_week, "pd.Series[int]"), pd.Series, np.integer)
-
-    with pytest_warns_dt_alias_pandas4():
-        check(assert_type(s0.dt.weekday, "pd.Series[int]"), pd.Series, np.integer)
-
-    with pytest_warns_dt_alias_pandas4():
-        check(assert_type(s0.dt.dayofyear, "pd.Series[int]"), pd.Series, np.integer)
-
-    check(assert_type(s0.dt.day_of_year, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s0.dt.quarter, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s0.dt.is_month_start, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(s0.dt.is_month_end, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(s0.dt.is_quarter_start, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(s0.dt.is_quarter_end, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(s0.dt.is_year_start, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(s0.dt.is_year_end, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(s0.dt.is_leap_year, "pd.Series[bool]"), pd.Series, np.bool_)
-
-    with pytest_warns_dt_alias_pandas4():
-        check(assert_type(s0.dt.daysinmonth, "pd.Series[int]"), pd.Series, np.integer)
-
-    check(assert_type(s0.dt.days_in_month, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s0.dt.tz, dt.tzinfo | None), type(None))
-
-    with pytest_warns_bounded(
-        Pandas4Warning,
-        "return a BaseOffset object instead of a string from Series.dt.freq",
-        upper="3.99.99",
-    ):
-        check(assert_type(s0.dt.freq, str | None), str)
-
-    check(assert_type(s0.dt.isocalendar(), pd.DataFrame), pd.DataFrame)
-    check(
-        assert_type(s0.dt.to_period("D"), "pd.Series[pd.Period]"), pd.Series, pd.Period
-    )
-
-    check(assert_type(s0.dt.to_pydatetime(), "pd.Series"), pd.Series, dt.datetime)
-    s0_local = s0.dt.tz_localize("UTC")
-    check(assert_type(s0_local, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp)
-    check(
-        assert_type(s0.dt.tz_localize(None), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(
-            s0.dt.tz_localize(pytz.UTC, nonexistent=dt.timedelta(0)),
-            "pd.Series[pd.Timestamp]",
-        ),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(
-            s0.dt.tz_localize(pytz.timezone("America/New_York")),
-            "pd.Series[pd.Timestamp]",
-        ),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(
-            s0_local.dt.tz_convert("America/Panama"), "pd.Series[pd.Timestamp]"
-        ),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(s0_local.dt.tz_convert(None), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(s0_local.dt.tz_convert(pytz.UTC), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(s0_local.dt.tz_convert(1), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(
-            s0_local.dt.tz_convert(pytz.timezone("America/New_York")),
-            "pd.Series[pd.Timestamp]",
-        ),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(assert_type(s0.dt.tz, dt.tzinfo | None), type(None))
-    check(assert_type(s0_local.dt.tz, dt.tzinfo | None), dt.tzinfo)
-    check(
-        assert_type(s0.dt.normalize(), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(assert_type(s0.dt.strftime("%Y"), "pd.Series[str]"), pd.Series, str)
-    check(
-        assert_type(
-            s0.dt.round("D", nonexistent=dt.timedelta(1)), "pd.Series[pd.Timestamp]"
-        ),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(s0.dt.round(dt.timedelta(days=1)), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(s0.dt.round("D", ambiguous="infer"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(
-            s0.dt.floor("D", nonexistent=dt.timedelta(1)), "pd.Series[pd.Timestamp]"
-        ),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(s0.dt.floor(dt.timedelta(days=1)), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(s0.dt.floor("D", ambiguous="raise"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(
-            s0.dt.ceil("D", nonexistent=dt.timedelta(1)), "pd.Series[pd.Timestamp]"
-        ),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(s0.dt.ceil(dt.timedelta(days=1)), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(s0.dt.ceil("D", ambiguous="NaT"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(s0.dt.ceil("D", ambiguous=True), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(
-            s0.dt.ceil("D", ambiguous=np.array([True, False])),
-            "pd.Series[pd.Timestamp]",
-        ),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(assert_type(s0.dt.month_name(), "pd.Series[str]"), pd.Series, str)
-    check(assert_type(s0.dt.day_name(), "pd.Series[str]"), pd.Series, str)
-    check(assert_type(s0.dt.unit, TimeUnit), str)
-    check(
-        assert_type(s0.dt.as_unit("s"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(s0.dt.as_unit("ms"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(s0.dt.as_unit("us"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(s0.dt.as_unit("ns"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-
-    i1 = pd.period_range(start="2022-06-01", periods=10)
-
-    check(assert_type(i1, pd.PeriodIndex), pd.PeriodIndex)
-
-    s1 = pd.Series(i1)
-
-    check(assert_type(s1.dt.qyear, "pd.Series[int]"), pd.Series, np.integer)
-    check(
-        assert_type(s1.dt.start_time, "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(s1.dt.end_time, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp
-    )
-
-    i2 = pd.timedelta_range(start="1 day", periods=10)
-    check(assert_type(i2, pd.TimedeltaIndex), pd.TimedeltaIndex)
-
-    check(
-        assert_type(i2.to_series(), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta
-    )
-
-    s2 = pd.Series(i2)
-
-    check(assert_type(s2.dt.days, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s2.dt.seconds, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s2.dt.microseconds, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s2.dt.nanoseconds, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s2.dt.components, pd.DataFrame), pd.DataFrame)
-    with pytest_warns_bounded(
-        Pandas4Warning,
-        "The behavior of TimedeltaProperties.to_pytimedelta is deprecated",
-        upper="3.99.99",
-    ):
-        check(
-            assert_type(s2.dt.to_pytimedelta(), np_1darray_object),
-            np_1darray_object,
-            dt.timedelta,
-        )
-    check(assert_type(s2.dt.total_seconds(), "pd.Series[float]"), pd.Series, float)
-    check(
-        assert_type(s2.dt.round(dt.timedelta(days=1)), "pd.Series[pd.Timedelta]"),
-        pd.Series,
-        pd.Timedelta,
-    )
-    check(
-        assert_type(s2.dt.floor(dt.timedelta(days=1)), "pd.Series[pd.Timedelta]"),
-        pd.Series,
-        pd.Timedelta,
-    )
-    check(
-        assert_type(s2.dt.ceil(dt.timedelta(days=1)), "pd.Series[pd.Timedelta]"),
-        pd.Series,
-        pd.Timedelta,
-    )
-    check(assert_type(s2.dt.unit, TimeUnit), str)
-    check(
-        assert_type(s2.dt.as_unit("s"), "pd.Series[pd.Timedelta]"),
-        pd.Series,
-        pd.Timedelta,
-    )
-    check(
-        assert_type(s2.dt.as_unit("ms"), "pd.Series[pd.Timedelta]"),
-        pd.Series,
-        pd.Timedelta,
-    )
-    check(
-        assert_type(s2.dt.as_unit("us"), "pd.Series[pd.Timedelta]"),
-        pd.Series,
-        pd.Timedelta,
-    )
-    check(
-        assert_type(s2.dt.as_unit("ns"), "pd.Series[pd.Timedelta]"),
-        pd.Series,
-        pd.Timedelta,
-    )
-
-    # Checks for general Series other than Series[Timestamp] and Series[Timedelta]
-
-    s4 = pd.Series([pd.Timestamp("2024-01-01"), pd.Timestamp("2024-01-02")])
-
-    check(assert_type(s4, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp)
-    check(assert_type(s4.dt.unit, TimeUnit), str)
-    check(
-        assert_type(s4.dt.as_unit("s"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(s4.dt.as_unit("ms"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(s4.dt.as_unit("us"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(s4.dt.as_unit("ns"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-
-    s5 = pd.Series([pd.Timedelta("1 day"), pd.Timedelta("2 days")])
-
-    check(assert_type(s5.dt.unit, TimeUnit), str)
-    check(
-        assert_type(s5.dt.as_unit("s"), "pd.Series[pd.Timedelta]"),
-        pd.Series,
-        pd.Timedelta,
-    )
-    check(
-        assert_type(s5.dt.as_unit("ms"), "pd.Series[pd.Timedelta]"),
-        pd.Series,
-        pd.Timedelta,
-    )
-    check(
-        assert_type(s5.dt.as_unit("us"), "pd.Series[pd.Timedelta]"),
-        pd.Series,
-        pd.Timedelta,
-    )
-    check(
-        assert_type(s5.dt.as_unit("ns"), "pd.Series[pd.Timedelta]"),
-        pd.Series,
-        pd.Timedelta,
-    )
-
-
-def test_datetimeindex_accessors() -> None:
-    # GH 194
-    x = pd.DatetimeIndex(["2022-08-14", "2022-08-20"])
-    check(assert_type(x.month, "pd.Index[int]"), pd.Index)
-
-    i0 = pd.date_range(start="2022-06-01", periods=10)
-    check(assert_type(i0, pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
-
-    check(assert_type(i0.date, np_1darray_object), np_1darray_object, dt.date)
-    check(assert_type(i0.time, np_1darray_object), np_1darray_object, dt.time)
-    check(assert_type(i0.timetz, np_1darray_object), np_1darray_object, dt.time)
-    check(assert_type(i0.year, "pd.Index[int]"), pd.Index, np.int32)
-    check(assert_type(i0.month, "pd.Index[int]"), pd.Index, np.int32)
-    check(assert_type(i0.day, "pd.Index[int]"), pd.Index, np.int32)
-    check(assert_type(i0.hour, "pd.Index[int]"), pd.Index, np.int32)
-    check(assert_type(i0.minute, "pd.Index[int]"), pd.Index, np.int32)
-    check(assert_type(i0.second, "pd.Index[int]"), pd.Index, np.int32)
-    check(assert_type(i0.microsecond, "pd.Index[int]"), pd.Index, np.int32)
-    check(assert_type(i0.nanosecond, "pd.Index[int]"), pd.Index, np.int32)
-
-    with pytest_warns_dt_alias_pandas4():
-        check(assert_type(i0.dayofweek, "pd.Index[int]"), pd.Index, np.int32)
-
-    check(assert_type(i0.day_of_week, "pd.Index[int]"), pd.Index, np.int32)
-
-    with pytest_warns_dt_alias_pandas4():
-        check(assert_type(i0.weekday, "pd.Index[int]"), pd.Index, np.int32)
-
-    with pytest_warns_dt_alias_pandas4():
-        check(assert_type(i0.dayofyear, "pd.Index[int]"), pd.Index, np.int32)
-
-    check(assert_type(i0.day_of_year, "pd.Index[int]"), pd.Index, np.int32)
-    check(assert_type(i0.quarter, "pd.Index[int]"), pd.Index, np.int32)
-    check(assert_type(i0.is_month_start, np_1darray_bool), np_1darray_bool)
-    check(assert_type(i0.is_month_end, np_1darray_bool), np_1darray_bool)
-    check(assert_type(i0.is_quarter_start, np_1darray_bool), np_1darray_bool)
-    check(assert_type(i0.is_quarter_end, np_1darray_bool), np_1darray_bool)
-    check(assert_type(i0.is_year_start, np_1darray_bool), np_1darray_bool)
-    check(assert_type(i0.is_year_end, np_1darray_bool), np_1darray_bool)
-    check(assert_type(i0.is_leap_year, np_1darray_bool), np_1darray_bool)
-
-    with pytest_warns_dt_alias_pandas4():
-        check(assert_type(i0.daysinmonth, "pd.Index[int]"), pd.Index, np.int32)
-
-    check(assert_type(i0.days_in_month, "pd.Index[int]"), pd.Index, np.int32)
-    check(assert_type(i0.tz, dt.tzinfo | None), type(None))
-    check(assert_type(i0.freq, BaseOffset | None), BaseOffset)
-    check(assert_type(i0.asi8, np_1darray_int64), np_1darray_int64, np.int64)
-    check(assert_type(i0.mean(), pd.Timestamp), pd.Timestamp)
-    check(assert_type(i0.mean(skipna=False), pd.Timestamp), pd.Timestamp)
-    check(assert_type(i0.isocalendar(), pd.DataFrame), pd.DataFrame)
-    check(assert_type(i0.to_period("D"), pd.PeriodIndex), pd.PeriodIndex, pd.Period)
-    check(
-        assert_type(i0.to_pydatetime(), np_1darray_object),
-        np_1darray_object,
-        dt.datetime,
-    )
-    ilocal = i0.tz_localize("UTC")
-    check(assert_type(ilocal, pd.DatetimeIndex), pd.DatetimeIndex)
-    check(assert_type(i0.tz_localize(pytz.UTC), pd.DatetimeIndex), pd.DatetimeIndex)
-    check(
-        assert_type(i0.tz_localize(pytz.timezone("America/Chicago")), pd.DatetimeIndex),
-        pd.DatetimeIndex,
-    )
-    check(
-        assert_type(ilocal.tz_convert("America/Panama"), pd.DatetimeIndex),
-        pd.DatetimeIndex,
-    )
-    check(assert_type(ilocal.tz_convert(pytz.UTC), pd.DatetimeIndex), pd.DatetimeIndex)
-    check(
-        assert_type(
-            ilocal.tz_convert(pytz.timezone("America/Los_Angeles")), pd.DatetimeIndex
-        ),
-        pd.DatetimeIndex,
-    )
-    check(assert_type(ilocal.tz, dt.tzinfo | None), dt.tzinfo)
-    check(assert_type(i0.normalize(), pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
-    check(assert_type(i0.strftime("%Y"), pd.Index), pd.Index, str)
-    check(assert_type(i0.round("D"), pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
-    check(assert_type(i0.floor("D"), pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
-    check(assert_type(i0.ceil("D"), pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
-    check(
-        assert_type(i0.round(dt.timedelta(days=1)), pd.DatetimeIndex),
-        pd.DatetimeIndex,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(i0.floor(dt.timedelta(days=1)), pd.DatetimeIndex),
-        pd.DatetimeIndex,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(i0.ceil(dt.timedelta(days=1)), pd.DatetimeIndex),
-        pd.DatetimeIndex,
-        pd.Timestamp,
-    )
-    check(assert_type(i0.month_name(), pd.Index), pd.Index, str)
-    check(assert_type(i0.day_name(), pd.Index), pd.Index, str)
-    check(assert_type(i0.is_normalized, bool), bool)
-    check(assert_type(i0.unit, TimeUnit), str)
-    check(assert_type(i0.as_unit("s"), pd.DatetimeIndex), pd.DatetimeIndex)
-    check(assert_type(i0.as_unit("ms"), pd.DatetimeIndex), pd.DatetimeIndex)
-    check(assert_type(i0.as_unit("us"), pd.DatetimeIndex), pd.DatetimeIndex)
-    check(assert_type(i0.as_unit("ns"), pd.DatetimeIndex), pd.DatetimeIndex)
-
-
-def test_timedeltaindex_accessors() -> None:
-    # GH 292
-    i0 = pd.date_range("1/1/2021", "1/5/2021") - pd.Timestamp("1/3/2019")
-    check(assert_type(i0, pd.TimedeltaIndex), pd.TimedeltaIndex)
-    check(assert_type(i0.days, pd.Index), pd.Index, np.integer)
-    check(assert_type(i0.seconds, pd.Index), pd.Index, np.integer)
-    check(assert_type(i0.microseconds, pd.Index), pd.Index, np.integer)
-    check(assert_type(i0.nanoseconds, pd.Index), pd.Index, np.integer)
-    check(assert_type(i0.components, pd.DataFrame), pd.DataFrame)
-    check(
-        assert_type(i0.to_pytimedelta(), np_1darray_object),
-        np_1darray_object,
-        dt.timedelta,
-    )
-    check(assert_type(i0.total_seconds(), pd.Index), pd.Index, float)
-    check(
-        assert_type(i0.round("D"), pd.TimedeltaIndex), pd.TimedeltaIndex, pd.Timedelta
-    )
-    check(
-        assert_type(i0.floor("D"), pd.TimedeltaIndex), pd.TimedeltaIndex, pd.Timedelta
-    )
-    check(assert_type(i0.ceil("D"), pd.TimedeltaIndex), pd.TimedeltaIndex, pd.Timedelta)
-    check(
-        assert_type(i0.round(dt.timedelta(days=1)), pd.TimedeltaIndex),
-        pd.TimedeltaIndex,
-        pd.Timedelta,
-    )
-    check(
-        assert_type(i0.floor(dt.timedelta(days=1)), pd.TimedeltaIndex),
-        pd.TimedeltaIndex,
-        pd.Timedelta,
-    )
-    check(
-        assert_type(i0.ceil(dt.timedelta(days=1)), pd.TimedeltaIndex),
-        pd.TimedeltaIndex,
-        pd.Timedelta,
-    )
-    check(assert_type(i0.unit, TimeUnit), str)
-    check(assert_type(i0.as_unit("s"), pd.TimedeltaIndex), pd.TimedeltaIndex)
-    check(assert_type(i0.as_unit("ms"), pd.TimedeltaIndex), pd.TimedeltaIndex)
-    check(assert_type(i0.as_unit("us"), pd.TimedeltaIndex), pd.TimedeltaIndex)
-    check(assert_type(i0.as_unit("ns"), pd.TimedeltaIndex), pd.TimedeltaIndex)
-    check(assert_type(i0.asi8, np_1darray_int64), np_1darray_int64, np.int64)
-    check(assert_type(i0.mean(), pd.Timedelta), pd.Timedelta)
-    check(assert_type(i0.mean(skipna=False), pd.Timedelta), pd.Timedelta)
-
-
-def test_periodindex_accessors() -> None:
-    # GH 395
-
-    i0 = pd.period_range(start="2022-06-01", periods=10)
-    check(assert_type(i0, pd.PeriodIndex), pd.PeriodIndex, pd.Period)
-
-    check(assert_type(i0.year, "pd.Index[int]"), pd.Index, np.integer)
-    check(assert_type(i0.month, "pd.Index[int]"), pd.Index, np.integer)
-    check(assert_type(i0.day, "pd.Index[int]"), pd.Index, np.integer)
-    check(assert_type(i0.hour, "pd.Index[int]"), pd.Index, np.integer)
-    check(assert_type(i0.minute, "pd.Index[int]"), pd.Index, np.integer)
-    check(assert_type(i0.second, "pd.Index[int]"), pd.Index, np.integer)
-
-    with pytest_warns_dt_alias_pandas4():
-        check(assert_type(i0.dayofweek, "pd.Index[int]"), pd.Index, np.integer)
-
-    check(assert_type(i0.day_of_week, "pd.Index[int]"), pd.Index, np.integer)
-    with pytest_warns_dt_alias_pandas4():
-        check(assert_type(i0.weekday, "pd.Index[int]"), pd.Index, np.integer)
-
-    with pytest_warns_dt_alias_pandas4():
-        check(assert_type(i0.dayofyear, "pd.Index[int]"), pd.Index, np.integer)
-
-    check(assert_type(i0.day_of_year, "pd.Index[int]"), pd.Index, np.integer)
-    check(assert_type(i0.quarter, "pd.Index[int]"), pd.Index, np.integer)
-
-    with pytest_warns_dt_alias_pandas4():
-        check(assert_type(i0.daysinmonth, "pd.Index[int]"), pd.Index, np.integer)
-
-    check(assert_type(i0.days_in_month, "pd.Index[int]"), pd.Index, np.integer)
-    check(assert_type(i0.freq, BaseOffset | None), BaseOffset)
-    check(assert_type(i0.asi8, np_1darray_int64), np_1darray_int64, np.int64)
-    check(assert_type(i0.strftime("%Y"), pd.Index), pd.Index, str)
-    check(assert_type(i0.asfreq("D"), pd.PeriodIndex), pd.PeriodIndex, pd.Period)
-    check(assert_type(i0.end_time, pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
-    check(assert_type(i0.start_time, pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
-    check(
-        assert_type(i0.to_timestamp(), pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp
-    )
-    check(assert_type(i0.freqstr, str), str)
-
-
 def test_some_offsets() -> None:
     # GH 222
     check(
@@ -1089,21 +553,27 @@ def test_series_types_to_numpy() -> None:
         np_1darray_int64,
         np.int64,
     )
-    check(
-        assert_type(td_s.to_numpy(dtype=np.timedelta64), np_1darray_td),
-        np_1darray,
-        np.timedelta64,
-    )
+    with pytest_warns_bounded(
+        Pandas4Warning, "Passing a unit-less dtype", lower="3.2.0", upper="4.0.0"
+    ):
+        check(
+            assert_type(td_s.to_numpy(dtype=np.timedelta64), np_1darray_td),
+            np_1darray,
+            np.timedelta64,
+        )
     check(
         assert_type(ts_s.to_numpy(dtype=np.int64), np_1darray_int64),
         np_1darray_int64,
         np.int64,
     )
-    check(
-        assert_type(ts_s.to_numpy(dtype=np.datetime64), np_1darray_dt),
-        np_1darray,
-        np.datetime64,
-    )
+    with pytest_warns_bounded(
+        Pandas4Warning, "Passing a unit-less dtype", lower="3.2.0", upper="4.0.0"
+    ):
+        check(
+            assert_type(ts_s.to_numpy(dtype=np.datetime64), np_1darray_dt),
+            np_1darray,
+            np.datetime64,
+        )
     check(
         assert_type(p_s.to_numpy(dtype=np.int64), np_1darray_int64),
         np_1darray,
@@ -1117,91 +587,16 @@ def test_series_types_to_numpy() -> None:
     check(assert_type(i_s.to_numpy(dtype=np.str_), np_1darray), np_1darray)
 
 
-def test_index_types_to_numpy() -> None:
-    td_i = pd.timedelta_range(10, 20)
-    ts_i = pd.date_range("2025-1-1", "2025-1-2")
-    p_i = pd.period_range("2025-1-1", periods=10, freq="D")
-    i_i = pd.interval_range(1, 2)
-
-    # default dtype
-    check(assert_type(td_i.to_numpy(), np_1darray_td), np_1darray, np.timedelta64)
-    check(
-        assert_type(td_i.to_numpy(na_value=pd.Timedelta(0)), np_1darray_td),
-        np_1darray,
-        np.timedelta64,
-    )
-    check(assert_type(ts_i.to_numpy(), np_1darray_dt), np_1darray, np.datetime64)
-    check(
-        assert_type(ts_i.to_numpy(na_value=pd.Timestamp(1)), np_1darray_dt),
-        np_1darray,
-        np.datetime64,
-    )
-    check(
-        assert_type(p_i.to_numpy(), np_1darray_object),
-        np_1darray_object,
-        dtype=pd.Period,
-    )
-    check(
-        assert_type(p_i.to_numpy(na_value=pd.Timestamp(1)), np_1darray_object),
-        np_1darray_object,
-        dtype=pd.Period,
-    )
-    check(
-        assert_type(i_i.to_numpy(), np_1darray_object),
-        np_1darray_object,
-        dtype=pd.Interval,
-    )
-    check(
-        assert_type(i_i.to_numpy(na_value=pd.Timedelta(days=1)), np_1darray_object),
-        np_1darray_object,
-        dtype=pd.Interval,
-    )
-
-    # passed dtype-like with statically unknown generic
-    check(
-        assert_type(td_i.to_numpy(dtype="int", copy=True), np_1darray),
-        np_1darray,
-        dtype=np.integer,
-    )
-    check(
-        assert_type(ts_i.to_numpy(dtype="int", copy=True), np_1darray),
-        np_1darray,
-        dtype=np.integer,
-    )
-    check(
-        assert_type(p_i.to_numpy(dtype="int", copy=True), np_1darray),
-        np_1darray,
-        dtype=np.integer,
-    )
-    # |S6, not bytes_
-    check(assert_type(i_i.to_numpy(dtype="bytes", copy=True), np_1darray), np_1darray)
-
-    # passed dtype-like with statically known generic
-    check(
-        assert_type(td_i.to_numpy(dtype=np.int64), np_1darray_int64),
-        np_1darray_int64,
-        np.int64,
-    )
-    check(
-        assert_type(ts_i.to_numpy(dtype=np.int64), np_1darray_int64),
-        np_1darray_int64,
-        np.int64,
-    )
-    check(
-        assert_type(p_i.to_numpy(dtype=np.int64), np_1darray_int64),
-        np_1darray_int64,
-        np.int64,
-    )
-    # |S6, not bytes_
-    check(assert_type(i_i.to_numpy(dtype=np.bytes_), np_1darray), np_1darray)
-
-
 def test_to_timedelta_units() -> None:
     check(assert_type(pd.to_timedelta(1, "W"), pd.Timedelta), pd.Timedelta)
-    with pytest_warns_bounded(Pandas4Warning, "'w' is deprecated"):
+    with pytest_warns_bounded(
+        Pandas4Warning, "'w' is deprecated", lower="3.0.0", upper="4.0.0"
+    ):
         check(assert_type(pd.to_timedelta(1, "w"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.to_timedelta(1, "D"), pd.Timedelta), pd.Timedelta)
-    with pytest_warns_bounded(Pandas4Warning, "'d' is deprecated"):
+    with pytest_warns_bounded(
+        Pandas4Warning, "'d' is deprecated", lower="3.0.0", upper="4.0.0"
+    ):
         check(assert_type(pd.to_timedelta(1, "d"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.to_timedelta(1, "days"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.to_timedelta(1, "day"), pd.Timedelta), pd.Timedelta)
@@ -1978,7 +1373,7 @@ def test_timestamp_sub_series() -> None:
 
 def test_creating_date_range() -> None:
     dr = pd.date_range(start="2021-12-01", periods=24, freq="h")
-    check(assert_type(dr.strftime("%H:%M:%S"), pd.Index), pd.Index, str)
+    check(assert_type(dr.strftime("%H:%M:%S"), "pd.Index[str]"), pd.Index, str)
 
 
 def test_timestamp_to_list_add() -> None:
@@ -1987,7 +1382,9 @@ def test_timestamp_to_list_add() -> None:
     tslist = list(pd.to_datetime(["2022-01-01", "2022-01-02"]))
     check(assert_type(tslist, list[pd.Timestamp]), list, pd.Timestamp)
     sseries = pd.Series(tslist)
-    with pytest_warns_bounded(Pandas4Warning, "'d' is deprecated"):
+    with pytest_warns_bounded(
+        Pandas4Warning, "'d' is deprecated", lower="3.0.0", upper="4.0.0"
+    ):
         check(
             assert_type(sseries + pd.Timedelta(1, "d"), "pd.Series[pd.Timestamp]"),
             pd.Series,

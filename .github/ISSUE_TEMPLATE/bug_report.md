@@ -14,7 +14,7 @@ A clear and concise description of what the bug is.
 ## To Reproduce
 
 1. Provide a minimal runnable `pandas` example that is not properly checked by the stubs.
-2. Indicate which type checker you are using (`mypy`, `pyright`, `pyrefly` or `ty`).
+2. Indicate which type checker you are using (`mypy`, `pyright`, `pyrefly`, `ty` or `zuban`).
 3. Show the error message received from that type checker while checking your example.
 
 ## System specifications

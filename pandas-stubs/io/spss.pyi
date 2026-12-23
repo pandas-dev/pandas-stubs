@@ -13,6 +13,6 @@ def read_spss(
     path: FilePath,
     usecols: list[HashableT] | None = None,
     convert_categoricals: bool = True,
-    dtype_backend: DtypeBackend | NoDefault = "numpy_nullable",
+    dtype_backend: DtypeBackend | NoDefault = ...,
     **kwargs: Any,
 ) -> DataFrame: ...

@@ -143,6 +143,59 @@ def test_sub_i_numpy_array(left_i: pd.Series) -> None:
     check(assert_type(left_i.rsub(c), pd.Series), pd.Series)
 
 
+def test_sub_i_numpy_scalar(left_i: pd.Series) -> None:
+    """Test pd.Series[Any] (int) - numpy scalars"""
+    b, i, f, c = np.bool_(True), np.int64(2), np.float64(1.5), np.complex128(1j)
+
+    check(assert_type(left_i - b, pd.Series), pd.Series)
+    check(assert_type(left_i - i, pd.Series), pd.Series)
+    check(assert_type(left_i - f, pd.Series), pd.Series)
+    check(assert_type(left_i - c, pd.Series), pd.Series)
+
+    check(assert_type(b - left_i, pd.Series), pd.Series)
+    check(assert_type(i - left_i, pd.Series), pd.Series)
+    check(assert_type(f - left_i, pd.Series), pd.Series)
+    check(assert_type(c - left_i, pd.Series), pd.Series)
+
+    check(assert_type(left_i.sub(b), pd.Series), pd.Series)
+    check(assert_type(left_i.sub(i), pd.Series), pd.Series)
+    check(assert_type(left_i.sub(f), pd.Series), pd.Series)
+    check(assert_type(left_i.sub(c), pd.Series), pd.Series)
+
+    check(assert_type(left_i.rsub(b), pd.Series), pd.Series)
+    check(assert_type(left_i.rsub(i), pd.Series), pd.Series)
+    check(assert_type(left_i.rsub(f), pd.Series), pd.Series)
+    check(assert_type(left_i.rsub(c), pd.Series), pd.Series)
+
+
+def test_sub_i_numpy_sequence(left_i: pd.Series) -> None:
+    """Test pd.Series[Any] (int) - sequences of numpy scalars"""
+    b = [np.bool_(True), np.bool_(False), np.bool_(True)]
+    i = [np.int64(2), np.int64(3), np.int64(5)]
+    f = [np.float64(1.0), np.float64(2.0), np.float64(3.0)]
+    c = [np.complex128(1j), np.complex128(1j), np.complex128(4j)]
+
+    check(assert_type(left_i - b, pd.Series), pd.Series)
+    check(assert_type(left_i - i, pd.Series), pd.Series)
+    check(assert_type(left_i - f, pd.Series), pd.Series)
+    check(assert_type(left_i - c, pd.Series), pd.Series)
+
+    check(assert_type(b - left_i, pd.Series), pd.Series)
+    check(assert_type(i - left_i, pd.Series), pd.Series)
+    check(assert_type(f - left_i, pd.Series), pd.Series)
+    check(assert_type(c - left_i, pd.Series), pd.Series)
+
+    check(assert_type(left_i.sub(b), pd.Series), pd.Series)
+    check(assert_type(left_i.sub(i), pd.Series), pd.Series)
+    check(assert_type(left_i.sub(f), pd.Series), pd.Series)
+    check(assert_type(left_i.sub(c), pd.Series), pd.Series)
+
+    check(assert_type(left_i.rsub(b), pd.Series), pd.Series)
+    check(assert_type(left_i.rsub(i), pd.Series), pd.Series)
+    check(assert_type(left_i.rsub(f), pd.Series), pd.Series)
+    check(assert_type(left_i.rsub(c), pd.Series), pd.Series)
+
+
 def test_sub_i_pd_index(left_i: pd.Series) -> None:
     """Test pd.Series[Any] (int) - pandas Indexes"""
     a = pd.MultiIndex.from_tuples([(1,), (2,), (3,)]).levels[0]
@@ -352,3 +405,14 @@ def test_sub_str_py_str(left_i: pd.Series) -> None:
         _1 = s - left_i  # type: ignore[operator] # pyright:ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
         left_i.sub(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
         left_i.rsub(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
+
+
+def test_sub_py_dict(left_i: pd.Series) -> None:
+    """Test pd.Series[Any] (int) - Python dict"""
+    d = {"a": np.array([1, 2, 3])}
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        _0 = left_i - d  # type: ignore[operator] # pyright:ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+        _1 = d - left_i  # type: ignore[operator] # pyright:ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+        left_i.sub(d)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
+        left_i.rsub(d)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]

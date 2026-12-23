@@ -223,7 +223,13 @@ def test_types_csv(tmp_path: Path) -> None:
 
     # This keyword was added in 1.1.0 https://pandas.pydata.org/docs/whatsnew/v1.1.0.html
     path_str = str(tmp_path / f"{uuid.uuid4()}test2.csv")
-    s.to_csv(path_str, errors="replace")
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        "The 'errors' keyword in Series.to_csv is deprecated",
+        lower="3.2.0",
+        upper="4.0.0",
+    ):
+        s.to_csv(path_str, errors="replace")
     check(assert_type(pd.read_csv(path_str), pd.DataFrame), pd.DataFrame)
 
 
@@ -489,6 +495,9 @@ def test_types_shift() -> None:
     check(assert_type(s.shift([1, 2], fill_value=0), pd.DataFrame), pd.DataFrame)
     check(assert_type(s.shift((1, 2), freq="1D"), pd.DataFrame), pd.DataFrame)
     check(assert_type(s.shift([1, 2], suffix="_x"), pd.DataFrame), pd.DataFrame)
+    periods = np.array([1, 2], dtype=np.int64)
+    check(assert_type(s.shift(periods), pd.DataFrame), pd.DataFrame)
+    check(assert_type(s.shift(periods, fill_value=0), pd.DataFrame), pd.DataFrame)
 
     if TYPE_CHECKING_INVALID_USAGE:
         s.shift(freq="1D", fill_value=4)  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[invalid-argument-type]
@@ -496,6 +505,114 @@ def test_types_shift() -> None:
         s.shift(["a", "b"])  # type: ignore[list-item] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         s.shift("ab")  # type: ignore[arg-type] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         s.shift(1, suffix="_x")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+
+
+def test_types_shift_timestamp() -> None:
+    """Test fill_value of pd.Series[pd.Timestamp].shift."""
+    s = pd.Series(pd.date_range("2020", periods=3))
+    ts = pd.Timestamp("2020")
+    check(assert_type(s.shift(1, fill_value=ts), pd.Series), pd.Series, pd.Timestamp)
+    check(
+        assert_type(s.shift(1, fill_value=np.datetime64("2020-01-02")), pd.Series),
+        pd.Series,
+        pd.Timestamp,
+    )
+    check(assert_type(s.shift(1, fill_value=pd.NA), pd.Series), pd.Series)
+    check(assert_type(s.shift(1, fill_value=pd.NaT), pd.Series), pd.Series)
+    check(assert_type(s.shift([1, 2], fill_value=ts), pd.DataFrame), pd.DataFrame)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        s.shift(1, fill_value=1)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        s.shift(1, fill_value=np.int64(1))  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        s.shift(1, fill_value="a")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        s.shift([1, 2], fill_value=1)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+
+
+def test_types_shift_timedelta() -> None:
+    """Test fill_value of pd.Series[pd.Timedelta].shift."""
+    s = pd.Series(pd.to_timedelta([1, 2, 3], unit="D"))
+    td = pd.Timedelta(1, "D")
+    check(assert_type(s.shift(1, fill_value=td), pd.Series), pd.Series, pd.Timedelta)
+    check(
+        assert_type(s.shift(1, fill_value=np.timedelta64(1, "D")), pd.Series),
+        pd.Series,
+        pd.Timedelta,
+    )
+    check(assert_type(s.shift(1, fill_value=pd.NA), pd.Series), pd.Series)
+    check(assert_type(s.shift(1, fill_value=pd.NaT), pd.Series), pd.Series)
+    check(assert_type(s.shift([1, 2], fill_value=td), pd.DataFrame), pd.DataFrame)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        s.shift(1, fill_value=1)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        s.shift(1, fill_value=np.int64(1))  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        s.shift(1, fill_value="a")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        s.shift([1, 2], fill_value=1)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+
+
+def test_types_shift_period() -> None:
+    """Test fill_value of pd.Series[pd.Period].shift."""
+    s = pd.Series(pd.period_range("2020", periods=3, freq="D"))
+    per = pd.Period("2020", "D")
+    check(assert_type(s.shift(1, fill_value=per), pd.Series), pd.Series, pd.Period)
+    check(assert_type(s.shift(1, fill_value=pd.NA), pd.Series), pd.Series)
+    check(assert_type(s.shift(1, fill_value=pd.NaT), pd.Series), pd.Series)
+    check(assert_type(s.shift([1, 2], fill_value=per), pd.DataFrame), pd.DataFrame)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        s.shift(1, fill_value=1)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        s.shift(1, fill_value=np.int64(1))  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        s.shift(1, fill_value="a")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        s.shift([1, 2], fill_value=1)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+
+
+def test_types_shift_date_time() -> None:
+    """Test fill_value of pd.Series[date], [time], and object-dtype [datetime], [timedelta]."""
+    s = pd.Series(pd.date_range("2020", periods=3))
+    s_date = s.dt.date
+    s_time = s.dt.time
+    check(
+        assert_type(s_date.shift(1, fill_value=datetime.date(2020, 1, 2)), pd.Series),
+        pd.Series,
+        datetime.date,
+    )
+    check(
+        assert_type(s_time.shift(1, fill_value=datetime.time(1)), pd.Series),
+        pd.Series,
+        datetime.time,
+    )
+    check(
+        assert_type(
+            s_date.shift([1, 2], fill_value=datetime.date(2020, 1, 2)), pd.DataFrame
+        ),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(s_time.shift([1, 2], fill_value=datetime.time(1)), pd.DataFrame),
+        pd.DataFrame,
+    )
+    s_datetime = pd.Series([datetime.datetime(2020, 1, 1)], dtype=object)
+    s_timedelta = pd.Series([datetime.timedelta(1)], dtype=object)
+    check(assert_type(s_datetime.shift(1, fill_value=0), pd.Series), pd.Series, int)
+    check(assert_type(s_timedelta.shift(1, fill_value=0), pd.Series), pd.Series, int)
+    check(
+        assert_type(s_datetime.shift([1, 2], fill_value=0), pd.DataFrame), pd.DataFrame
+    )
+
+
+def test_types_shift_mixed_temporal() -> None:
+    """Test missing fills of a Series that mixes datetime-like types."""
+    s = pd.Series([pd.Timestamp("2020"), pd.Period("2020", "D")], dtype=object)
+    check(assert_type(s.shift(1, fill_value=pd.NaT), pd.Series), pd.Series)
+    check(assert_type(s.shift(1, fill_value=pd.NA), pd.Series), pd.Series)
+    check(assert_type(s.shift([1, 2], fill_value=pd.NaT), pd.DataFrame), pd.DataFrame)
+    check(assert_type(s.shift([1, 2], fill_value=pd.NA), pd.DataFrame), pd.DataFrame)
+
+
+def test_types_shift_any() -> None:
+    """Test fill_value of pd.Series[Any].shift."""
+    s_any = pd.DataFrame({"a": [1, 2, 3]})["a"]
+    check(assert_type(s_any.shift(1, fill_value=0), pd.Series), pd.Series, np.integer)
+    check(assert_type(s_any.shift([1, 2], fill_value=0), pd.DataFrame), pd.DataFrame)
 
 
 def test_series_pct_change() -> None:
@@ -1435,7 +1552,13 @@ def test_to_markdown() -> None:
     pytest.importorskip("tabulate")
     s = pd.Series([0, 1, 1, 0, 5, 1, -10])
     check(assert_type(s.to_markdown(), str), str)
-    check(assert_type(s.to_markdown(buf=None, mode="wt"), str), str)
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        "Passing 'buf' as a keyword argument to Series.to_markdown is deprecated",
+        lower="3.2.0",
+        upper="4.0.0",
+    ):
+        check(assert_type(s.to_markdown(buf=None, mode="wt"), str), str)
     # index param was added in 1.1.0 https://pandas.pydata.org/docs/whatsnew/v1.1.0.html
     check(assert_type(s.to_markdown(index=False), str), str)
 
@@ -1521,12 +1644,18 @@ def test_types_describe() -> None:
     check(assert_type(s.describe(), "pd.Series"), pd.Series)
 
     with pytest_warns_bounded(
-        Pandas4Warning, match="arguments are deprecated for Series.describe"
+        Pandas4Warning,
+        match="arguments are deprecated for Series.describe",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         s.describe(percentiles=[0.5], include="all")
 
     with pytest_warns_bounded(
-        Pandas4Warning, match="arguments are deprecated for Series.describe"
+        Pandas4Warning,
+        match="arguments are deprecated for Series.describe",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         s.describe(exclude=np.number)
 
@@ -1623,7 +1752,10 @@ def test_types_values() -> None:
         str,
     )
     with pytest_warns_bounded(
-        Pandas4Warning, match="Series.values returning an ndarray that drops timezone"
+        Pandas4Warning,
+        match="Series.values returning an ndarray that drops timezone",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(
             assert_type(
@@ -3169,6 +3301,8 @@ def test_convert_dtypes_convert_floating() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="convert_floating keyword in Series.convert_dtypes is deprecated",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         dfn = df.convert_dtypes(convert_floating=False)
     check(assert_type(dfn, "pd.Series[int]"), pd.Series, np.integer)

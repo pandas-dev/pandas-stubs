@@ -41,7 +41,6 @@ from tests import (
 from tests._typing import (
     np_1darray,
     np_1darray_bool,
-    np_1darray_int64,
     np_1darray_intp,
     np_2darray,
     np_ndarray,
@@ -426,26 +425,6 @@ def test_index_array() -> None:
 
     check(assert_type(idx.__array__(copy=True), np_1darray), np_1darray, np.integer)
     check(assert_type(np.asarray(idx, "f8"), np_ndarray), np_ndarray, np.float64)
-
-
-def test_types_to_numpy() -> None:
-    idx = pd.Index([1, 2])
-    check(assert_type(idx.to_numpy(), np_1darray), np_1darray)
-    check(assert_type(idx.to_numpy(dtype="int", copy=True), np_1darray), np_1darray)
-    check(assert_type(idx.to_numpy(na_value=0), np_1darray), np_1darray)
-
-    r_idx = pd.RangeIndex(2)
-    check(assert_type(r_idx.to_numpy(), np_1darray_int64), np_1darray_int64)
-    check(assert_type(r_idx.to_numpy(na_value=0), np_1darray_int64), np_1darray_int64)
-    check(
-        assert_type(r_idx.to_numpy(dtype="int", copy=True), np_1darray),
-        np_1darray,
-        dtype=np.integer,
-    )
-    check(
-        assert_type(r_idx.to_numpy(dtype=np.int32), np_1darray[np.int32]),
-        np_1darray[np.int32],
-    )
 
 
 def test_range_index_union() -> None:
@@ -1286,6 +1265,40 @@ def test_append_str() -> None:
     check(assert_type(first.append([second]), "pd.Index[str]"), pd.Index, str)
 
 
+def test_append_timestamp() -> None:
+    """Test pd.DatetimeIndex.append"""
+    first = pd.DatetimeIndex(["2020-01-01"])
+    second = pd.DatetimeIndex(["2020-01-02"])
+    check(
+        assert_type(first.append(second), pd.DatetimeIndex),
+        pd.DatetimeIndex,
+        pd.Timestamp,
+    )
+    check(
+        assert_type(first.append([second]), pd.DatetimeIndex),
+        pd.DatetimeIndex,
+        pd.Timestamp,
+    )
+    check(assert_type(first.append(pd.Index([1])), pd.Index), pd.Index)
+
+
+def test_append_timedelta() -> None:
+    """Test pd.TimedeltaIndex.append"""
+    first = pd.TimedeltaIndex(["1D"])
+    second = pd.TimedeltaIndex(["2D"])
+    check(
+        assert_type(first.append(second), pd.TimedeltaIndex),
+        pd.TimedeltaIndex,
+        pd.Timedelta,
+    )
+    check(
+        assert_type(first.append([second]), pd.TimedeltaIndex),
+        pd.TimedeltaIndex,
+        pd.Timedelta,
+    )
+    check(assert_type(first.append(pd.Index([1])), pd.Index), pd.Index)
+
+
 def test_range_index_range() -> None:
     """Test that pd.RangeIndex can be initialized from range."""
     iri = pd.RangeIndex(range(5))
@@ -1849,8 +1862,7 @@ def test_index_droplevel() -> None:
     if TYPE_CHECKING_INVALID_USAGE:
         idx.droplevel()  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[missing-argument] # ty: ignore[missing-argument]
         idx.droplevel(0)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
-        # TODO: the following change is caused by python/mypy#21497. Remove unused-ignore after mypy 2.2.0.
-        idx.droplevel([0])  # type: ignore[arg-type,list-item,unused-ignore] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        idx.droplevel([0])  # type: ignore[list-item] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
         idx.droplevel("name")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
 

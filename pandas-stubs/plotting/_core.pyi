@@ -508,6 +508,7 @@ class PlotAccessor:
         x: Hashable = None,
         y: Hashable = None,
         color: _PlotAccessorColor | None = None,
+        *,
         subplots: Literal[False] | None = None,
         **kwargs: Any,
     ) -> Axes: ...
@@ -587,8 +588,8 @@ class PlotAccessor:
             | Callable[[gaussian_kde], float]
             | None
         ) = None,
-        weights: np_ndarray_float | Series[float] | None = None,
         ind: np_ndarray_float | int | None = None,
+        weights: np_ndarray_float | Series[float] | None = None,
         *,
         subplots: Literal[False] | None = None,
         **kwargs: Any,
@@ -602,8 +603,8 @@ class PlotAccessor:
             | Callable[[gaussian_kde], float]
             | None
         ) = None,
-        weights: np_ndarray_float | Series[float] | None = None,
         ind: np_ndarray_float | int | None = None,
+        weights: np_ndarray_float | Series[float] | None = None,
         *,
         subplots: Literal[True],
         layout: None = None,
@@ -618,8 +619,8 @@ class PlotAccessor:
             | Callable[[gaussian_kde], float]
             | None
         ) = None,
-        weights: np_ndarray_float | Series[float] | None = None,
         ind: np_ndarray_float | int | None = None,
+        weights: np_ndarray_float | Series[float] | None = None,
         *,
         subplots: Literal[True],
         layout: tuple[int, int],
@@ -659,12 +660,16 @@ class PlotAccessor:
     ) -> np_2darray_object: ...
     @overload
     def pie(
-        self, y: Hashable, *, subplots: Literal[False] | None = None, **kwargs: Any
+        self,
+        y: Hashable | None = None,
+        *,
+        subplots: Literal[False] | None = None,
+        **kwargs: Any,
     ) -> Axes: ...
     @overload
     def pie(
         self,
-        y: Hashable,
+        y: Hashable | None = None,
         *,
         subplots: Literal[True],
         layout: None = None,
@@ -673,7 +678,7 @@ class PlotAccessor:
     @overload
     def pie(
         self,
-        y: Hashable,
+        y: Hashable | None = None,
         *,
         subplots: Literal[True],
         layout: tuple[int, int],

@@ -25,8 +25,8 @@ def test_astype_void(cast_arg: VoidDtypeArg, target_type: type) -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         r"astype to a compound \(structured or void\) dtype is deprecated",
-        lower="3.1.99",
-        upper="3.99.99",
+        lower="3.2.0",
+        upper="4.0.0",
     ):
         check(assert_type(s.astype(cast_arg), pd.Series), pd.Series, target_type)
 

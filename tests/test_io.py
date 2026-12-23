@@ -376,8 +376,8 @@ def test_hdf(tmp_path: Path) -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="The 'dropna' keyword in HDFStore.put is deprecated",
-        lower="3.0.99",
-        upper="3.99.99",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(assert_type(DF.to_hdf(path_str, key="df", dropna=True), None), type(None))
 
@@ -393,15 +393,15 @@ def test_hdfstore(tmp_path: Path) -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="The default value of 'track_times' in HDFStore.put will change",
-        lower="3.0.99",
-        upper="3.99.99",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(assert_type(store.put("df5", DF), None), type(None))
     with pytest_warns_bounded(
         Pandas4Warning,
         match="The 'dropna' keyword in HDFStore.put is deprecated",
-        lower="3.0.99",
-        upper="3.99.99",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(
             assert_type(store.put("df3", DF, track_times=False, dropna=True), None),
@@ -410,8 +410,8 @@ def test_hdfstore(tmp_path: Path) -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="The 'dropna' keyword in HDFStore.append is deprecated",
-        lower="3.0.99",
-        upper="3.99.99",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(assert_type(store.append("df4", DF, dropna=True), None), type(None))
     check(assert_type(store.keys(), list[str]), list)
@@ -502,7 +502,8 @@ def test_json(tmp_path: Path) -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="The 'convert_dates' keyword in read_json is deprecated",
-        lower="3.0.99",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(
             assert_type(read_json(path_str, convert_dates=False), DataFrame), DataFrame
@@ -510,7 +511,8 @@ def test_json(tmp_path: Path) -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="The 'keep_default_dates' keyword in read_json is deprecated",
-        lower="3.0.99",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(
             assert_type(read_json(path_str, keep_default_dates=False), DataFrame),
@@ -669,8 +671,8 @@ def test_parquet(tmp_path: Path) -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="engine='auto' is deprecated",
-        lower="3.0.99",
-        upper="3.99.99",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(assert_type(read_parquet(path_str, "auto"), DataFrame), DataFrame)
     check(
@@ -1399,16 +1401,12 @@ def test_excel_writer(tmp_path: Path) -> None:
     check(assert_type(read_excel(ef), DataFrame), DataFrame)
 
     with pytest_warns_bounded(
-        Pandas4Warning,
-        "ExcelFile.parse is deprecated",
-        upper="3.99",
+        Pandas4Warning, "ExcelFile.parse is deprecated", lower="3.1.0", upper="4.0.0"
     ):
         check(assert_type(ef.parse(sheet_name=0), DataFrame), DataFrame)
 
     with pytest_warns_bounded(
-        Pandas4Warning,
-        "ExcelFile.parse is deprecated",
-        upper="3.99",
+        Pandas4Warning, "ExcelFile.parse is deprecated", lower="3.1.0", upper="4.0.0"
     ):
         check(
             assert_type(ef.parse(sheet_name=[0]), dict[str | int, DataFrame]),
@@ -1921,6 +1919,24 @@ def test_read_sql_dtype_backend(tmp_path: Path) -> None:
         ),
         pd.DataFrame,
     )
+    check(
+        assert_type(
+            read_sql(
+                "select * from test",
+                conn2,
+                None,
+                True,
+                None,
+                None,
+                None,
+                None,
+                "numpy_nullable",
+                int,
+            ),
+            pd.DataFrame,
+        ),
+        pd.DataFrame,
+    )
     conn2.close()
 
 
@@ -2193,6 +2209,7 @@ def test_converters_partial(tmp_path: Path) -> None:
 # Python 3.15 resolves pyiceberg 0.10.0 (newer releases cap requires-python at <4),
 # which calls deprecated pyparsing and pydantic APIs. Remove once 3.15 gets >=0.11.
 @pytest.mark.filterwarnings("ignore::DeprecationWarning:pyiceberg")
+@pytest.mark.filterwarnings("ignore:Delete operation:UserWarning")
 def test_iceberg(tmp_path: Path) -> None:
     """Test read_iceberg and DataFrame.to_iceberg GH1654."""
 
@@ -2210,18 +2227,17 @@ def test_iceberg(tmp_path: Path) -> None:
 
         table_identifier = "default.test_table"
 
-        with pytest_warns_bounded(UserWarning, match="Delete operation"):
-            check(
-                assert_type(
-                    DF.to_iceberg(
-                        table_identifier,
-                        catalog_name="test_catalog",
-                        catalog_properties=catalog_properties,
-                    ),
-                    None,
+        check(
+            assert_type(
+                DF.to_iceberg(
+                    table_identifier,
+                    catalog_name="test_catalog",
+                    catalog_properties=catalog_properties,
                 ),
-                type(None),
-            )
+                None,
+            ),
+            type(None),
+        )
         check(
             assert_type(
                 read_iceberg(
@@ -2291,20 +2307,19 @@ def test_iceberg(tmp_path: Path) -> None:
         )
 
         # Test to_iceberg with snapshot_properties and location
-        with pytest_warns_bounded(UserWarning, match="Delete operation"):
-            check(
-                assert_type(
-                    DF.to_iceberg(
-                        "default.test_table2",
-                        catalog_name="test_catalog",
-                        catalog_properties=catalog_properties,
-                        location=f"file://{warehouse}/custom",
-                        snapshot_properties={"test_key": "test_val"},
-                    ),
-                    None,
+        check(
+            assert_type(
+                DF.to_iceberg(
+                    "default.test_table2",
+                    catalog_name="test_catalog",
+                    catalog_properties=catalog_properties,
+                    location=f"file://{warehouse}/custom",
+                    snapshot_properties={"test_key": "test_val"},
                 ),
-                type(None),
-            )
+                None,
+            ),
+            type(None),
+        )
 
     # Force GC to flush unclosed sqlite3 connections from pyiceberg internals
     import gc

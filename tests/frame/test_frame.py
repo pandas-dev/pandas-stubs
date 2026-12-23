@@ -60,7 +60,7 @@ from tests import (
     pytest_warns_listlike_pandas4,
 )
 from tests._typing import (
-    ScalarOrNA,
+    ExtScalarOrNA,
     np_1darray,
     np_2darray,
     np_ndarray,
@@ -151,6 +151,8 @@ def test_types_init() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         r"Constructing a DataFrame from a list of sequences with mismatched",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(
             assert_type(pd.DataFrame(data=(range(i) for i in range(5))), pd.DataFrame),
@@ -218,7 +220,13 @@ def test_types_to_csv(tmp_path: Path) -> None:
 
     # This keyword was added in 1.1.0 https://pandas.pydata.org/docs/whatsnew/v1.1.0.html
     path_str = str(tmp_path / f"{uuid.uuid4()}test2.csv")
-    df.to_csv(path_str, errors="replace")
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        "The 'errors' keyword in DataFrame.to_csv is deprecated",
+        lower="3.2.0",
+        upper="4.0.0",
+    ):
+        df.to_csv(path_str, errors="replace")
     check(assert_type(pd.read_csv(path_str), pd.DataFrame), pd.DataFrame)
 
     # Testing support for binary file handles, added in 1.2.0 https://pandas.pydata.org/docs/whatsnew/v1.2.0.html
@@ -833,6 +841,40 @@ def test_assign() -> None:
     )
 
 
+def test_select() -> None:
+    df = pd.DataFrame(
+        {
+            "first_name": ["John", "Alice", "Bob"],
+            "last_name": ["Smith", "Cooper", "Marley"],
+            "age": [61, 22, 35],
+        }
+    )
+    check(assert_type(df.select("first_name", "age"), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.select(["last_name", "age"]), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.select(pd.Index(["age"])), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.select(pd.Series(["age"])), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.select(np.array(["age"])), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(
+            df.select("first_name", pd.col("age"), age_months=pd.col("age") * 12),
+            pd.DataFrame,
+        ),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(
+            df.select(["first_name"], age_next=lambda d: d["age"] + 1), pd.DataFrame
+        ),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(df.select([pd.col("age"), "last_name"]), pd.DataFrame), pd.DataFrame
+    )
+    if TYPE_CHECKING_INVALID_USAGE:
+        # a list cannot be mixed with further positional arguments
+        df.select(["first_name"], "age")  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+
+
 def test_types_sample() -> None:
     df = pd.DataFrame(data={"col1": [1, 2], "col2": [3, 4]})
     # GH 67
@@ -1145,6 +1187,9 @@ def test_types_shift() -> None:
         assert_type(df.shift(periods=[0, 1], suffix="_x", fill_value=0), pd.DataFrame),
         pd.DataFrame,
     )
+    periods = np.array([1, 2], dtype=np.int64)
+    check(assert_type(df.shift(periods), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.shift(periods, fill_value=0), pd.DataFrame), pd.DataFrame)
 
     if TYPE_CHECKING_INVALID_USAGE:
         df.shift(freq="1D", fill_value=4)  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[invalid-argument-type]
@@ -1193,11 +1238,11 @@ def test_types_median() -> None:
 def test_types_iterrows() -> None:
     df = pd.DataFrame(data={"col1": [2, 1], "col2": [3, 4]})
     with pytest_warns_bounded(
-        Pandas4Warning, "iterrows is deprecated", lower="3.1.99", upper="3.99.99"
+        Pandas4Warning, "iterrows is deprecated", lower="3.2.0", upper="4.0.0"
     ):
         check(assert_type(df.iterrows(), "Iterator[tuple[Hashable, pd.Series]]"), Iterable, tuple)  # type: ignore[deprecated] # pyright: ignore[reportDeprecated] # pyrefly: ignore[deprecated] # ty: ignore[deprecated]
     with pytest_warns_bounded(
-        Pandas4Warning, "iterrows is deprecated", lower="3.1.99", upper="3.99.99"
+        Pandas4Warning, "iterrows is deprecated", lower="3.2.0", upper="4.0.0"
     ):
         t1, t2 = next(df.iterrows())  # type: ignore[deprecated] # pyright: ignore[reportDeprecated] # pyrefly: ignore[deprecated] # ty: ignore[deprecated]
     check(assert_type(t1, Hashable), Hashable)
@@ -1222,9 +1267,7 @@ def test_types_itertuples() -> None:
 
     for t1 in df.itertuples():
         check(assert_type(t1, PandasNamedTuple), tuple)
-        check(
-            assert_type(t1.col1, ScalarOrNA | np.bool_ | pd.Period | pd.Interval), int
-        )
+        check(assert_type(t1.col1, ExtScalarOrNA), int)
         assert t1.__class__.__name__ == "Pandas"
         assert isinstance(t1.Index, int)
         assert isinstance(t1.col2, int)
@@ -1260,7 +1303,7 @@ def test_frame_iterator() -> None:
 
     check(assert_type(next(df.items()), tuple[Hashable, pd.Series]), tuple)
     with pytest_warns_bounded(
-        Pandas4Warning, "iterrows is deprecated", lower="3.1.99", upper="3.99.99"
+        Pandas4Warning, "iterrows is deprecated", lower="3.2.0", upper="4.0.0"
     ):
         check(assert_type(next(df.iterrows()), tuple[Hashable, pd.Series]), tuple)  # type: ignore[deprecated] # pyright: ignore[reportDeprecated] # pyrefly: ignore[deprecated] # ty: ignore[deprecated]
     check(assert_type(next(df.itertuples()), PandasNamedTuple), tuple)
@@ -2857,8 +2900,12 @@ def test_types_window() -> None:
         assert_type(df.rolling(2).agg("max"), pd.DataFrame),
         pd.DataFrame,
     )
+    # TODO: remove ty ignores astral-sh/ty#3131
     check(
-        assert_type(df.rolling(2).agg(max), pd.DataFrame),
+        assert_type(  # ty: ignore[type-assertion-failure]
+            df.rolling(2).agg(max),  # ty: ignore[no-matching-overload]
+            pd.DataFrame,
+        ),
         pd.DataFrame,
     )
     check(
@@ -2926,7 +2973,13 @@ def test_to_markdown(tmp_path: Path) -> None:
     df = pd.DataFrame(data={"col1": [1, 1, 2], "col2": [3, 4, 5]})
     check(assert_type(df.to_markdown(), str), str)
     check(assert_type(df.to_markdown(None), str), str)
-    check(assert_type(df.to_markdown(buf=None, mode="wt"), str), str)
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        "Passing 'buf' as a keyword argument to DataFrame.to_markdown is deprecated",
+        lower="3.2.0",
+        upper="4.0.0",
+    ):
+        check(assert_type(df.to_markdown(buf=None, mode="wt"), str), str)
     # index param was added in 1.1.0 https://pandas.pydata.org/docs/whatsnew/v1.1.0.html
     check(assert_type(df.to_markdown(index=False), str), str)
     path = tmp_path / str(uuid.uuid4())
@@ -3486,7 +3539,9 @@ def test_types_rename() -> None:
         assert_type(df.rename(columns=lambda s: s.upper()), pd.DataFrame), pd.DataFrame
     )
 
-    df_multiindex = pd.DataFrame(columns=[("a", 1), ("a", 2)])
+    df_multiindex = pd.DataFrame(
+        columns=pd.Index([("a", 1), ("a", 2)], tupleize_cols=False)
+    )
     check(
         assert_type(df_multiindex.rename(columns={(1, 2): ("b", "a")}), pd.DataFrame),
         pd.DataFrame,
@@ -3798,8 +3853,8 @@ def test_types_join() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="The 'lsuffix' and 'rsuffix' keywords in DataFrame.join are deprecated",
-        lower="3.0.99",
-        upper="3.99.99",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(
             assert_type(
@@ -4624,7 +4679,10 @@ def test_align() -> None:
     )
 
     with pytest_warns_bounded(
-        Pandas4Warning, "'int' is not supported as a fill value for str dtype. In"
+        Pandas4Warning,
+        "'int' is not supported as a fill value for str dtype. In",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         aligned_df0, aligned_s0 = df0.align(s0, axis="index", fill_value=0)
         check(assert_type(aligned_df0, pd.DataFrame), pd.DataFrame)
@@ -4724,14 +4782,16 @@ def test_convert_dtypes_convert_floating() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="convert_floating keyword in DataFrame.convert_dtypes is deprecated",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         dfn = df.convert_dtypes(convert_floating=False)
     check(assert_type(dfn, pd.DataFrame), pd.DataFrame)
     with pytest_warns_bounded(
         Pandas4Warning,
         match="infer_objects keyword in DataFrame.convert_dtypes is deprecated",
-        lower="3.0.99",
-        upper="3.99.99",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(
             assert_type(df.convert_dtypes(infer_objects=False), pd.DataFrame),
@@ -4740,8 +4800,8 @@ def test_convert_dtypes_convert_floating() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="convert_string keyword in DataFrame.convert_dtypes is deprecated",
-        lower="3.0.99",
-        upper="3.99.99",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(
             assert_type(df.convert_dtypes(convert_string=False), pd.DataFrame),
@@ -4750,8 +4810,8 @@ def test_convert_dtypes_convert_floating() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="convert_integer keyword in DataFrame.convert_dtypes is deprecated",
-        lower="3.0.99",
-        upper="3.99.99",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(
             assert_type(df.convert_dtypes(convert_integer=False), pd.DataFrame),
@@ -4760,8 +4820,8 @@ def test_convert_dtypes_convert_floating() -> None:
     with pytest_warns_bounded(
         Pandas4Warning,
         match="convert_boolean keyword in DataFrame.convert_dtypes is deprecated",
-        lower="3.0.99",
-        upper="3.99.99",
+        lower="3.1.0",
+        upper="4.0.0",
     ):
         check(
             assert_type(df.convert_dtypes(convert_boolean=False), pd.DataFrame),
@@ -4881,7 +4941,7 @@ def test_itertuples() -> None:
 
     for item in df.itertuples():
         check(assert_type(item, PandasNamedTuple), tuple)
-        check(assert_type(item.a, ScalarOrNA | np.bool_ | pd.Period | pd.Interval), int)
+        check(assert_type(item.a, ExtScalarOrNA), int)
 
     df = pd.DataFrame(
         {
@@ -4891,18 +4951,9 @@ def test_itertuples() -> None:
         }
     )
     for item in df.itertuples():
-        check(
-            assert_type(item.period, ScalarOrNA | np.bool_ | pd.Period | pd.Interval),
-            pd.Period,
-        )
-        check(
-            assert_type(item.interval, ScalarOrNA | np.bool_ | pd.Period | pd.Interval),
-            pd.Interval,
-        )
-        check(
-            assert_type(item.missing, ScalarOrNA | np.bool_ | pd.Period | pd.Interval),
-            type(None),
-        )
+        check(assert_type(item.period, ExtScalarOrNA), pd.Period)
+        check(assert_type(item.interval, ExtScalarOrNA), pd.Interval)
+        check(assert_type(item.missing, ExtScalarOrNA), type(None))
 
 
 @pytest.mark.parametrize("d", [1])

@@ -463,9 +463,7 @@ def test_groupby_series_methods() -> None:
     check(assert_type(gb.nsmallest(), pd.Series), pd.Series)
     check(assert_type(gb.nth(0), pd.DataFrame | pd.Series), pd.Series)
     with pytest_warns_bounded(
-        Pandas4Warning,
-        "GroupBy.nth",
-        upper="3.99",
+        Pandas4Warning, "GroupBy.nth", lower="3.1.0", upper="4.0.0"
     ):
         check(assert_type(gb.nth[0, 1, 2], pd.DataFrame | pd.Series), pd.Series)
     check(assert_type(gb.nth((0, 1, 2)), pd.DataFrame | pd.Series), pd.Series)
@@ -777,6 +775,33 @@ def test_groupby_and_transform() -> None:
     check(assert_type(c3, pd.Series), pd.Series)
     check(assert_type(c4, pd.Series), pd.Series)
 
+    df2 = pd.DataFrame({"col": list("aab"), "val": range(3), "other": range(3)})
+    grouped2 = df2.groupby("col")
+    check(assert_type(grouped2.transform(["sum", "min"]), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(grouped2.transform({"val": "sum", "other": "min"}), pd.DataFrame),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(
+            grouped2.transform({"val_sum": pd.NamedFunc("val", "sum")}), pd.DataFrame
+        ),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(
+            grouped2.transform(
+                val_sum=pd.NamedFunc("val", "sum"),
+                other_min=pd.NamedFunc("other", "min"),
+            ),
+            pd.DataFrame,
+        ),
+        pd.DataFrame,
+    )
+    if TYPE_CHECKING_INVALID_USAGE:
+        # dict of lists raises NotImplementedError
+        grouped2.transform({"val": ["sum", "min"]})  # type: ignore[dict-item] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+
 
 def test_getattr_and_dataframe_groupby() -> None:
     df = pd.DataFrame(
@@ -849,6 +874,8 @@ def test_groupby_skipna_dataframe() -> None:
     check(assert_type(gb.sum(skipna=False), pd.DataFrame), pd.DataFrame)
     check(assert_type(gb.mean(skipna=True), pd.DataFrame), pd.DataFrame)
     check(assert_type(gb.mean(skipna=False), pd.DataFrame), pd.DataFrame)
+    check(assert_type(gb.mean(False, False), pd.DataFrame), pd.DataFrame)
+    check(assert_type(gb.mean(False, True, "cython", None), pd.DataFrame), pd.DataFrame)
     check(assert_type(gb.median(skipna=True), pd.DataFrame), pd.DataFrame)
     check(assert_type(gb.median(skipna=False), pd.DataFrame), pd.DataFrame)
     check(assert_type(gb.prod(skipna=True), pd.DataFrame), pd.DataFrame)
@@ -873,6 +900,7 @@ def test_groupby_skipna_series() -> None:
     check(assert_type(gb.sum(skipna=False), pd.Series), pd.Series)
     check(assert_type(gb.mean(skipna=True), pd.Series), pd.Series)
     check(assert_type(gb.mean(skipna=False), pd.Series), pd.Series)
+    check(assert_type(gb.mean(False, False), pd.Series), pd.Series)
     check(assert_type(gb.median(skipna=True), pd.Series), pd.Series)
     check(assert_type(gb.median(skipna=False), pd.Series), pd.Series)
     check(assert_type(gb.prod(skipna=True), pd.Series), pd.Series)
