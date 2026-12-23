@@ -298,6 +298,7 @@ def test_clipboard() -> None:
         read_clipboard(date_parser=None)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         read_clipboard(delim_whitespace=False)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         read_clipboard(delimiter=None)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        read_clipboard(sep=None)  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[invalid-argument-type]
 
 
 def test_clipboard_iterator() -> None:
@@ -2010,6 +2011,15 @@ def test_all_read_without_lxml_dtype_backend(tmp_path: Path) -> None:
         assert_type(
             read_clipboard(iterator=True, dtype_backend="pyarrow"), TextFileReader
         ),
+        TextFileReader,
+    )
+    check(assert_type(read_clipboard(r"\s+", "pyarrow"), DataFrame), DataFrame)
+    check(
+        assert_type(read_clipboard(r"\s+", "pyarrow", iterator=True), TextFileReader),
+        TextFileReader,
+    )
+    check(
+        assert_type(read_clipboard(r"\s+", "pyarrow", chunksize=1), TextFileReader),
         TextFileReader,
     )
 
