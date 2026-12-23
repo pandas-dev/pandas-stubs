@@ -516,12 +516,14 @@ def test_indexer_variable_offset() -> None:
     for bound in bounds:
         check(assert_type(bound, np_1darray_intp), np_1darray_intp)
 
-    check(
+    bounds = check(
         assert_type(
             indexer.get_window_bounds(), tuple[np_1darray_intp, np_1darray_intp]
         ),
         tuple,
     )
+    for bound in bounds:
+        check(assert_type(bound, np_1darray_intp), np_1darray_intp)
 
 
 def test_indexer_fixed_forward() -> None:
@@ -536,12 +538,14 @@ def test_indexer_fixed_forward() -> None:
     for bound in bounds:
         check(assert_type(bound, np_1darray_intp), np_1darray_intp)
 
-    check(
+    bounds = check(
         assert_type(
             indexer.get_window_bounds(), tuple[np_1darray_intp, np_1darray_intp]
         ),
         tuple,
     )
+    for bound in bounds:
+        check(assert_type(bound, np_1darray_intp), np_1darray_intp)
 
 
 def test_groupby_kurt() -> None:
