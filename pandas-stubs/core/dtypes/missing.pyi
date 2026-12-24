@@ -28,8 +28,12 @@ from pandas._typing import (
     np_ndarray_bool,
 )
 
-# Bind the fallback inputs to preserve mypy's ndarray overload selection with Any.
-_ArrayLikeT = TypeVar("_ArrayLikeT", bound=AnyArrayLike)
+# Match container unions before the object fallback. Only DataFrame masks
+# can return a Series from .any(). Bounds preserve mypy's ndarray selection.
+_ArrayLikeT = TypeVar("_ArrayLikeT", bound=AnyArrayLike | list[Any])
+_FrameOrArrayLikeT = TypeVar(
+    "_FrameOrArrayLikeT", bound=DataFrame | AnyArrayLike | list[Any]
+)
 _ObjectT = TypeVar("_ObjectT", bound=object)
 
 @overload
@@ -46,6 +50,10 @@ def isna(obj: list[Any]) -> np_ndarray_bool: ...
 def isna(
     obj: _ArrayLikeT,  # pyright: ignore[reportInvalidTypeVarUse]
 ) -> Series[bool] | np_ndarray_bool: ...
+@overload
+def isna(
+    obj: _FrameOrArrayLikeT,  # pyright: ignore[reportInvalidTypeVarUse]
+) -> DataFrame | Series[bool] | np_ndarray_bool: ...
 @overload
 def isna(obj: tuple[Any, ...]) -> bool: ...
 @overload
@@ -71,6 +79,10 @@ def notna(obj: list[Any]) -> np_ndarray_bool: ...
 def notna(
     obj: _ArrayLikeT,  # pyright: ignore[reportInvalidTypeVarUse]
 ) -> Series[bool] | np_ndarray_bool: ...
+@overload
+def notna(
+    obj: _FrameOrArrayLikeT,  # pyright: ignore[reportInvalidTypeVarUse]
+) -> DataFrame | Series[bool] | np_ndarray_bool: ...
 @overload
 def notna(obj: tuple[Any, ...]) -> bool: ...
 @overload

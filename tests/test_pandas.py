@@ -690,6 +690,20 @@ def test_isna_array_like_union() -> None:
     check_masks(np.array([1.0, np.nan]), np_1darray_bool)
 
 
+def test_isna_frame_union() -> None:
+    def check_masks(values: pd.DataFrame | pd.Series, expected: type) -> None:
+        check(
+            assert_type(pd.isna(values).any(), "pd.Series[bool] | np.bool_"), expected
+        )
+        check(
+            assert_type(pd.notna(values).any(), "pd.Series[bool] | np.bool_"), expected
+        )
+
+    series = pd.Series([1.0, np.nan])
+    check_masks(pd.DataFrame({"a": series}), pd.Series)
+    check_masks(series, np.bool_)
+
+
 def test_isna_object() -> None:
     check(
         assert_type(
