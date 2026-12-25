@@ -1672,7 +1672,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         freq: PeriodFrequency | None = None,
         how: ToTimestampHow = "start",
     ) -> Series[S1]: ...
-    def to_period(self, freq: PeriodFrequency | None = None) -> DataFrame: ...
+    def to_period(self, freq: PeriodFrequency | None = None) -> Self: ...
     str = StrDescriptor()
     dt = DtDescriptor()
     @property
@@ -1725,6 +1725,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def reindex(
         self,
         index: Axes | None = None,
+        *,
         method: ReindexMethod | None = None,
         level: int | _str | None = None,
         fill_value: Scalar | None = None,
