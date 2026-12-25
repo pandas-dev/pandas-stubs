@@ -1,5 +1,6 @@
 from builtins import (
     bool as _bool,
+    list as _list,
     str as _str,
 )
 from collections.abc import (
@@ -91,6 +92,7 @@ from pandas.core.api import (
     Int32Dtype as Int32Dtype,
     Int64Dtype as Int64Dtype,
 )
+from pandas.core.arrays.arrow.accessors import ListDescriptor
 from pandas.core.arrays.base import ExtensionArray
 from pandas.core.arrays.boolean import BooleanDtype
 from pandas.core.arrays.categorical import (
@@ -418,12 +420,12 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __new__(
         cls,
-        data: Sequence[list[_str]],
+        data: Sequence[_list[_str]],
         index: AxesData | None = None,
         dtype: None = None,
         name: Hashable = None,
         copy: bool | None = None,
-    ) -> Series[list[_str]]: ...
+    ) -> Series[_list[_str]]: ...
     @overload
     def __new__(  # pyright: ignore[reportOverlappingOverload]
         cls,
@@ -739,7 +741,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __setitem__(
         self,
-        idx: Index | slice | np_ndarray_anyint | list[int],
+        idx: Index | slice | np_ndarray_anyint | _list[int],
         value: S1 | IndexOpsMixin[S1] | None,
         /,
     ) -> None: ...
@@ -756,7 +758,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __setitem__(
         self,
-        idx: MaskType | _str | _IndexSliceTuple | list[ScalarT],
+        idx: MaskType | _str | _IndexSliceTuple | _list[ScalarT],
         value: S1 | ArrayLike | IndexOpsMixin[S1] | None,
         /,
     ) -> None: ...
@@ -767,7 +769,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def get(self, key: Hashable, default: _T) -> S1 | _T: ...
     def repeat(
-        self, repeats: int | list[int], axis: AxisIndex | None = 0
+        self, repeats: int | _list[int], axis: AxisIndex | None = 0
     ) -> Series[S1]: ...
     @property
     def index(self) -> Index: ...
@@ -1263,7 +1265,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self,
         *,
         axis: Axis = ...,
-        level: Level | list[int] | list[_str] | None = ...,
+        level: Level | _list[int] | _list[_str] | None = ...,
         ascending: _bool | Sequence[_bool] = ...,
         kind: SortKind = ...,
         na_position: NaPosition = ...,
@@ -1672,6 +1674,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def to_period(self, freq: PeriodFrequency | None = None) -> Self: ...
     str = StrDescriptor()
     dt = DtDescriptor()
+    list = ListDescriptor()
     @property
     def plot(self) -> PlotAccessor: ...
     sparse = ...
@@ -1708,7 +1711,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         **kwargs: Any,
     ) -> PlotAxes | np_ndarray_object: ...
     @final
-    def droplevel(self, level: Level | list[Level], axis: AxisIndex = 0) -> Self: ...
+    def droplevel(self, level: Level | _list[Level], axis: AxisIndex = 0) -> Self: ...
     def pop(self, item: Hashable) -> S1: ...
     @final
     def squeeze(self, axis: None = None) -> Series[S1] | Scalar: ...
@@ -2044,9 +2047,9 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @final
     def describe(
         self,
-        percentiles: list[float] | None = ...,
-        include: Literal["all"] | list[S1] | None = ...,
-        exclude: S1 | list[S1] | None = ...,
+        percentiles: _list[float] | None = ...,
+        include: Literal["all"] | _list[S1] | None = ...,
+        exclude: S1 | _list[S1] | None = ...,
     ) -> Series[S1]: ...
     @final
     def pct_change(
