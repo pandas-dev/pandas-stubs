@@ -12,11 +12,18 @@ from tests import (
 def test_cumul_any_float() -> None:
     series = pd.DataFrame({"A": [1.0, float("nan"), 2.0]})["A"]
     check(assert_type(series.cumprod(), pd.Series), pd.Series, np.floating)
+    check(assert_type(series.cumsum(), pd.Series), pd.Series, np.floating)
 
 
 def test_cumul_bool() -> None:
     series = pd.Series([True, False, True])
     check(assert_type(series.cumprod(), "pd.Series[int]"), pd.Series, np.integer)
+    check(assert_type(series.cumsum(), "pd.Series[int]"), pd.Series, np.integer)
+    check(
+        assert_type(series.cumsum(skipna=False), "pd.Series[int]"),
+        pd.Series,
+        np.integer,
+    )
 
 
 def test_cumul_int() -> None:
