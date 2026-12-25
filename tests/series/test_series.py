@@ -396,6 +396,11 @@ def test_types_fillna() -> None:
         pd.Series,
         float,
     )
+    check(
+        assert_type(s.fillna(0, axis=None, limit=None), "pd.Series[float]"),
+        pd.Series,
+        float,
+    )
     # GH 263
     check(assert_type(s.fillna(pd.NA), "pd.Series[float]"), pd.Series, float)
 
@@ -405,6 +410,10 @@ def test_types_fillna() -> None:
         pd.Series,
         pd.Timestamp,
     )
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        s.fillna()  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[missing-argument] # ty: ignore[missing-argument]
+        s.fillna(s.to_frame())  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
 
 def test_types_sort_index() -> None:
@@ -2271,8 +2280,10 @@ def test_series_array() -> None:
 def test_types_to_numpy() -> None:
     s = pd.Series(["a", "b", "c"], dtype=str)
     check(assert_type(s.to_numpy(), np_1darray_object), np_1darray_object)
-    check(  # <U1, not str_
-        assert_type(s.to_numpy(dtype="str", copy=True), np_1darray), np_1darray
+    check(
+        assert_type(s.to_numpy(dtype="str", copy=True), np_1darray_str),
+        np_1darray,
+        np.str_,
     )
     check(assert_type(s.to_numpy(na_value=0), np_1darray_object), np_1darray_object)
     check(
@@ -2998,6 +3009,36 @@ def test_types_to_numpy() -> None:
             np_1darray,
             np.void,
         )
+
+    check(
+        assert_type(pd.Series([1]).to_numpy(dtype="float64"), np_1darray_float),
+        np_1darray,
+        np.float64,
+    )
+    check(
+        assert_type(
+            pd.Series([1]).to_numpy(dtype=np.dtype("float64")), np_1darray[np.float64]
+        ),
+        np_1darray[np.float64],
+    )
+    check(
+        assert_type(pd.Series([1.0]).to_numpy(dtype="int64"), np_1darray_anyint),
+        np_1darray,
+        np.int64,
+    )
+    check(
+        assert_type(pd.Series([True]).to_numpy(dtype="int64"), np_1darray_anyint),
+        np_1darray,
+        np.int64,
+    )
+    check(
+        assert_type(s_complex.to_numpy(dtype=object), np_1darray_object),
+        np_1darray_object,
+    )
+    check(
+        assert_type(s_bytes.to_numpy(dtype=object), np_1darray_object),
+        np_1darray_object,
+    )
 
 
 def test_where() -> None:
@@ -4022,6 +4063,8 @@ def test_series_reindex() -> None:
     if TYPE_CHECKING_INVALID_USAGE:
         # copy argument is deprecated from 3.0
         _0 = s.reindex([2, 1, 0], copy=True)  # type: ignore[call-arg] # pyright: ignore[reportCallIssue,reportUnknownVariableType] # pyrefly: ignore[unexpected-keyword] # ty: ignore[unknown-argument]
+        # only index can be passed positionally
+        _1 = s.reindex([2, 1, 0], "ffill")  # type: ignore[call-arg] # pyright: ignore[reportCallIssue,reportUnknownVariableType] # pyrefly: ignore[bad-argument-count] # ty: ignore[too-many-positional-arguments]
 
 
 def test_series_reindex_like() -> None:
@@ -4280,3 +4323,16 @@ def test_relops_any() -> None:
     check(assert_type(left.le(2), "pd.Series[bool]"), pd.Series, np.bool_)
     check(assert_type(left.gt(2), "pd.Series[bool]"), pd.Series, np.bool_)
     check(assert_type(left.ge(2), "pd.Series[bool]"), pd.Series, np.bool_)
+
+
+def test_to_period() -> None:
+    idx = pd.date_range("2024-01-01", periods=3, freq="h")
+    s = pd.Series([1, 2, 3], index=idx)
+    check(assert_type(s.to_period(), "pd.Series[int]"), pd.Series, np.integer)
+    check(assert_type(s.to_period("h"), "pd.Series[int]"), pd.Series, np.integer)
+    check(assert_type(s.to_period(freq="D"), "pd.Series[int]"), pd.Series, np.integer)
+    check(
+        assert_type(s.to_period().to_timestamp(), "pd.Series[int]"),
+        pd.Series,
+        np.integer,
+    )

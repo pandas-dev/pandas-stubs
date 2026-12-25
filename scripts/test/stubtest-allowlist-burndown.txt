@@ -191,7 +191,6 @@ pandas.core.frame.DataFrame.drop_duplicates
 pandas.core.frame.DataFrame.dropna
 pandas.core.frame.DataFrame.eval
 pandas.core.frame.DataFrame.ffill
-pandas.core.frame.DataFrame.fillna
 pandas.core.frame.DataFrame.filter
 pandas.core.frame.DataFrame.hist
 pandas.core.frame.DataFrame.infer_objects
@@ -324,7 +323,6 @@ pandas.core.series.Series.drop
 pandas.core.series.Series.drop_duplicates
 pandas.core.series.Series.dropna
 pandas.core.series.Series.ffill
-pandas.core.series.Series.fillna
 pandas.core.series.Series.filter
 pandas.core.series.Series.infer_objects
 pandas.core.series.Series.info
@@ -369,7 +367,6 @@ pandas.core.window.rolling.BaseWindowGroupBy.__init__
 pandas.core.window.rolling.Rolling.aggregate
 pandas.core.window.rolling.RollingAndExpandingMixin.max
 pandas.core.window.rolling.Window.aggregate
-pandas.io.clipboards.read_clipboard
 pandas.io.excel._base.ExcelFile.__del__
 pandas.io.excel._base.ExcelFile.parse
 pandas.io.excel._base.ExcelWriter.__init__
