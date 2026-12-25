@@ -60,8 +60,8 @@ from pandas._typing import (
 T_co = TypeVar("T_co", covariant=True)
 T_contra = TypeVar("T_contra", contravariant=True)
 
-FilterMask: TypeAlias = MaskType | Index[bool] | BooleanArray
-FilterItems: TypeAlias = ListLikeHashable[HashableT] | Index | Series | ExtensionArray
+BooleanMask: TypeAlias = MaskType | Index[bool] | BooleanArray
+LabelListLike: TypeAlias = ListLikeHashable[HashableT] | Index | Series | ExtensionArray
 
 PivotAggCallable: TypeAlias = Callable[[Series], ScalarT]
 PivotAggFunc: TypeAlias = (
