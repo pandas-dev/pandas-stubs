@@ -225,18 +225,20 @@ _ListLikeKey: TypeAlias = (
     | np_ndarray
     | ExtensionArray
 )
-_LocSetItemKey: TypeAlias = (
+_LocSetItemRowKey: TypeAlias = (
     Expression
     | MaskType
     | Hashable
     | _IndexSliceTuple
-    | tuple[
-        IndexOpsMixin | MaskType | Scalar | Sequence[Scalar] | slice,
-        Hashable | _ListLikeKey[Hashable],
-    ]
+    | IndexOpsMixin
+    | Scalar
+    | Sequence[Scalar]
     | _ListLikeKey[Scalar]
     | IndexingInt
     | slice
+)
+_LocSetItemKey: TypeAlias = (
+    _LocSetItemRowKey | tuple[_LocSetItemRowKey, Hashable | _ListLikeKey[Hashable]]
 )
 _SetItemValueNotDataFrame: TypeAlias = (
     ExtScalarOrNA
