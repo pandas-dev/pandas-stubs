@@ -1,12 +1,11 @@
 from collections.abc import (
-    Iterable,
-    Set as AbstractSet,
+    Iterator,
+    Sequence,
 )
 from enum import Enum
 from typing import (
     Any,
     Literal,
-    Never,
     Protocol,
     Self,
     TypeAlias,
@@ -20,11 +19,13 @@ from pandas.core.arrays import ExtensionArray
 from pandas.core.series import Series
 from typing_extensions import override
 
+from pandas._libs.lib import NoDefault
 from pandas._libs.sparse import SparseIndex
 from pandas._typing import (
-    AnyArrayLike,
+    AnyArrayLikeInt,
     Axis,
     AxisInt,
+    ListLike,
     NpDtype,
     NpDtypeNoStr,
     Scalar,
@@ -48,25 +49,24 @@ class ellipsis(Enum):
     Ellipsis = "..."
 
 class SparseArray(OpsMixin, ExtensionArray):
-    @overload
-    def __new__(
-        cls,
-        data: AbstractSet[Any] | str,
-        sparse_index: SparseIndex | None = None,
+    def __init__(
+        self,
+        data: ListLike | Iterator[Scalar],
+        sparse_index: SparseIndex | NoDefault | None = ...,
         fill_value: Scalar | None = None,
         kind: SparseIndexKind = "integer",
         dtype: NpDtypeNoStr | SparseDtype | None = None,
         copy: bool = False,
-    ) -> Never: ...
-    @overload
-    def __new__(
+    ) -> None: ...
+    @classmethod
+    def from_indices(
         cls,
-        data: AnyArrayLike | Iterable[Scalar],
-        sparse_index: SparseIndex | None = None,
+        data: ListLike | Iterator[Scalar],
+        indices: AnyArrayLikeInt | Sequence[int],
+        length: int,
         fill_value: Scalar | None = None,
         kind: SparseIndexKind = "integer",
-        dtype: NpDtypeNoStr | SparseDtype | None = None,
-        copy: bool = False,
+        dtype: NpDtype | None = None,
     ) -> Self: ...
     @classmethod
     def from_spmatrix(cls, data: _SparseMatrixLike) -> Self: ...
