@@ -109,7 +109,6 @@ pandas.core.arrays.numpy_.NumpyExtensionArray.__init__
 pandas.core.arrays.numpy_.NumpyExtensionArray.take
 pandas.core.arrays.numpy_.NumpyExtensionArray.to_numpy
 pandas.core.arrays.period.PeriodArray.daysinmonth
-pandas.core.arrays.sparse.array.SparseArray.__init__
 pandas.core.arrays.sparse.array.SparseArray.all
 pandas.core.arrays.sparse.array.SparseArray.any
 pandas.core.arrays.sparse.array.SparseArray.astype

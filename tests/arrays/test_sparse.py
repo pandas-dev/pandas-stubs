@@ -3,7 +3,6 @@
 from typing import (
     Any,
     Literal,
-    Never,
     assert_type,
 )
 
@@ -12,13 +11,16 @@ import pandas as pd
 from pandas.api.typing.aliases import Scalar
 from pandas.core.arrays.sparse import SparseArray
 
+from pandas._libs.lib import no_default
 from pandas._libs.sparse import SparseIndex
+from pandas.errors import Pandas4Warning
 
 from pandas.core.dtypes.dtypes import SparseDtype
 
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    pytest_warns_bounded,
 )
 from tests._typing import (
     np_1darray,
@@ -51,7 +53,7 @@ def test_construction_dtype() -> None:
 
 
 def test_constructor() -> None:
-    """Test __new__ method for SparseArray."""
+    """Test construction of SparseArray."""
     arr = SparseArray([1, 0, 0, 2, 3])
     check(assert_type(arr, SparseArray), SparseArray)
 
@@ -88,7 +90,7 @@ def test_constructor() -> None:
     arr = SparseArray(("a", "b"))
     check(assert_type(arr, SparseArray), SparseArray)
 
-    # TODO: python/mypy#20420, mixed type in iter is not recognized as Iterable[Scalar]
+    # TODO: python/mypy#20420, mixed type in iter is not recognized as Iterator[Scalar]
     arr = SparseArray(iter([1, 2, 3, 4]))
     check(assert_type(arr, SparseArray), SparseArray)
 
@@ -99,16 +101,38 @@ def test_constructor() -> None:
     check(assert_type(arr, SparseArray), SparseArray)
 
 
-def test_constructor_forbidden_str() -> None:
-    """Test __new__ method for SparseArray with forbidden types (str)."""
-    if TYPE_CHECKING_INVALID_USAGE:
-        assert_type(SparseArray("abc"), Never)
+def test_sparse_index() -> None:
+    arr = SparseArray([1, 0, 2], sparse_index=no_default)
+    check(assert_type(arr, SparseArray), SparseArray)
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        match="The 'sparse_index' parameter",
+        lower="3.1.0",
+        upper="4.0.0",
+    ):
+        result = SparseArray(arr.sp_values, sparse_index=arr.sp_index)
+    check(assert_type(result, SparseArray), SparseArray)
 
 
-def test_constructor_forbidden_set() -> None:
-    """Test __new__ method for SparseArray with forbidden types (set)."""
+def test_from_indices() -> None:
+    arr = SparseArray.from_indices([1, 2], [0, 2], 3)
+    check(assert_type(arr, SparseArray), SparseArray)
+
+    result = pd.arrays.SparseArray.from_indices(
+        data=np.array([1, 2]),
+        indices=np.array([1, 3]),
+        length=5,
+        fill_value=0,
+        kind="block",
+        dtype=np.float64,
+    )
+    check(assert_type(result, SparseArray), SparseArray)
+
+
+def test_constructor_invalid_data() -> None:
     if TYPE_CHECKING_INVALID_USAGE:
-        assert_type(SparseArray({"a", "b"}), Never)
+        SparseArray("abc")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        SparseArray({"a", "b"})  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
 
 def test_sparse_dtype() -> None:
