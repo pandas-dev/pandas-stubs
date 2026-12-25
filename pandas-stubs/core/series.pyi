@@ -5367,22 +5367,6 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def to_numpy(
         self: Series[_str],
-        dtype: NumpyStrDtypeArg,
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray_str: ...
-    @overload
-    def to_numpy(
-        self: Series[_str],
-        dtype: DTypeLike,
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray: ...
-    @overload
-    def to_numpy(
-        self: Series[_str],
         dtype: None = None,
         copy: bool = False,
         na_value: Scalar = ...,

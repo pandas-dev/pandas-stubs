@@ -2271,8 +2271,10 @@ def test_series_array() -> None:
 def test_types_to_numpy() -> None:
     s = pd.Series(["a", "b", "c"], dtype=str)
     check(assert_type(s.to_numpy(), np_1darray_object), np_1darray_object)
-    check(  # <U1, not str_
-        assert_type(s.to_numpy(dtype="str", copy=True), np_1darray), np_1darray
+    check(
+        assert_type(s.to_numpy(dtype="str", copy=True), np_1darray_str),
+        np_1darray,
+        np.str_,
     )
     check(assert_type(s.to_numpy(na_value=0), np_1darray_object), np_1darray_object)
     check(
