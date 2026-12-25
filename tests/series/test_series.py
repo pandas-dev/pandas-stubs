@@ -300,6 +300,20 @@ def test_types_filter() -> None:
         np.integer,
     )
     check(
+        assert_type(s.filter(cond=[True, None, True, False]), "pd.Series[int]"),
+        pd.Series,
+        np.integer,
+    )
+    arrow_mask = pd.array([True, None, True, False], dtype="bool[pyarrow]")
+    check(
+        assert_type(s.filter(cond=arrow_mask), "pd.Series[int]"), pd.Series, np.integer
+    )
+    check(
+        assert_type(s.filter(cond=lambda _: arrow_mask), "pd.Series[int]"),
+        pd.Series,
+        np.integer,
+    )
+    check(
         assert_type(
             s.filter(cond=lambda values: values > 2, na="raise"), "pd.Series[int]"
         ),
@@ -308,6 +322,7 @@ def test_types_filter() -> None:
     )
     if TYPE_CHECKING_INVALID_USAGE:
         s.filter(pd.col("a") > 1)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        s.filter(cond=(True, False, True, False))  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
         s.filter(cond=pd.col("a") > 1)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
         s.filter("cow")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
         s.filter(items="cow")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]

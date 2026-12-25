@@ -23,6 +23,7 @@ from typing import (
 
 import numpy as np
 from pandas.core.arrays import ExtensionArray
+from pandas.core.arrays.arrow import ArrowExtensionArray
 from pandas.core.arrays.boolean import BooleanArray
 from pandas.core.arrays.datetimes import DatetimeArray
 from pandas.core.arrays.floating import FloatingArray
@@ -60,7 +61,9 @@ from pandas._typing import (
 T_co = TypeVar("T_co", covariant=True)
 T_contra = TypeVar("T_contra", contravariant=True)
 
-BooleanMask: TypeAlias = MaskType | Index[bool] | BooleanArray
+BooleanMask: TypeAlias = (
+    MaskType | list[bool | None] | Index[bool] | BooleanArray | ArrowExtensionArray
+)
 LabelListLike: TypeAlias = ListLikeHashable[HashableT] | Index | Series | ExtensionArray
 
 PivotAggCallable: TypeAlias = Callable[[Series], ScalarT]
