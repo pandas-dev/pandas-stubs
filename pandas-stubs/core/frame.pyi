@@ -44,6 +44,8 @@ from pandas import (
     Timestamp,
 )
 from pandas._stubs_only import (
+    BooleanMask,
+    LabelListLike,
     Orderables,
     PivotAggFuncTypes,
     PivotTableColumnsTypes,
@@ -2365,10 +2367,17 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     ) -> Self: ...
     def filter(
         self,
-        items: ListLike | None = ...,
+        arg: (
+            LabelListLike[HashableT] | Expression | Callable[[Self], BooleanMask] | None
+        ) = None,
+        /,
         like: _str | None = ...,
         regex: _str | None = ...,
         axis: Axis | None = None,
+        *,
+        items: LabelListLike[HashableT] | None = None,
+        cond: Expression | BooleanMask | Callable[[Self], BooleanMask] | None = None,
+        na: Literal["raise"] | bool = False,
     ) -> Self: ...
     @final
     def first_valid_index(self) -> Scalar: ...
