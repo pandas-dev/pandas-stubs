@@ -674,6 +674,36 @@ def test_isna() -> None:
             check(assert_type(nullable_bool, None), type(None))
 
 
+def test_isna_array_like_union() -> None:
+    def check_masks(values: pd.Series | pd.Index | np_ndarray, expected: type) -> None:
+        missing = check(
+            assert_type(pd.isna(values), "pd.Series[bool] | np_ndarray_bool"), expected
+        )
+        present = check(
+            assert_type(pd.notna(values), "pd.Series[bool] | np_ndarray_bool"), expected
+        )
+        check(assert_type(missing.any(), np.bool_), np.bool_)
+        check(assert_type(present.any(), np.bool_), np.bool_)
+
+    check_masks(pd.Series([1.0, np.nan]), pd.Series)
+    check_masks(pd.Index([1.0, np.nan]), np_1darray_bool)
+    check_masks(np.array([1.0, np.nan]), np_1darray_bool)
+
+
+def test_isna_frame_union() -> None:
+    def check_masks(values: pd.DataFrame | pd.Series, expected: type) -> None:
+        check(
+            assert_type(pd.isna(values).any(), "pd.Series[bool] | np.bool_"), expected
+        )
+        check(
+            assert_type(pd.notna(values).any(), "pd.Series[bool] | np.bool_"), expected
+        )
+
+    series = pd.Series([1.0, np.nan])
+    check_masks(pd.DataFrame({"a": series}), pd.Series)
+    check_masks(series, np.bool_)
+
+
 def test_isna_object() -> None:
     check(
         assert_type(
