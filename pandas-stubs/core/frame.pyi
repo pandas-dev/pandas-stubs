@@ -961,6 +961,15 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         self, expr: _str, *, inplace: Literal[False] = False, **kwargs: Any
     ) -> Scalar | np_ndarray | Self | Series: ...
     @overload
+    def select(
+        self,
+        columns: ListLike,
+        /,
+        **kwargs: IntoColumn,
+    ) -> Self: ...
+    @overload
+    def select(self, /, *args: Hashable | Expression, **kwargs: IntoColumn) -> Self: ...
+    @overload
     def select_dtypes(
         self, include: StrDtypeArg, exclude: _AstypeArgExtList | None = ...
     ) -> Never: ...
@@ -1043,12 +1052,13 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         level: Level | None = None,
         errors: IgnoreRaise = ...,
     ) -> Self: ...
+    @final
     def fillna(
         self,
-        value: ScalarOrNA | dict[Any, Any] | Series | DataFrame = ...,
+        value: ScalarOrNA | dict[Any, Any] | Series | DataFrame,
         *,
-        axis: Axis | None = ...,
-        limit: int = ...,
+        axis: Axis | None = None,
+        limit: int | None = None,
         inplace: bool = False,
     ) -> Self: ...
     @final

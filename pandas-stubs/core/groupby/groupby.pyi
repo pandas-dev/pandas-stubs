@@ -124,9 +124,9 @@ class GroupBy(BaseGroupBy[NDFrameT]):
     def mean(
         self,
         numeric_only: bool = False,
+        skipna: bool = True,
         engine: WindowingEngine = None,
         engine_kwargs: WindowingEngineKwargs = None,
-        skipna: bool = True,
     ) -> NDFrameT: ...
     @final
     def median(self, numeric_only: bool = False, skipna: bool = True) -> NDFrameT: ...

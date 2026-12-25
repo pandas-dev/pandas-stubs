@@ -4,6 +4,7 @@ from collections.abc import (
 )
 import datetime as dt
 from typing import (
+    Any,
     Literal,
     Never,
     TypeAlias,
@@ -20,6 +21,7 @@ from pandas._stubs_only import (
     OrderableT,
     OrderableTimesT,
 )
+from pandas.core.base import T_INTERVAL_NP
 from pandas.core.indexes.extension import ExtensionIndex
 from typing_extensions import override
 
@@ -27,20 +29,27 @@ from pandas._libs.interval import (
     Interval as Interval,
     IntervalMixin,
 )
+from pandas._libs.lib import NoDefault
 from pandas._libs.tslibs.timedeltas import Timedelta
 from pandas._typing import (
     DatetimeLike,
     DtypeArg,
+    DTypeLike,
     Frequency,
+    GenericT,
     IntervalClosedType,
     IntervalT,
     MaskType,
+    Scalar,
+    SupportsDType,
+    np_1darray,
     np_1darray_bool,
     np_1darray_dt,
     np_1darray_float,
     np_1darray_int32,
     np_1darray_int64,
     np_1darray_intp,
+    np_1darray_object,
     np_1darray_td,
     np_ndarray_anyint,
     np_ndarray_bool,
@@ -317,6 +326,39 @@ class IntervalIndex(ExtensionIndex[IntervalT, np.object_], IntervalMixin):
     ) -> Literal[True]: ...
     @override
     def diff(self, periods: int = 1) -> Never: ...
+    @overload  # type: ignore[override]
+    @override
+    def to_numpy(
+        self,
+        dtype: type[np.object_] | None = None,
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray_object: ...
+    @overload
+    def to_numpy(
+        self,
+        dtype: type[T_INTERVAL_NP],
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray: ...
+    @overload
+    def to_numpy(
+        self,
+        dtype: np.dtype[GenericT] | SupportsDType[GenericT] | type[GenericT],
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray[GenericT]: ...
+    @overload
+    def to_numpy(  # pyright: ignore[reportIncompatibleMethodOverride]
+        self,
+        dtype: DTypeLike,
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray: ...
 
 @overload
 def interval_range(

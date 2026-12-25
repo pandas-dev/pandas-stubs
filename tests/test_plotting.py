@@ -16,7 +16,10 @@ import pandas as pd
 from pandas import Series
 import pytest
 
-from tests import check
+from tests import (
+    TYPE_CHECKING_INVALID_USAGE,
+    check,
+)
 from tests._typing import (
     np_1darray_object,
     np_2darray_object,
@@ -479,6 +482,8 @@ def test_plot_barh(close_figures: None) -> None:
         assert_type(IRIS_DF.plot(kind="barh", subplots=True), np_1darray_object),
         np_1darray_object,
     )
+    if TYPE_CHECKING_INVALID_USAGE:
+        IRIS_DF.plot.barh(None, None, None, False)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
 
 def test_plot_box(close_figures: None) -> None:
@@ -585,10 +590,16 @@ def test_plot_pie(close_figures: None) -> None:
 
     # test passing no ylabel to the pie chart (new in 3.0)
     sr = pd.Series([1, 2, 4], index=["a", "b", "c"], name="my_series")
+    check(assert_type(sr.plot.pie(), Axes), Axes)
     sr.plot(kind="pie", xlabel=None)
     sr.plot(kind="pie", ylabel=None)
 
     df = sr.to_frame()
+    check(assert_type(df.plot.pie(subplots=True), np_1darray_object), np_1darray_object)
+    check(
+        assert_type(df.plot.pie(subplots=True, layout=(1, 1)), np_2darray_object),
+        np_2darray_object,
+    )
     df.plot(kind="pie", xlabel=None, y="my_series")
     df.plot(kind="pie", ylabel=None, y="my_series")
 

@@ -103,8 +103,8 @@ def read_sql(
     columns: list[str] | None = None,
     *,
     chunksize: int,
-    dtype: DtypeArg | None = None,
     dtype_backend: DtypeBackend | NoDefault = ...,
+    dtype: DtypeArg | None = None,
 ) -> Generator[DataFrame]: ...
 @overload
 def read_sql(
@@ -116,8 +116,8 @@ def read_sql(
     parse_dates: list[str] | dict[str, str] | dict[str, dict[str, Any]] | None = None,
     columns: list[str] | None = None,
     chunksize: None = None,
-    dtype: DtypeArg | None = None,
     dtype_backend: DtypeBackend | NoDefault = ...,
+    dtype: DtypeArg | None = None,
 ) -> DataFrame: ...
 
 class PandasSQL:

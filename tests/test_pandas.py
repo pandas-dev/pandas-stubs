@@ -121,6 +121,7 @@ def pytest_warns_concat_none() -> AbstractContextManager[Any]:
         Pandas4Warning,
         "Passing None in the objects to concat is deprecated",
         lower="3.2.0",
+        upper="4.0.0",
     )
 
 

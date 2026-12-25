@@ -49,10 +49,26 @@ class BaseWindow(Generic[NDFrameT]):
     def __getitem__(self, key: Hashable | Sequence[Hashable], /) -> Self: ...
     def __getattr__(self, attr: str, /) -> Self: ...
     def __iter__(self) -> Iterator[NDFrameT]: ...
+    # A callable gets a Series, even from a DataFrame window, plus the forwarded
+    # arguments. `Any`, not `Series`: pyrefly cannot match an overloaded `np.mean`.
     @overload
     def aggregate(
         self: BaseWindow[Series],
-        func: WindowAggFuncTypeBase[...],
+        func: Callable[Concatenate[Any, P], Any],
+        *args: P.args,
+        **kwargs: P.kwargs,
+    ) -> Series: ...
+    @overload
+    def aggregate(
+        self: BaseWindow[DataFrame],
+        func: Callable[Concatenate[Any, P], Any],
+        *args: P.args,
+        **kwargs: P.kwargs,
+    ) -> DataFrame: ...
+    @overload
+    def aggregate(
+        self: BaseWindow[Series],
+        func: WindowAggFuncTypeBase,
         *args: Any,
         **kwargs: Any,
     ) -> Series: ...

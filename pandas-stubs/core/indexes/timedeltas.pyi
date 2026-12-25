@@ -4,6 +4,7 @@ from collections.abc import (
 )
 from datetime import timedelta
 from typing import (
+    Any,
     Literal,
     Never,
     Self,
@@ -30,9 +31,16 @@ from pandas._libs.lib import NoDefault
 from pandas._libs.tslibs.period import Period
 from pandas._typing import (
     AxesData,
+    DTypeLike,
     Frequency,
+    GenericT,
     Just,
+    NumpyTimedeltaDtypeArg,
+    Scalar,
+    SupportsDType,
     TimedeltaConvertibleTypes,
+    np_1darray,
+    np_1darray_td,
     np_ndarray_anyint,
     np_ndarray_bool,
     np_ndarray_complex,
@@ -165,6 +173,31 @@ class TimedeltaIndex(
     ) -> Self: ...
     @override
     def diff(self, periods: int = 1) -> Self: ...
+    @overload  # type: ignore[override]
+    @override
+    def to_numpy(
+        self,
+        dtype: type[np.timedelta64] | NumpyTimedeltaDtypeArg | None = None,
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray_td: ...
+    @overload
+    def to_numpy(
+        self,
+        dtype: np.dtype[GenericT] | SupportsDType[GenericT] | type[GenericT],
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray[GenericT]: ...
+    @overload
+    def to_numpy(
+        self,
+        dtype: DTypeLike,
+        copy: bool = False,
+        na_value: Scalar | NoDefault = ...,
+        **kwargs: Any,
+    ) -> np_1darray: ...
 
 @overload
 def timedelta_range(

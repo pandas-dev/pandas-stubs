@@ -158,6 +158,10 @@ New tests follow these conventions:
   that hides an inference regression.
 - Add cases to the method family's existing test file; create a file only for a
   new family or dtype, following `docs/tests.md`.  No section comments.
+- Tests run with warnings as errors.  Test a warning that pandas emits with
+  `pytest_warns_bounded` as in "Deprecated methods", never with bare
+  `pytest.warns` or an ignore mark.  Ignore another library's warning with a
+  `@pytest.mark.filterwarnings` mark on the test.
 
 ## Narrow vs. Wide Arguments
 

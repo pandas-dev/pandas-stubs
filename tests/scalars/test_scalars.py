@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import datetime as dt
-import sys
 from typing import (
     Any,
     Literal,
@@ -369,13 +368,13 @@ def test_interval_cmp() -> None:
 def test_timedelta_construction() -> None:
     check(assert_type(pd.Timedelta(1, "W"), pd.Timedelta), pd.Timedelta)
     with pytest_warns_bounded(
-        Pandas4Warning,  # should be Pandas4Warning but only exposed starting pandas 3.0.0
-        "'w' is deprecated and will",
-        upper="4.0.0",
+        Pandas4Warning, "'w' is deprecated and will", lower="3.0.0", upper="4.0.0"
     ):
         check(assert_type(pd.Timedelta(1, "w"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.Timedelta(1, "D"), pd.Timedelta), pd.Timedelta)
-    with pytest_warns_bounded(Pandas4Warning, "'d' is deprecated", upper="4.0.0"):
+    with pytest_warns_bounded(
+        Pandas4Warning, "'d' is deprecated", lower="3.0.0", upper="4.0.0"
+    ):
         check(assert_type(pd.Timedelta(1, "d"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.Timedelta(1, "days"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.Timedelta(1, "day"), pd.Timedelta), pd.Timedelta)
@@ -409,10 +408,14 @@ def test_timedelta_construction() -> None:
     check(assert_type(pd.Timedelta(1, "nanosecond"), pd.Timedelta), pd.Timedelta)
 
     check(assert_type(pd.Timedelta("1 W"), pd.Timedelta), pd.Timedelta)
-    with pytest_warns_bounded(Pandas4Warning, "'w' is deprecated", upper="4.0.0"):
+    with pytest_warns_bounded(
+        Pandas4Warning, "'w' is deprecated", lower="3.0.0", upper="4.0.0"
+    ):
         check(assert_type(pd.Timedelta("1 w"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.Timedelta("1 D"), pd.Timedelta), pd.Timedelta)
-    with pytest_warns_bounded(Pandas4Warning, "'d' is deprecated", upper="4.0.0"):
+    with pytest_warns_bounded(
+        Pandas4Warning, "'d' is deprecated", lower="3.0.0", upper="4.0.0"
+    ):
         check(assert_type(pd.Timedelta("1 d"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.Timedelta("1 days"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.Timedelta("1 day"), pd.Timedelta), pd.Timedelta)
@@ -898,39 +901,24 @@ def test_timedelta_cmp_array() -> None:
 
     # ==, !=
     # TODO: facebook/pyrefly#3977
-    if sys.version_info >= (3, 12):
-        # TODO: python/mypy#21733 the mypy bugs have manifested in numpy >= 2.5
-        eq_nd1 = check(assert_type(td == arr_nd, np_ndarray_bool), np_ndarray_bool, np.bool)  # type: ignore[assert-type] # pyrefly: ignore[assert-type]
-        ne_nd1 = check(assert_type(td != arr_nd, np_ndarray_bool), np_ndarray_bool, np.bool)  # type: ignore[assert-type] # pyrefly: ignore[assert-type]
-        assert (eq_nd1 != ne_nd1).all()
-        eq_2d1 = check(assert_type(td == arr_2d, np_2darray[np.bool]), np_2darray[np.bool])  # type: ignore[assert-type]
-        ne_2d1 = check(assert_type(td != arr_2d, np_2darray[np.bool]), np_2darray[np.bool])  # type: ignore[assert-type]
-        assert (eq_2d1 != ne_2d1).all()
-        eq_1d1 = check(assert_type(td == arr_1d, np_1darray_bool), np_1darray_bool)  # type: ignore[assert-type]
-        ne_1d1 = check(assert_type(td != arr_1d, np_1darray_bool), np_1darray_bool)  # type: ignore[assert-type]
-        assert (eq_1d1 != ne_1d1).all()
-    else:
-        eq_nd1 = check(
-            assert_type(td == arr_nd, np_ndarray_bool),  # pyrefly: ignore[assert-type]
-            np_ndarray_bool,
-            np.bool,
-        )
-        ne_nd1 = check(
-            assert_type(td != arr_nd, np_ndarray_bool),  # pyrefly: ignore[assert-type]
-            np_ndarray_bool,
-            np.bool,
-        )
-        assert (eq_nd1 != ne_nd1).all()
-        eq_2d1 = check(
-            assert_type(td == arr_2d, np_2darray[np.bool]), np_2darray[np.bool]
-        )
-        ne_2d1 = check(
-            assert_type(td != arr_2d, np_2darray[np.bool]), np_2darray[np.bool]
-        )
-        assert (eq_2d1 != ne_2d1).all()
-        eq_1d1 = check(assert_type(td == arr_1d, np_1darray_bool), np_1darray_bool)
-        ne_1d1 = check(assert_type(td != arr_1d, np_1darray_bool), np_1darray_bool)
-        assert (eq_1d1 != ne_1d1).all()
+    eq_nd1 = check(
+        assert_type(td == arr_nd, np_ndarray_bool),  # pyrefly: ignore[assert-type]
+        np_ndarray_bool,
+        np.bool,
+    )
+    ne_nd1 = check(
+        assert_type(td != arr_nd, np_ndarray_bool),  # pyrefly: ignore[assert-type]
+        np_ndarray_bool,
+        np.bool,
+    )
+    assert (eq_nd1 != ne_nd1).all()
+
+    eq_2d1 = check(assert_type(td == arr_2d, np_2darray[np.bool]), np_2darray[np.bool])
+    ne_2d1 = check(assert_type(td != arr_2d, np_2darray[np.bool]), np_2darray[np.bool])
+    assert (eq_2d1 != ne_2d1).all()
+    eq_1d1 = check(assert_type(td == arr_1d, np_1darray_bool), np_1darray_bool)
+    ne_1d1 = check(assert_type(td != arr_1d, np_1darray_bool), np_1darray_bool)
+    assert (eq_1d1 != ne_1d1).all()
 
     # ==, != (td on the rhs, use == and != of lhs)
     # TODO: remove these ignores once the upstream Any comparison fix is released.
@@ -1367,39 +1355,23 @@ def test_timestamp_cmp_array() -> None:
 
     # ==, !=
     # TODO: facebook/pyrefly#3977
-    if sys.version_info >= (3, 12):
-        # TODO: python/mypy#21733 the mypy bugs have manifested in numpy >= 2.5
-        eq_nd1 = check(assert_type(ts == arr_nd, np_ndarray_bool), np_ndarray_bool, np.bool)  # type: ignore[assert-type] # pyrefly: ignore[assert-type]
-        ne_nd1 = check(assert_type(ts != arr_nd, np_ndarray_bool), np_ndarray_bool, np.bool)  # type: ignore[assert-type] # pyrefly: ignore[assert-type]
-        assert (eq_nd1 != ne_nd1).all()
-        eq_2d1 = check(assert_type(ts == arr_2d, np_2darray[np.bool]), np_2darray[np.bool])  # type: ignore[assert-type]
-        ne_2d1 = check(assert_type(ts != arr_2d, np_2darray[np.bool]), np_2darray[np.bool])  # type: ignore[assert-type]
-        assert (eq_2d1 != ne_2d1).all()
-        eq_1d1 = check(assert_type(ts == arr_1d, np_1darray_bool), np_1darray_bool)  # type: ignore[assert-type]
-        ne_1d1 = check(assert_type(ts != arr_1d, np_1darray_bool), np_1darray_bool)  # type: ignore[assert-type]
-        assert (eq_1d1 != ne_1d1).all()
-    else:
-        eq_nd1 = check(
-            assert_type(ts == arr_nd, np_ndarray_bool),  # pyrefly: ignore[assert-type]
-            np_ndarray_bool,
-            np.bool,
-        )
-        ne_nd1 = check(
-            assert_type(ts != arr_nd, np_ndarray_bool),  # pyrefly: ignore[assert-type]
-            np_ndarray_bool,
-            np.bool,
-        )
-        assert (eq_nd1 != ne_nd1).all()
-        eq_2d1 = check(
-            assert_type(ts == arr_2d, np_2darray[np.bool]), np_2darray[np.bool]
-        )
-        ne_2d1 = check(
-            assert_type(ts != arr_2d, np_2darray[np.bool]), np_2darray[np.bool]
-        )
-        assert (eq_2d1 != ne_2d1).all()
-        eq_1d1 = check(assert_type(ts == arr_1d, np_1darray_bool), np_1darray_bool)
-        ne_1d1 = check(assert_type(ts != arr_1d, np_1darray_bool), np_1darray_bool)
-        assert (eq_1d1 != ne_1d1).all()
+    eq_nd1 = check(
+        assert_type(ts == arr_nd, np_ndarray_bool),  # pyrefly: ignore[assert-type]
+        np_ndarray_bool,
+        np.bool,
+    )
+    ne_nd1 = check(
+        assert_type(ts != arr_nd, np_ndarray_bool),  # pyrefly: ignore[assert-type]
+        np_ndarray_bool,
+        np.bool,
+    )
+    assert (eq_nd1 != ne_nd1).all()
+    eq_2d1 = check(assert_type(ts == arr_2d, np_2darray[np.bool]), np_2darray[np.bool])
+    ne_2d1 = check(assert_type(ts != arr_2d, np_2darray[np.bool]), np_2darray[np.bool])
+    assert (eq_2d1 != ne_2d1).all()
+    eq_1d1 = check(assert_type(ts == arr_1d, np_1darray_bool), np_1darray_bool)
+    ne_1d1 = check(assert_type(ts != arr_1d, np_1darray_bool), np_1darray_bool)
+    assert (eq_1d1 != ne_1d1).all()
 
     # ==, != (td on the rhs, use == and != of lhs)
     # TODO: remove these ignores once the upstream Any comparison fix is released.
@@ -1949,22 +1921,22 @@ def test_period_methods() -> None:
     check(assert_type(p3.to_timestamp("D", "start"), pd.Timestamp), pd.Timestamp)
     check(assert_type(p3.to_timestamp("D", "end"), pd.Timestamp), pd.Timestamp)
     with pytest_warns_bounded(
-        Pandas4Warning, r"how='Finish' is deprecated", lower="3.2.0"
+        Pandas4Warning, r"how='Finish' is deprecated", lower="3.2.0", upper="4.0.0"
     ):
         check(assert_type(p3.to_timestamp("D", "Finish"), pd.Timestamp), pd.Timestamp)
     with pytest_warns_bounded(
-        Pandas4Warning, r"how='Begin' is deprecated", lower="3.2.0"
+        Pandas4Warning, r"how='Begin' is deprecated", lower="3.2.0", upper="4.0.0"
     ):
         check(assert_type(p3.to_timestamp("D", "Begin"), pd.Timestamp), pd.Timestamp)
     check(assert_type(p3.to_timestamp("D", "End"), pd.Timestamp), pd.Timestamp)
     check(assert_type(p3.to_timestamp("D", "s"), pd.Timestamp), pd.Timestamp)
     check(assert_type(p3.to_timestamp("D", "e"), pd.Timestamp), pd.Timestamp)
     with pytest_warns_bounded(
-        Pandas4Warning, r"how='finish' is deprecated", lower="3.2.0"
+        Pandas4Warning, r"how='finish' is deprecated", lower="3.2.0", upper="4.0.0"
     ):
         check(assert_type(p3.to_timestamp("D", "finish"), pd.Timestamp), pd.Timestamp)
     with pytest_warns_bounded(
-        Pandas4Warning, r"how='begin' is deprecated", lower="3.2.0"
+        Pandas4Warning, r"how='begin' is deprecated", lower="3.2.0", upper="4.0.0"
     ):
         check(assert_type(p3.to_timestamp("D", "begin"), pd.Timestamp), pd.Timestamp)
 

@@ -11,7 +11,11 @@ import pandas as pd
 import pytest
 
 from tests import check
-from tests._typing import ComplexDtypeArg
+from tests._typing import (
+    ComplexDtypeArg,
+    np_1darray,
+    np_1darray_complex,
+)
 from tests.dtypes import ASTYPE_COMPLEX_ARGS
 
 
@@ -56,3 +60,22 @@ def test_astype_complex(cast_arg: ComplexDtypeArg, target_type: type) -> None:
         assert_type(i.astype("complex256"), "pd.Index[complex]")
         assert_type(i.astype("G"), "pd.Index[complex]")
         assert_type(i.astype("c32"), "pd.Index[complex]")
+
+
+def test_to_numpy() -> None:
+    c_idx = pd.Index([1.0 + 2j, 3.0 + 4j])
+    check(
+        assert_type(c_idx.to_numpy(), np_1darray_complex),
+        np_1darray,
+        np.complexfloating,
+    )
+    check(
+        assert_type(c_idx.to_numpy(dtype="complex128"), np_1darray_complex),
+        np_1darray,
+        np.complexfloating,
+    )
+    check(
+        assert_type(c_idx.to_numpy(na_value=1 + 1j), np_1darray_complex),
+        np_1darray,
+        np.complexfloating,
+    )

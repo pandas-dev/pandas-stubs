@@ -20,7 +20,6 @@ from pandas._typing import (
     S1,
     AxisIndex,
     DropKeep,
-    GenericT_co,
     ListLike,
     Scalar,
     np_1darray,
@@ -31,7 +30,7 @@ T_INTERVAL_NP = TypeVar("T_INTERVAL_NP", bound=np.bytes_ | np.str_)
 
 class PandasObject(DirNamesMixin): ...
 
-class IndexOpsMixin(OpsMixin, Generic[S1, GenericT_co]):
+class IndexOpsMixin(OpsMixin, Generic[S1]):
     __array_priority__: int = ...
     @property
     def T(self) -> Self: ...

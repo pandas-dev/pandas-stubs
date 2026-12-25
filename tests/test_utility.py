@@ -28,7 +28,7 @@ def test_dummies() -> None:
 
     df2 = pd.DataFrame(
         pd.Series(["a", "b", "a", "b", "c", "a", "a"], dtype="category"),
-        columns=[("A",)],
+        columns=pd.Index([("A",)], tupleize_cols=False),
     )
     check(
         assert_type(pd.get_dummies(df2, prefix={("A",): "bar"}), pd.DataFrame),

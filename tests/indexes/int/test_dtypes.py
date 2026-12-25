@@ -14,7 +14,15 @@ from tests import (
     MAC,
     check,
 )
-from tests._typing import IntDtypeArg
+from tests._typing import (
+    IntDtypeArg,
+    np_1darray,
+    np_1darray_anyint,
+    np_1darray_bool,
+    np_1darray_bytes,
+    np_1darray_float,
+    np_1darray_object,
+)
 from tests.dtypes import (
     ASTYPE_INT_ARGS,
     ASTYPE_UINT_ARGS,
@@ -138,3 +146,54 @@ def test_astype_uint(cast_arg: IntDtypeArg, target_type: type) -> None:
         assert_type(i.astype("uint16[pyarrow]"), "pd.Index[int]")
         assert_type(i.astype("uint32[pyarrow]"), "pd.Index[int]")
         assert_type(i.astype("uint64[pyarrow]"), "pd.Index[int]")
+
+
+def test_to_numpy() -> None:
+    idx = pd.Index([1, 2])
+    check(assert_type(idx.to_numpy(), np_1darray_anyint), np_1darray, np.integer)
+    check(
+        assert_type(idx.to_numpy(dtype="int", copy=True), np_1darray_anyint),
+        np_1darray,
+        np.integer,
+    )
+    check(
+        assert_type(idx.to_numpy(na_value=0), np_1darray_anyint),
+        np_1darray,
+        np.integer,
+    )
+    check(
+        assert_type(idx.to_numpy(dtype=np.int32), np_1darray_anyint),
+        np_1darray,
+        np.int32,
+    )
+    check(
+        assert_type(idx.to_numpy(dtype=np.dtype("float64")), np_1darray[np.float64]),
+        np_1darray[np.float64],
+    )
+    check(
+        assert_type(idx.to_numpy(dtype="float64"), np_1darray_float),
+        np_1darray,
+        np.float64,
+    )
+    check(
+        assert_type(idx.to_numpy(dtype=object), np_1darray_object),
+        np_1darray_object,
+        int,
+    )
+    check(
+        assert_type(idx.to_numpy(dtype=bool), np_1darray_bool),
+        np_1darray_bool,
+        np.bool_,
+    )
+    check(
+        assert_type(idx.to_numpy(dtype=int), np_1darray_anyint),
+        np_1darray,
+        np.integer,
+    )
+    check(
+        assert_type(idx.to_numpy(dtype=float), np_1darray_float),
+        np_1darray,
+        np.float64,
+    )
+    # |S21, not bytes_
+    check(assert_type(idx.to_numpy(dtype="S"), np_1darray_bytes), np_1darray)

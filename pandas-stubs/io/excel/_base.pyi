@@ -307,7 +307,7 @@ class ExcelFile:
     @overload
     def parse(
         self,
-        sheet_name: list[int | str] | None,
+        sheet_name: list[int] | list[str] | list[int | str] | None,
         header: int | Sequence[int] | None = ...,
         names: ListLikeHashable | None = ...,
         index_col: int | Sequence[int] | None = ...,
@@ -363,7 +363,7 @@ class ExcelFile:
     @property
     def book(self) -> Workbook | Book | OpenDocument | PyXlsbWorkbook: ...
     @property
-    def sheet_names(self) -> list[int | str]: ...
+    def sheet_names(self) -> list[str]: ...
     def close(self) -> None: ...
     def __enter__(self) -> Self: ...
     def __exit__(

@@ -587,91 +587,16 @@ def test_series_types_to_numpy() -> None:
     check(assert_type(i_s.to_numpy(dtype=np.str_), np_1darray), np_1darray)
 
 
-def test_index_types_to_numpy() -> None:
-    td_i = pd.timedelta_range(10, 20)
-    ts_i = pd.date_range("2025-1-1", "2025-1-2")
-    p_i = pd.period_range("2025-1-1", periods=10, freq="D")
-    i_i = pd.interval_range(1, 2)
-
-    # default dtype
-    check(assert_type(td_i.to_numpy(), np_1darray_td), np_1darray, np.timedelta64)
-    check(
-        assert_type(td_i.to_numpy(na_value=pd.Timedelta(0)), np_1darray_td),
-        np_1darray,
-        np.timedelta64,
-    )
-    check(assert_type(ts_i.to_numpy(), np_1darray_dt), np_1darray, np.datetime64)
-    check(
-        assert_type(ts_i.to_numpy(na_value=pd.Timestamp(1)), np_1darray_dt),
-        np_1darray,
-        np.datetime64,
-    )
-    check(
-        assert_type(p_i.to_numpy(), np_1darray_object),
-        np_1darray_object,
-        dtype=pd.Period,
-    )
-    check(
-        assert_type(p_i.to_numpy(na_value=pd.Timestamp(1)), np_1darray_object),
-        np_1darray_object,
-        dtype=pd.Period,
-    )
-    check(
-        assert_type(i_i.to_numpy(), np_1darray_object),
-        np_1darray_object,
-        dtype=pd.Interval,
-    )
-    check(
-        assert_type(i_i.to_numpy(na_value=pd.Timedelta(days=1)), np_1darray_object),
-        np_1darray_object,
-        dtype=pd.Interval,
-    )
-
-    # passed dtype-like with statically unknown generic
-    check(
-        assert_type(td_i.to_numpy(dtype="int", copy=True), np_1darray),
-        np_1darray,
-        dtype=np.integer,
-    )
-    check(
-        assert_type(ts_i.to_numpy(dtype="int", copy=True), np_1darray),
-        np_1darray,
-        dtype=np.integer,
-    )
-    check(
-        assert_type(p_i.to_numpy(dtype="int", copy=True), np_1darray),
-        np_1darray,
-        dtype=np.integer,
-    )
-    # |S6, not bytes_
-    check(assert_type(i_i.to_numpy(dtype="bytes", copy=True), np_1darray), np_1darray)
-
-    # passed dtype-like with statically known generic
-    check(
-        assert_type(td_i.to_numpy(dtype=np.int64), np_1darray_int64),
-        np_1darray_int64,
-        np.int64,
-    )
-    check(
-        assert_type(ts_i.to_numpy(dtype=np.int64), np_1darray_int64),
-        np_1darray_int64,
-        np.int64,
-    )
-    check(
-        assert_type(p_i.to_numpy(dtype=np.int64), np_1darray_int64),
-        np_1darray_int64,
-        np.int64,
-    )
-    # |S6, not bytes_
-    check(assert_type(i_i.to_numpy(dtype=np.bytes_), np_1darray), np_1darray)
-
-
 def test_to_timedelta_units() -> None:
     check(assert_type(pd.to_timedelta(1, "W"), pd.Timedelta), pd.Timedelta)
-    with pytest_warns_bounded(Pandas4Warning, "'w' is deprecated"):
+    with pytest_warns_bounded(
+        Pandas4Warning, "'w' is deprecated", lower="3.0.0", upper="4.0.0"
+    ):
         check(assert_type(pd.to_timedelta(1, "w"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.to_timedelta(1, "D"), pd.Timedelta), pd.Timedelta)
-    with pytest_warns_bounded(Pandas4Warning, "'d' is deprecated"):
+    with pytest_warns_bounded(
+        Pandas4Warning, "'d' is deprecated", lower="3.0.0", upper="4.0.0"
+    ):
         check(assert_type(pd.to_timedelta(1, "d"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.to_timedelta(1, "days"), pd.Timedelta), pd.Timedelta)
     check(assert_type(pd.to_timedelta(1, "day"), pd.Timedelta), pd.Timedelta)
@@ -1448,7 +1373,7 @@ def test_timestamp_sub_series() -> None:
 
 def test_creating_date_range() -> None:
     dr = pd.date_range(start="2021-12-01", periods=24, freq="h")
-    check(assert_type(dr.strftime("%H:%M:%S"), pd.Index), pd.Index, str)
+    check(assert_type(dr.strftime("%H:%M:%S"), "pd.Index[str]"), pd.Index, str)
 
 
 def test_timestamp_to_list_add() -> None:
@@ -1457,7 +1382,9 @@ def test_timestamp_to_list_add() -> None:
     tslist = list(pd.to_datetime(["2022-01-01", "2022-01-02"]))
     check(assert_type(tslist, list[pd.Timestamp]), list, pd.Timestamp)
     sseries = pd.Series(tslist)
-    with pytest_warns_bounded(Pandas4Warning, "'d' is deprecated"):
+    with pytest_warns_bounded(
+        Pandas4Warning, "'d' is deprecated", lower="3.0.0", upper="4.0.0"
+    ):
         check(
             assert_type(sseries + pd.Timedelta(1, "d"), "pd.Series[pd.Timestamp]"),
             pd.Series,

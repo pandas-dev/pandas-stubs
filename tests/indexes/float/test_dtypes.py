@@ -13,6 +13,10 @@ from tests import (
     check,
     exception_on_platform,
 )
+from tests._typing import (
+    np_1darray,
+    np_1darray_float,
+)
 from tests.dtypes import ASTYPE_FLOAT_NOT_NUMPY16_ARGS
 
 if TYPE_CHECKING:
@@ -179,3 +183,18 @@ def test_astype_float(cast_arg: "FloatNotNumpy16DtypeArg", target_type: type) ->
 
         def _4() -> None:  # pyright: ignore[reportUnusedFunction]
             assert_type(s.astype("f2"), Never)
+
+
+def test_to_numpy() -> None:
+    f_idx = pd.Index([2.3, 3.4])
+    check(assert_type(f_idx.to_numpy(), np_1darray_float), np_1darray, np.floating)
+    check(
+        assert_type(f_idx.to_numpy(dtype="f8"), np_1darray_float),
+        np_1darray,
+        np.floating,
+    )
+    check(
+        assert_type(f_idx.to_numpy(dtype=np.float64), np_1darray_float),
+        np_1darray,
+        np.float64,
+    )

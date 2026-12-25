@@ -1,5 +1,6 @@
 from builtins import (
     bool as _bool,
+    list as _list,
     str as _str,
 )
 from collections.abc import (
@@ -91,6 +92,7 @@ from pandas.core.api import (
     Int32Dtype as Int32Dtype,
     Int64Dtype as Int64Dtype,
 )
+from pandas.core.arrays.arrow.accessors import ListDescriptor
 from pandas.core.arrays.base import ExtensionArray
 from pandas.core.arrays.boolean import BooleanDtype
 from pandas.core.arrays.categorical import (
@@ -143,6 +145,7 @@ from pandas._libs.tslibs.nattype import NaTType
 from pandas._typing import (
     S1,
     S2,
+    S2_NDTP,
     S2_NSDT,
     T_COMPLEX,
     AggFuncTypeBase,
@@ -174,6 +177,7 @@ from pandas._typing import (
     Dtype,
     DTypeLike,
     DtypeObj,
+    ExtScalarOrNA,
     FilePath,
     FillnaOptions,
     FloatDtypeArg,
@@ -416,12 +420,12 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __new__(
         cls,
-        data: Sequence[list[_str]],
+        data: Sequence[_list[_str]],
         index: AxesData | None = None,
         dtype: None = None,
         name: Hashable = None,
         copy: bool | None = None,
-    ) -> Series[list[_str]]: ...
+    ) -> Series[_list[_str]]: ...
     @overload
     def __new__(  # pyright: ignore[reportOverlappingOverload]
         cls,
@@ -737,7 +741,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __setitem__(
         self,
-        idx: Index | slice | np_ndarray_anyint | list[int],
+        idx: Index | slice | np_ndarray_anyint | _list[int],
         value: S1 | IndexOpsMixin[S1] | None,
         /,
     ) -> None: ...
@@ -754,7 +758,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __setitem__(
         self,
-        idx: MaskType | _str | _IndexSliceTuple | list[ScalarT],
+        idx: MaskType | _str | _IndexSliceTuple | _list[ScalarT],
         value: S1 | ArrayLike | IndexOpsMixin[S1] | None,
         /,
     ) -> None: ...
@@ -765,7 +769,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def get(self, key: Hashable, default: _T) -> S1 | _T: ...
     def repeat(
-        self, repeats: int | list[int], axis: AxisIndex | None = 0
+        self, repeats: int | _list[int], axis: AxisIndex | None = 0
     ) -> Series[S1]: ...
     @property
     def index(self) -> Index: ...
@@ -1261,7 +1265,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self,
         *,
         axis: Axis = ...,
-        level: Level | list[int] | list[_str] | None = ...,
+        level: Level | _list[int] | _list[_str] | None = ...,
         ascending: _bool | Sequence[_bool] = ...,
         kind: SortKind = ...,
         na_position: NaPosition = ...,
@@ -1468,12 +1472,13 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         limit: int | None = None,
         tolerance: Scalar | AnyArrayLike | Sequence[Scalar] | None = None,
     ) -> Self: ...
+    @final
     def fillna(
         self,
-        value: ScalarOrNA | dict[Any, Any] | Series[S1] | DataFrame = ...,
+        value: ScalarOrNA | dict[Any, Any] | Series[S1],
         *,
-        axis: AxisIndex = ...,
-        limit: int | None = ...,
+        axis: AxisIndex | None = None,
+        limit: int | None = None,
         inplace: _bool = False,
     ) -> Series[S1]: ...
     @overload
@@ -1512,10 +1517,45 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> Series: ...
     @overload
     def shift(
-        self,
+        self: Series[Timestamp],
         periods: int = 1,
         axis: Axis = 0,
-        fill_value: Scalar | NAType | None = ...,
+        fill_value: (
+            datetime | np.datetime64 | NaTType | NAType | NoDefault | None
+        ) = ...,
+    ) -> Series: ...
+    @overload
+    def shift(
+        self: Series[Timedelta],
+        periods: int = 1,
+        axis: Axis = 0,
+        fill_value: (
+            timedelta | np.timedelta64 | NaTType | NAType | NoDefault | None
+        ) = ...,
+    ) -> Series: ...
+    @overload
+    def shift(
+        self: Series[Period],
+        periods: int = 1,
+        axis: Axis = 0,
+        fill_value: Period | NaTType | NAType | NoDefault | None = ...,
+    ) -> Series: ...
+    @overload
+    def shift(
+        self: Series[S2_NDTP],
+        periods: int = 1,
+        axis: Axis = 0,
+        fill_value: ExtScalarOrNA | NoDefault = ...,
+    ) -> Series: ...
+    @overload
+    # Series[date] / Series[time] have no pandas dtype (object at runtime); drop with them.
+    # date cannot join the S2_NDTP bound: Timestamp subclasses it.
+    # Series[datetime] / Series[timedelta] may be object dtype, which takes any fill.
+    def shift(
+        self: Series[date] | Series[time] | Series[datetime] | Series[timedelta],
+        periods: int = 1,
+        axis: Axis = 0,
+        fill_value: ExtScalarOrNA | time | NoDefault = ...,
     ) -> Series: ...
     @overload
     def shift(
@@ -1523,7 +1563,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         periods: int = 1,
         freq: None = None,
         axis: Axis = 0,
-        fill_value: None = None,
+        fill_value: NaTType | NAType | NoDefault | None = None,
     ) -> Series: ...
     @overload
     def shift(
@@ -1535,10 +1575,49 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> DataFrame: ...
     @overload
     def shift(
-        self,
+        self: Series[Timestamp],
         periods: Sequence[int] | np_1darray_anyint,
         axis: Axis = 0,
-        fill_value: Scalar | NAType | None = ...,
+        fill_value: (
+            datetime | np.datetime64 | NaTType | NAType | NoDefault | None
+        ) = ...,
+        suffix: _str | None = None,
+    ) -> DataFrame: ...
+    @overload
+    def shift(
+        self: Series[Timedelta],
+        periods: Sequence[int] | np_1darray_anyint,
+        axis: Axis = 0,
+        fill_value: (
+            timedelta | np.timedelta64 | NaTType | NAType | NoDefault | None
+        ) = ...,
+        suffix: _str | None = None,
+    ) -> DataFrame: ...
+    @overload
+    def shift(
+        self: Series[Period],
+        periods: Sequence[int] | np_1darray_anyint,
+        axis: Axis = 0,
+        fill_value: Period | NaTType | NAType | NoDefault | None = ...,
+        suffix: _str | None = None,
+    ) -> DataFrame: ...
+    @overload
+    def shift(
+        self: Series[S2_NDTP],
+        periods: Sequence[int] | np_1darray_anyint,
+        axis: Axis = 0,
+        fill_value: ExtScalarOrNA | NoDefault = ...,
+        suffix: _str | None = None,
+    ) -> DataFrame: ...
+    @overload
+    # Series[date] / Series[time] have no pandas dtype (object at runtime); drop with them.
+    # date cannot join the S2_NDTP bound: Timestamp subclasses it.
+    # Series[datetime] / Series[timedelta] may be object dtype, which takes any fill.
+    def shift(
+        self: Series[date] | Series[time] | Series[datetime] | Series[timedelta],
+        periods: Sequence[int] | np_1darray_anyint,
+        axis: Axis = 0,
+        fill_value: ExtScalarOrNA | time | NoDefault = ...,
         suffix: _str | None = None,
     ) -> DataFrame: ...
     @overload
@@ -1547,7 +1626,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         periods: Sequence[int] | np_1darray_anyint,
         freq: None = None,
         axis: Axis = 0,
-        fill_value: None = None,
+        fill_value: NaTType | NAType | NoDefault | None = None,
         suffix: _str | None = None,
     ) -> DataFrame: ...
     def info(
@@ -1592,9 +1671,10 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         freq: PeriodFrequency | None = None,
         how: ToTimestampHow = "start",
     ) -> Series[S1]: ...
-    def to_period(self, freq: PeriodFrequency | None = None) -> DataFrame: ...
+    def to_period(self, freq: PeriodFrequency | None = None) -> Self: ...
     str = StrDescriptor()
     dt = DtDescriptor()
+    list = ListDescriptor()
     @property
     def plot(self) -> PlotAccessor: ...
     sparse = ...
@@ -1631,7 +1711,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         **kwargs: Any,
     ) -> PlotAxes | np_ndarray_object: ...
     @final
-    def droplevel(self, level: Level | list[Level], axis: AxisIndex = 0) -> Self: ...
+    def droplevel(self, level: Level | _list[Level], axis: AxisIndex = 0) -> Self: ...
     def pop(self, item: Hashable) -> S1: ...
     @final
     def squeeze(self, axis: None = None) -> Series[S1] | Scalar: ...
@@ -1645,6 +1725,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def reindex(
         self,
         index: Axes | None = None,
+        *,
         method: ReindexMethod | None = None,
         level: int | _str | None = None,
         fill_value: Scalar | None = None,
@@ -1966,9 +2047,9 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @final
     def describe(
         self,
-        percentiles: list[float] | None = ...,
-        include: Literal["all"] | list[S1] | None = ...,
-        exclude: S1 | list[S1] | None = ...,
+        percentiles: _list[float] | None = ...,
+        include: Literal["all"] | _list[S1] | None = ...,
+        exclude: S1 | _list[S1] | None = ...,
     ) -> Series[S1]: ...
     @final
     def pct_change(
@@ -5259,7 +5340,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def to_numpy(
         self: Series[int],
-        dtype: DTypeLike | None = None,
+        dtype: None = None,
         copy: bool = False,
         na_value: Scalar = ...,
         **kwargs: Any,
@@ -5267,7 +5348,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def to_numpy(
         self: Series[float],
-        dtype: DTypeLike | None = None,
+        dtype: None = None,
         copy: bool = False,
         na_value: Scalar = ...,
         **kwargs: Any,
@@ -5275,7 +5356,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def to_numpy(
         self: Series[complex],
-        dtype: DTypeLike | None = None,
+        dtype: None = None,
         copy: bool = False,
         na_value: Scalar = ...,
         **kwargs: Any,
@@ -5283,27 +5364,11 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def to_numpy(
         self: Series[bool],
-        dtype: DTypeLike | None = None,
+        dtype: None = None,
         copy: bool = False,
         na_value: Scalar = ...,
         **kwargs: Any,
     ) -> np_1darray_bool: ...
-    @overload
-    def to_numpy(
-        self: Series[_str],
-        dtype: NumpyStrDtypeArg,
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray_str: ...
-    @overload
-    def to_numpy(
-        self: Series[_str],
-        dtype: DTypeLike,
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray: ...
     @overload
     def to_numpy(
         self: Series[_str],
@@ -5315,7 +5380,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def to_numpy(
         self: Series[bytes],
-        dtype: DTypeLike | None = None,
+        dtype: None = None,
         copy: bool = False,
         na_value: Scalar = ...,
         **kwargs: Any,
@@ -5323,11 +5388,11 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def to_numpy(
         self,
-        dtype: NumpyFloat16DtypeArg | NumpyFloatNot16DtypeArg | BuiltinFloatDtypeArg,
+        dtype: NumpyBooleanDtypeArg | BuiltinBooleanDtypeArg,
         copy: bool = False,
         na_value: Scalar = ...,
         **kwargs: Any,
-    ) -> np_1darray_float: ...
+    ) -> np_1darray_bool: ...
     @overload
     def to_numpy(
         self,
@@ -5339,11 +5404,11 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def to_numpy(
         self,
-        dtype: NumpyBooleanDtypeArg | BuiltinBooleanDtypeArg,
+        dtype: NumpyFloat16DtypeArg | NumpyFloatNot16DtypeArg | BuiltinFloatDtypeArg,
         copy: bool = False,
         na_value: Scalar = ...,
         **kwargs: Any,
-    ) -> np_1darray_bool: ...
+    ) -> np_1darray_float: ...
     @overload
     def to_numpy(
         self,
@@ -5369,6 +5434,14 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         **kwargs: Any,
     ) -> np_1darray_bytes: ...
     @overload
+    def to_numpy(  # pyright: ignore[reportOverlappingOverload]
+        self,
+        dtype: np.dtype[GenericT] | SupportsDType[GenericT] | type[GenericT],
+        copy: bool = False,
+        na_value: Scalar = ...,
+        **kwargs: Any,
+    ) -> np_1darray[GenericT]: ...
+    @overload
     def to_numpy(
         self,
         dtype: NumpyObjectDtypeArg | BuiltinObjectDtypeArg,
@@ -5376,14 +5449,6 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         na_value: Scalar = ...,
         **kwargs: Any,
     ) -> np_1darray_object: ...
-    @overload
-    def to_numpy(
-        self,
-        dtype: np.dtype[GenericT] | SupportsDType[GenericT] | type[GenericT],
-        copy: bool = False,
-        na_value: Scalar = ...,
-        **kwargs: Any,
-    ) -> np_1darray[GenericT]: ...
     @overload
     def to_numpy(
         self,
