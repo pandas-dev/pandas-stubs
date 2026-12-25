@@ -271,6 +271,8 @@ def test_types_nlargest_nsmallest() -> None:
 def test_types_filter() -> None:
     s = pd.Series(data=[1, 2, 3, 4], index=["cow", "coal", "coalesce", ""])
     check(assert_type(s.filter(items=["cow"]), "pd.Series[int]"), pd.Series, np.integer)
+    check(assert_type(s.filter(["cow"]), "pd.Series[int]"), pd.Series, np.integer)
+    check(assert_type(s.filter(items=s.index), "pd.Series[int]"), pd.Series, np.integer)
     check(assert_type(s.filter(regex="co.*"), "pd.Series[int]"), pd.Series, np.integer)
     check(assert_type(s.filter(like="al"), "pd.Series[int]"), pd.Series, np.integer)
     check(
@@ -307,6 +309,10 @@ def test_types_filter() -> None:
     if TYPE_CHECKING_INVALID_USAGE:
         s.filter(pd.col("a") > 1)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
         s.filter(cond=pd.col("a") > 1)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        s.filter("cow")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        s.filter(items="cow")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        s.filter([["cow"]])  # type: ignore[type-var] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        s.filter(items=[["cow"]])  # type: ignore[type-var] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
 
 def test_types_setting() -> None:

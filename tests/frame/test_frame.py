@@ -923,8 +923,18 @@ def test_types_filter() -> None:
         assert_type(df.filter(items=("col2", "col2", 1, (4,))), pd.DataFrame),
         pd.DataFrame,
     )
+    check(assert_type(df.filter(["col1"]), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.filter(items=df.columns), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.filter(items=pd.Series(["col1"])), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.filter(items=np.array(["col1"])), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.filter(items=pd.array(["col1"])), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.filter(items=range(2), axis=0), pd.DataFrame), pd.DataFrame)
     if TYPE_CHECKING_INVALID_USAGE:
         df.filter(cond=mask, na="ignore")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        df.filter("col1")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        df.filter(items="col1")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        df.filter([["col1"]])  # type: ignore[type-var] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        df.filter(items=[["col1"]])  # type: ignore[type-var] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
 
 def test_types_setting() -> None:

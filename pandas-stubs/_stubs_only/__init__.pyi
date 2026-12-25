@@ -41,8 +41,10 @@ from pandas._libs.tslibs.timedeltas import Timedelta
 from pandas._libs.tslibs.timestamps import Timestamp
 from pandas._typing import (
     S2,
+    HashableT,
     Just,
     Label,
+    ListLikeHashable,
     MaskType,
     ScalarT,
     ShapeT,
@@ -59,6 +61,7 @@ T_co = TypeVar("T_co", covariant=True)
 T_contra = TypeVar("T_contra", contravariant=True)
 
 FilterMask: TypeAlias = MaskType | Index[bool] | BooleanArray
+FilterItems: TypeAlias = ListLikeHashable[HashableT] | Index | Series | ExtensionArray
 
 PivotAggCallable: TypeAlias = Callable[[Series], ScalarT]
 PivotAggFunc: TypeAlias = (

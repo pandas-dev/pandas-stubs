@@ -60,6 +60,7 @@ from pandas._stubs_only import (
     ArrayIndexSeriesTimedeltaNoSeq,
     ArrayIndexTimedeltaNoSeq,
     ElementOpsMixin,
+    FilterItems,
     FilterMask,
     NumpyComplexScalar,
     OrderableT,
@@ -184,6 +185,7 @@ from pandas._typing import (
     Frequency,
     GenericT,
     GroupByObjectNonScalar,
+    HashableT,
     HashableT1,
     IgnoreRaise,
     IndexingInt,
@@ -1731,13 +1733,13 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> Series[S1]: ...
     def filter(
         self,
-        arg: ListLike | Callable[[Self], FilterMask] | None = None,
+        arg: FilterItems[HashableT] | Callable[[Self], FilterMask] | None = None,
         /,
         like: _str | None = None,
         regex: _str | None = None,
         axis: AxisIndex | None = None,
         *,
-        items: ListLike | None = None,
+        items: FilterItems[HashableT] | None = None,
         cond: FilterMask | Callable[[Self], FilterMask] | None = None,
         na: Literal["raise"] | bool = False,
     ) -> Series[S1]: ...
