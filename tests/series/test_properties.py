@@ -8,12 +8,14 @@ from typing import (
 import numpy as np
 import pandas as pd
 from pandas.api.typing.aliases import TimeUnit
+from pandas.core.arrays.arrow.accessors import StructAccessor
 from pandas.core.indexes.accessors import (
     DatetimeProperties,
     PeriodProperties,
     TimedeltaProperties,
 )
 import pyarrow as pa
+import pyarrow.compute as pc
 
 from pandas.errors import Pandas4Warning
 
@@ -277,6 +279,35 @@ def test_property_list() -> None:
     if TYPE_CHECKING_INVALID_USAGE:
         for _ in series.list:  # type: ignore[attr-defined,func-returns-value,unused-ignore] # pyright: ignore[reportGeneralTypeIssues,reportUnknownVariableType] # ty: ignore[not-iterable]
             pass
+
+
+def test_property_struct() -> None:
+    version = pa.struct([("major", pa.int64())])
+    series = pd.Series(
+        [{"project": "pandas", "version": {"major": 3}}],
+        dtype=pd.ArrowDtype(
+            pa.struct([("project", pa.string()), ("version", version)])
+        ),
+    )
+    check(assert_type(pd.Series.struct, type[StructAccessor]), type)
+    check(assert_type(series.struct, StructAccessor), StructAccessor)
+    check(
+        assert_type(series.struct.dtypes, "pd.Series[pd.ArrowDtype]"),
+        pd.Series,
+        pd.ArrowDtype,
+    )
+    check(
+        assert_type(series.struct.field(name_or_index="project"), pd.Series), pd.Series
+    )
+    check(assert_type(series.struct.field(b"project"), pd.Series), pd.Series)
+    check(assert_type(series.struct.field(0), pd.Series), pd.Series)
+    check(assert_type(series.struct.field(pc.field("project")), pd.Series), pd.Series)
+    check(assert_type(series.struct.field(["version", "major"]), pd.Series), pd.Series)
+    check(
+        assert_type(series.struct.field([b"version", b"major"]), pd.Series), pd.Series
+    )
+    check(assert_type(series.struct.field([1, 0]), pd.Series), pd.Series)
+    check(assert_type(series.struct.explode(), pd.DataFrame), pd.DataFrame)
 
 
 def test_property_array() -> None:

@@ -92,7 +92,10 @@ from pandas.core.api import (
     Int32Dtype as Int32Dtype,
     Int64Dtype as Int64Dtype,
 )
-from pandas.core.arrays.arrow.accessors import ListDescriptor
+from pandas.core.arrays.arrow.accessors import (
+    ListDescriptor,
+    StructDescriptor,
+)
 from pandas.core.arrays.base import ExtensionArray
 from pandas.core.arrays.boolean import BooleanDtype
 from pandas.core.arrays.categorical import (
@@ -1675,6 +1678,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     str = StrDescriptor()
     dt = DtDescriptor()
     list = ListDescriptor()
+    struct = StructDescriptor()
     @property
     def plot(self) -> PlotAccessor: ...
     sparse = ...
