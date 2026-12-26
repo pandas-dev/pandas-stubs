@@ -3556,7 +3556,14 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> Series[int]: ...
     @override
     def __rdivmod__(self, other: float | ListLike | Series[S1], /) -> Series[S1]: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-method-override]
+    @overload
     @override
+    def __rmod__(
+        self: Series[int] | Series[float] | Series[Timedelta],
+        other: timedelta | np.timedelta64,
+        /,
+    ) -> Series[Timedelta]: ...
+    @overload
     def __rmod__(self, other: float | ListLike | Series[S1], /) -> Series[S1]: ...
     @override
     def __rpow__(self, other: complex | ListLike | Series[S1], /) -> Series[S1]: ...
