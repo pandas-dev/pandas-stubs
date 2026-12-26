@@ -231,7 +231,7 @@ _LocSetItemKey: TypeAlias = (
     | Hashable
     | _IndexSliceTuple
     | tuple[
-        IndexOpsMixin | MaskType | Scalar | Sequence[Scalar] | slice,
+        Expression | IndexOpsMixin | MaskType | Scalar | Sequence[Scalar] | slice,
         Hashable | _ListLikeKey[Hashable],
     ]
     | _ListLikeKey[Scalar]
