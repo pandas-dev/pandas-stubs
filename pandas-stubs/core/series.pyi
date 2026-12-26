@@ -1387,6 +1387,24 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         *args: Any,
         **kwargs: Any,
     ) -> DataFrame: ...
+    # Give lambdas a concrete argument type when no extra arguments are passed.
+    @overload
+    def apply(
+        self,
+        func: Callable[[Self], _T],
+        args: tuple[()] = (),
+        *,
+        by_row: Literal[False],
+    ) -> _T: ...
+    @overload
+    def apply(
+        self,
+        func: Callable[Concatenate[Self, ...], _T],
+        args: SequenceNotStr[Any] = ...,
+        *,
+        by_row: Literal[False],
+        **kwargs: Any,
+    ) -> _T: ...
     @overload
     def apply(
         self,
@@ -1400,6 +1418,8 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
             | None,
         ],
         args: SequenceNotStr[Any] = ...,
+        *,
+        by_row: Literal["compat"] = "compat",
         **kwargs: Any,
     ) -> Series: ...
     @overload
@@ -1407,6 +1427,8 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self,
         func: Callable[..., BaseOffset],
         args: SequenceNotStr[Any] = ...,
+        *,
+        by_row: Literal["compat"] = "compat",
         **kwargs: Any,
     ) -> Series[BaseOffset]: ...
     @overload
@@ -1414,6 +1436,8 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self,
         func: Callable[..., Series],
         args: SequenceNotStr[Any] = ...,
+        *,
+        by_row: Literal["compat"] = "compat",
         **kwargs: Any,
     ) -> DataFrame: ...
     @final
