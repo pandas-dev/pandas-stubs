@@ -34,11 +34,11 @@ def test_add_py_scalar(left: pd.DatetimeIndex) -> None:
     d = timedelta(seconds=1)
 
     if TYPE_CHECKING_INVALID_USAGE:
-        _0 = left + s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+        _0 = left + s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
     check(assert_type(left + d, pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
 
     if TYPE_CHECKING_INVALID_USAGE:
-        _1 = s + left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+        _1 = s + left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
     check(assert_type(d + left, pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
 
 
@@ -48,11 +48,11 @@ def test_add_py_sequence(left: pd.DatetimeIndex) -> None:
     d = [timedelta(seconds=1)]
 
     if TYPE_CHECKING_INVALID_USAGE:
-        _0 = left + s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+        _0 = left + s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
     check(assert_type(left + d, pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
 
     if TYPE_CHECKING_INVALID_USAGE:
-        _1 = s + left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+        _1 = s + left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
     check(assert_type(d + left, pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
 
 
@@ -79,9 +79,9 @@ def test_add_pd_index(left: pd.DatetimeIndex) -> None:
     d = pd.Index([pd.Timedelta(seconds=1)])
 
     if TYPE_CHECKING_INVALID_USAGE:
-        _0 = left + s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+        _0 = left + s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
     check(assert_type(left + d, pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
 
     if TYPE_CHECKING_INVALID_USAGE:
-        _1 = s + left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+        _1 = s + left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
     check(assert_type(d + left, pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)

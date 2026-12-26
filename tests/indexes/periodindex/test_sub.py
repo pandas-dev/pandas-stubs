@@ -33,7 +33,7 @@ def test_sub_py_scalar(left: pd.PeriodIndex) -> None:
     check(assert_type(left - i, pd.PeriodIndex), pd.PeriodIndex, pd.Period)
 
     if TYPE_CHECKING_INVALID_USAGE:
-        _0 = left - s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+        _0 = left - s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
 
 
 def test_sub_numpy_scalar(left: pd.PeriodIndex) -> None:
@@ -46,7 +46,7 @@ def test_sub_numpy_scalar(left: pd.PeriodIndex) -> None:
     check(assert_type(left - i, pd.PeriodIndex), pd.PeriodIndex, pd.Period)
 
     if TYPE_CHECKING_INVALID_USAGE:
-        _0 = left - s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+        _0 = left - s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
 
 
 def test_sub_pd_scalar(left: pd.PeriodIndex) -> None:
