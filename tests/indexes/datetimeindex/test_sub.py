@@ -38,7 +38,7 @@ def test_sub_py_scalar(left: pd.DatetimeIndex) -> None:
 
     check(assert_type(s - left, pd.TimedeltaIndex), pd.TimedeltaIndex, pd.Timedelta)
     if TYPE_CHECKING_INVALID_USAGE:
-        _1 = d - left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+        _1 = d - left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
 
 
 def test_sub_numpy_scalar(left: pd.DatetimeIndex) -> None:
@@ -51,7 +51,7 @@ def test_sub_numpy_scalar(left: pd.DatetimeIndex) -> None:
 
     check(assert_type(s - left, pd.TimedeltaIndex), pd.TimedeltaIndex, pd.Timedelta)
     if TYPE_CHECKING_INVALID_USAGE:
-        _1 = d - left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+        _1 = d - left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
 
 
 def test_sub_pd_scalar(left: pd.DatetimeIndex) -> None:
@@ -64,7 +64,7 @@ def test_sub_pd_scalar(left: pd.DatetimeIndex) -> None:
 
     check(assert_type(s - left, pd.TimedeltaIndex), pd.TimedeltaIndex, pd.Timedelta)
     if TYPE_CHECKING_INVALID_USAGE:
-        _1 = d - left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+        _1 = d - left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
 
 
 def test_sub_py_sequence(left: pd.DatetimeIndex) -> None:
@@ -77,7 +77,7 @@ def test_sub_py_sequence(left: pd.DatetimeIndex) -> None:
 
     check(assert_type(s - left, pd.TimedeltaIndex), pd.TimedeltaIndex, pd.Timedelta)
     if TYPE_CHECKING_INVALID_USAGE:
-        _1 = d - left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+        _1 = d - left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
 
 
 def test_sub_numpy_scalar_sequence(left: pd.DatetimeIndex) -> None:
@@ -90,7 +90,7 @@ def test_sub_numpy_scalar_sequence(left: pd.DatetimeIndex) -> None:
 
     check(assert_type(s - left, pd.TimedeltaIndex), pd.TimedeltaIndex, pd.Timedelta)
     if TYPE_CHECKING_INVALID_USAGE:
-        _1 = d - left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+        _1 = d - left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
 
 
 def test_sub_pd_array(left: pd.DatetimeIndex) -> None:

@@ -113,9 +113,8 @@ The tests in the `tests` directory are checked with `mypy`, `pyright`, `pyrefly`
 `ty` and `zuban` to validate the typing, and run with `pytest` to validate that the
 code executes.  They assert return types with `assert_type()`.  `ty` and `zuban` skip
 the files excluded in `pyproject.toml`.  Remove a file from the exclusion list
-once it passes.  If a file covered by a `ty` glob such as `tests/**/test_mul.py`
-starts passing, replace the glob with the paths of the files that still fail.
-This lets `ty` check new files by default.
+once it passes.  List individual files instead of using globs so that
+`ty` checks new files by default.
 
 Type checkers read `assert_type()`, but `pytest` does not: it is satisfied by any
 expression.  The `check` helper from `tests/__init__.py`, imported as
