@@ -346,7 +346,6 @@ pandas.core.series.Series.swaplevel
 pandas.core.series.Series.to_json
 pandas.core.series.Series.to_numpy
 pandas.core.series.Series.to_period
-pandas.core.series.Series.to_string
 pandas.core.series.Series.to_timestamp
 pandas.core.series.Series.truncate
 pandas.core.series.Series.tz_convert
