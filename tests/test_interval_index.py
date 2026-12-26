@@ -5,12 +5,14 @@ from typing import (
     assert_type,
 )
 
+import numpy as np
 import pandas as pd
 
 if TYPE_CHECKING:
     from pandas.api.typing.aliases import IntervalClosedType  # noqa: F401
 
 from tests import check
+from tests._typing import np_1darray_bool
 
 
 def test_from_breaks() -> None:
@@ -94,3 +96,37 @@ def test_is_overlapping() -> None:
     check(assert_type(ind.is_overlapping, bool), bool)
 
     check(assert_type(ind.closed, "IntervalClosedType"), str)
+
+
+def test_interval_index_masks() -> None:
+    """The element-wise members of IntervalIndex return one bool per interval."""
+    ii = pd.interval_range(0, 3)
+
+    check(assert_type(ii.is_empty, np_1darray_bool), np_1darray_bool)
+    check(assert_type(ii.overlaps(pd.Interval(0, 1)), np_1darray_bool), np_1darray_bool)
+    check(assert_type(ii.contains(1), np_1darray_bool), np_1darray_bool)
+    check(
+        assert_type(ii.contains(np.array([1, 2, 3])), np_1darray_bool), np_1darray_bool
+    )
+    check(
+        assert_type(ii.contains(pd.Index([1, 2, 3])), np_1darray_bool), np_1darray_bool
+    )
+    check(
+        assert_type(ii.contains(pd.Series([1, 2, 3])), "pd.Series[bool]"),
+        pd.Series,
+        np.bool,
+    )
+
+
+def test_interval_index_set_closed() -> None:
+    ii = pd.interval_range(0, 3)
+    check(
+        assert_type(ii.set_closed("both"), "pd.IntervalIndex[pd.Interval[int]]"),
+        pd.IntervalIndex,
+        pd.Interval,
+    )
+
+
+def test_interval_index_is_non_overlapping_monotonic() -> None:
+    ii = pd.interval_range(0, 3)
+    check(assert_type(ii.is_non_overlapping_monotonic, bool), bool)
