@@ -174,7 +174,9 @@ FloatNotNumpy16DtypeArg: TypeAlias = (
     | PyArrowFloatDtypeArg
 )
 
-_BoolIndexOrderingOperand: TypeAlias = list[bool] | np_1darray_bool
+_BoolIndexOrderingOperand: TypeAlias = (
+    np.bool_ | list[bool] | Sequence[np.bool_] | np_1darray_bool
+)
 _FloatIndexOrderingOperand: TypeAlias = (
     float
     | NumpyRealScalar

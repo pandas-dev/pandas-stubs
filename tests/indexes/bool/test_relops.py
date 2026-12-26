@@ -24,6 +24,27 @@ def left() -> pd.Index[bool]:
     return check(assert_type(lo, "pd.Index[bool]"), pd.Index, np.bool_)
 
 
+def test_relops_numpy_scalar_bool(left: pd.Index[bool]) -> None:
+    other = np.bool_(True)
+    check(assert_type(left < other, np_1darray_bool), np_1darray_bool)
+    check(assert_type(left <= other, np_1darray_bool), np_1darray_bool)
+    check(assert_type(left > other, np_1darray_bool), np_1darray_bool)
+    check(assert_type(left >= other, np_1darray_bool), np_1darray_bool)
+    # TODO: zubanls/zuban#720 (zuban infers Any for a NumPy scalar on the left)
+    check(
+        assert_type(other < left, np_ndarray_bool),  # zuban: ignore[assert-type]
+        np_ndarray_bool,
+    )
+
+
+def test_relops_numpy_sequence_bool(left: pd.Index[bool]) -> None:
+    other = [np.bool_(True)] * 3
+    check(assert_type(left < other, np_1darray_bool), np_1darray_bool)
+    check(assert_type(left <= other, np_1darray_bool), np_1darray_bool)
+    check(assert_type(left > other, np_1darray_bool), np_1darray_bool)
+    check(assert_type(left >= other, np_1darray_bool), np_1darray_bool)
+
+
 def test_relops_py_scalar_bool(left: pd.Index[bool]) -> None:
     other = True
     check(assert_type(left < other, np_1darray_bool), np_1darray_bool)
