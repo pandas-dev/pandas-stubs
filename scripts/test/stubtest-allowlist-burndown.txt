@@ -324,7 +324,6 @@ pandas.core.series.Series.dropna
 pandas.core.series.Series.ffill
 pandas.core.series.Series.filter
 pandas.core.series.Series.infer_objects
-pandas.core.series.Series.info
 pandas.core.series.Series.interpolate
 pandas.core.series.Series.kurtosis
 pandas.core.series.Series.map

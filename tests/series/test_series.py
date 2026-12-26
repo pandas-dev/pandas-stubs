@@ -4091,6 +4091,10 @@ def test_info() -> None:
     check(assert_type(s.info(verbose=False), None), type(None))
     check(assert_type(s.info(verbose=None), None), type(None))
     check(assert_type(s.info(buf=io.StringIO()), None), type(None))
+    check(assert_type(s.info(max_cols=None), None), type(None))
+    check(
+        assert_type(s.info(True, io.StringIO(), None, "deep", False), None), type(None)
+    )
     check(assert_type(s.info(memory_usage=True), None), type(None))
     check(assert_type(s.info(memory_usage=False), None), type(None))
     check(assert_type(s.info(memory_usage="deep"), None), type(None))
@@ -4098,6 +4102,9 @@ def test_info() -> None:
     check(assert_type(s.info(show_counts=True), None), type(None))
     check(assert_type(s.info(show_counts=False), None), type(None))
     check(assert_type(s.info(show_counts=None), None), type(None))
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        s.info(max_cols=1)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
 
 def test_align() -> None:
