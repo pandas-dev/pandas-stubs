@@ -312,7 +312,6 @@ pandas.core.reshape.pivot.pivot
 pandas.core.series.Series.__init__
 pandas.core.series.Series.aggregate
 pandas.core.series.Series.align
-pandas.core.series.Series.apply
 pandas.core.series.Series.array
 pandas.core.series.Series.astype
 pandas.core.series.Series.at_time

@@ -1055,6 +1055,21 @@ def test_types_apply() -> None:
     check(assert_type(s.apply(np.exp), pd.Series), pd.Series, float)
     check(assert_type(s.apply(str), pd.Series), pd.Series, str)
 
+    # GH 1580
+    check(assert_type(s.apply(square, by_row="compat"), pd.Series), pd.Series, float)
+    check(assert_type(s.apply(len, by_row=False), int), int)
+    check(
+        assert_type(s.apply(lambda col: col.head(1), by_row=False), "pd.Series[float]"),
+        pd.Series,
+        float,
+    )
+
+    def count_from(col: pd.Series[float], start: int) -> int:
+        return start + len(col)
+
+    check(assert_type(s.apply(count_from, args=(1,), by_row=False), int), int)
+    check(assert_type(s.apply(count_from, start=1, by_row=False), int), int)
+
     def makeseries(x: float, _extra: int = 0) -> pd.Series:
         return pd.Series([x, 2 * x])
 
@@ -1094,6 +1109,7 @@ def test_types_apply() -> None:
         )
 
     if TYPE_CHECKING_INVALID_USAGE:
+        s.apply(square, by_row=True)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         s.apply(square, args=1)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         s.apply(makeoffset, args=1)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         s.apply(makeseries, args=1)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
