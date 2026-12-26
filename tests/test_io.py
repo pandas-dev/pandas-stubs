@@ -1397,9 +1397,14 @@ def test_excel_writer(tmp_path: Path) -> None:
     with pytest_warns_excel_pandas4():
         ef = pd.ExcelFile(path_str)
         check(assert_type(ef, pd.ExcelFile), pd.ExcelFile)
+        check(assert_type(ef.sheet_names, list[str]), list, str)
 
     check(assert_type(read_excel(ef, sheet_name="A"), DataFrame), DataFrame)
     check(assert_type(read_excel(ef), DataFrame), DataFrame)
+    check(
+        assert_type(read_excel(ef, sheet_name=ef.sheet_names), dict[str, DataFrame]),
+        dict,
+    )
 
     with pytest_warns_bounded(
         Pandas4Warning, "ExcelFile.parse is deprecated", lower="3.1.0", upper="4.0.0"
@@ -1411,6 +1416,16 @@ def test_excel_writer(tmp_path: Path) -> None:
     ):
         check(
             assert_type(ef.parse(sheet_name=[0]), dict[str | int, DataFrame]),
+            dict,
+        )
+
+    with pytest_warns_bounded(
+        Pandas4Warning, "ExcelFile.parse is deprecated", lower="3.1.0", upper="4.0.0"
+    ):
+        check(
+            assert_type(
+                ef.parse(sheet_name=ef.sheet_names), dict[str | int, DataFrame]
+            ),
             dict,
         )
     check(assert_type(ef.close(), None), type(None))

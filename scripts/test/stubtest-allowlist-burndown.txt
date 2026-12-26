@@ -287,7 +287,6 @@ pandas.core.indexes.multi.MultiIndex.copy
 pandas.core.indexes.multi.MultiIndex.droplevel
 pandas.core.indexes.multi.MultiIndex.from_arrays
 pandas.core.indexes.multi.MultiIndex.from_product
-pandas.core.indexes.multi.MultiIndex.get_loc_level
 pandas.core.indexes.multi.MultiIndex.rename
 pandas.core.indexes.multi.MultiIndex.take
 pandas.core.indexes.multi.MultiIndex.to_frame
