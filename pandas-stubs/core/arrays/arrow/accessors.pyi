@@ -4,7 +4,10 @@ from typing import (
     type_check_only,
 )
 
+from pandas.core.arrays.arrow.dtype import ArrowDtype
+from pandas.core.frame import DataFrame
 from pandas.core.series import Series
+from pyarrow.compute import Expression
 
 class ListAccessor(metaclass=ABCMeta):
     def __init__(self, data: Series | None = None) -> None: ...
@@ -19,3 +22,24 @@ class ListDescriptor:
     def __get__(self, instance: Series, owner: type[Series], /) -> ListAccessor: ...
     @overload
     def __get__(self, instance: None, owner: type[Series], /) -> type[ListAccessor]: ...
+
+class StructAccessor(metaclass=ABCMeta):
+    def __init__(self, data: Series | None = None) -> None: ...
+    @property
+    def dtypes(self) -> Series[ArrowDtype]: ...
+    def field(
+        self,
+        name_or_index: (
+            str | bytes | int | Expression | list[str] | list[bytes] | list[int]
+        ),
+    ) -> Series: ...
+    def explode(self) -> DataFrame: ...
+
+@type_check_only
+class StructDescriptor:
+    @overload
+    def __get__(self, instance: Series, owner: type[Series], /) -> StructAccessor: ...
+    @overload
+    def __get__(
+        self, instance: None, owner: type[Series], /
+    ) -> type[StructAccessor]: ...
