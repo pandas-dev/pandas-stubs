@@ -6,14 +6,14 @@ from collections.abc import (
 from pandas.core.frame import DataFrame
 
 from pandas._typing import (
+    AnyArrayLike,
     HashableT,
-    np_ndarray,
 )
 
 def melt(
     frame: DataFrame,
-    id_vars: Sequence[Hashable] | np_ndarray | None = None,
-    value_vars: Sequence[Hashable] | np_ndarray | None = None,
+    id_vars: Hashable | AnyArrayLike | Sequence[Hashable] | None = None,
+    value_vars: Hashable | AnyArrayLike | Sequence[Hashable] | None = None,
     var_name: str | None = None,
     value_name: Hashable = "value",
     col_level: int | str | None = None,

@@ -1184,7 +1184,15 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         axis: Axis = 0,
         how: AnyAll = ...,
         thresh: int | None = ...,
-        subset: ListLikeU | Scalar | None = ...,
+        subset: (
+            Hashable
+            | ExtensionArray
+            | np_1darray
+            | Index
+            | Series
+            | Sequence[Hashable]
+            | None
+        ) = ...,
         inplace: Literal[True],
         ignore_index: _bool = ...,
     ) -> None: ...
@@ -1195,7 +1203,15 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         axis: Axis = 0,
         how: AnyAll = ...,
         thresh: int | None = ...,
-        subset: ListLikeU | Scalar | None = ...,
+        subset: (
+            Hashable
+            | ExtensionArray
+            | np_1darray
+            | Index
+            | Series
+            | Sequence[Hashable]
+            | None
+        ) = ...,
         inplace: Literal[False] = False,
         ignore_index: _bool = ...,
     ) -> Self: ...
@@ -1561,8 +1577,8 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     ) -> Self | Series: ...
     def melt(
         self,
-        id_vars: Sequence[Hashable] | np_ndarray | None = ...,
-        value_vars: Sequence[Hashable] | np_ndarray | None = ...,
+        id_vars: Hashable | AnyArrayLike | Sequence[Hashable] | None = ...,
+        value_vars: Hashable | AnyArrayLike | Sequence[Hashable] | None = ...,
         var_name: Scalar | None = None,
         value_name: Scalar = "value",
         col_level: int | _str | None = ...,

@@ -11,6 +11,7 @@ from collections.abc import (
     Iterator,
     Mapping,
     MutableMapping,
+    Sequence,
 )
 import csv
 from dataclasses import dataclass
@@ -959,9 +960,24 @@ def test_arguments_drop() -> None:
 
 def test_types_dropna() -> None:
     df = pd.DataFrame(data={"col1": [np.nan, np.nan], "col2": [3, np.nan]})
+    cols: Sequence[str] = ["col1"]
     check(assert_type(df.dropna(), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.dropna(ignore_index=True), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.dropna(axis=1, thresh=1), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.dropna(subset=cols), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.dropna(subset=("col1",)), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(df.dropna(subset=pd.array(["col1"])), pd.DataFrame),
+        pd.DataFrame,
+    )
+
+    check(
+        assert_type(df.dropna(subset=np.array(["col1"])), pd.DataFrame),
+        pd.DataFrame,
+    )
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        df.dropna(subset=[["col1"]])  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[invalid-argument-type]
 
     with pytest_warns_inplace_pandas4("DataFrame"):
         check(
@@ -2281,9 +2297,33 @@ def test_types_bool_removed() -> None:
 
 def test_types_melt() -> None:
     df = pd.DataFrame(data={"col1": [1, 2], "col2": [3, 4]})
+    cols: Sequence[str] = ["col1"]
     check(assert_type(df.melt(), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.melt(id_vars=cols), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.melt(id_vars=np.array(["col1"])), pd.DataFrame), pd.DataFrame)
     check(
         assert_type(df.melt(id_vars=["col1"], value_vars=["col2"]), pd.DataFrame),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(
+            df.melt(id_vars=pd.Index(["col1"]), value_vars=pd.Series(["col2"])),
+            pd.DataFrame,
+        ),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(
+            df.melt(id_vars=pd.Series(["col1"]), value_vars=pd.Index(["col2"])),
+            pd.DataFrame,
+        ),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(
+            df.melt(id_vars=pd.array(["col1"]), value_vars=pd.array(["col2"])),
+            pd.DataFrame,
+        ),
         pd.DataFrame,
     )
     check(
@@ -2300,8 +2340,50 @@ def test_types_melt() -> None:
     )
 
     check(assert_type(pd.melt(df), pd.DataFrame), pd.DataFrame)
+    check(assert_type(pd.melt(df, id_vars=cols), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(pd.melt(df, id_vars=np.array(["col1"])), pd.DataFrame),
+        pd.DataFrame,
+    )
     check(
         assert_type(pd.melt(df, id_vars=["col1"], value_vars=["col2"]), pd.DataFrame),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(
+            pd.melt(
+                df,
+                id_vars=pd.Index(["col1"]),
+                value_vars=pd.Series(["col2"]),
+            ),
+            pd.DataFrame,
+        ),
+        pd.DataFrame,
+    )
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        df.melt(id_vars=[["col1"]])  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        pd.melt(df, id_vars=[["col1"]])  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+    check(
+        assert_type(
+            pd.melt(
+                df,
+                id_vars=pd.Series(["col1"]),
+                value_vars=pd.Index(["col2"]),
+            ),
+            pd.DataFrame,
+        ),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(
+            pd.melt(
+                df,
+                id_vars=pd.array(["col1"]),
+                value_vars=pd.array(["col2"]),
+            ),
+            pd.DataFrame,
+        ),
         pd.DataFrame,
     )
     check(
