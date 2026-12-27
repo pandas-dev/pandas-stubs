@@ -44,6 +44,9 @@ _SingleColor: TypeAlias = (
     str | list[float] | tuple[float, float, float] | tuple[float, float, float, float]
 )
 _PlotAccessorColor: TypeAlias = str | list[_SingleColor] | dict[Any, _SingleColor]
+_AxisLimits: TypeAlias = (
+    tuple[float | None, float | None] | list[float] | list[float | None]
+)
 
 # Keep in sync with `DataFrame.boxplot`
 @overload
@@ -169,8 +172,8 @@ class PlotAccessor:
         loglog: bool | Literal["sym"] = False,
         xticks: Sequence[float] | None = None,
         yticks: Sequence[float] | None = None,
-        xlim: tuple[float, float] | list[float] | None = None,
-        ylim: tuple[float, float] | list[float] | None = None,
+        xlim: _AxisLimits | None = None,
+        ylim: _AxisLimits | None = None,
         xlabel: str | None = None,
         ylabel: str | None = None,
         rot: float | None = None,
@@ -212,8 +215,8 @@ class PlotAccessor:
         loglog: bool | Literal["sym"] = False,
         xticks: Sequence[float] | None = None,
         yticks: Sequence[float] | None = None,
-        xlim: tuple[float, float] | list[float] | None = None,
-        ylim: tuple[float, float] | list[float] | None = None,
+        xlim: _AxisLimits | None = None,
+        ylim: _AxisLimits | None = None,
         xlabel: str | None = None,
         ylabel: str | None = None,
         rot: float | None = None,
@@ -268,8 +271,8 @@ class PlotAccessor:
         loglog: bool | Literal["sym"] = False,
         xticks: Sequence[float] | None = None,
         yticks: Sequence[float] | None = None,
-        xlim: tuple[float, float] | list[float] | None = None,
-        ylim: tuple[float, float] | list[float] | None = None,
+        xlim: _AxisLimits | None = None,
+        ylim: _AxisLimits | None = None,
         xlabel: str | None = None,
         ylabel: str | None = None,
         rot: float | None = None,
@@ -322,8 +325,8 @@ class PlotAccessor:
         loglog: bool | Literal["sym"] = False,
         xticks: Sequence[float] | None = None,
         yticks: Sequence[float] | None = None,
-        xlim: tuple[float, float] | list[float] | None = None,
-        ylim: tuple[float, float] | list[float] | None = None,
+        xlim: _AxisLimits | None = None,
+        ylim: _AxisLimits | None = None,
         xlabel: str | None = None,
         ylabel: str | None = None,
         rot: float | None = None,
@@ -376,8 +379,8 @@ class PlotAccessor:
         loglog: bool | Literal["sym"] = False,
         xticks: Sequence[float] | None = None,
         yticks: Sequence[float] | None = None,
-        xlim: tuple[float, float] | list[float] | None = None,
-        ylim: tuple[float, float] | list[float] | None = None,
+        xlim: _AxisLimits | None = None,
+        ylim: _AxisLimits | None = None,
         xlabel: str | None = None,
         ylabel: str | None = None,
         rot: float | None = None,
@@ -419,8 +422,8 @@ class PlotAccessor:
         loglog: bool | Literal["sym"] = False,
         xticks: Sequence[float] | None = None,
         yticks: Sequence[float] | None = None,
-        xlim: tuple[float, float] | list[float] | None = None,
-        ylim: tuple[float, float] | list[float] | None = None,
+        xlim: _AxisLimits | None = None,
+        ylim: _AxisLimits | None = None,
         xlabel: str | None = None,
         ylabel: str | None = None,
         rot: float | None = None,

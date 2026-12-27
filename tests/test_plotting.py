@@ -921,3 +921,58 @@ def test_grouped_series_hist(close_figures: None) -> None:
         ),
         Series,
     )
+
+
+def test_plot_partial_limits(close_figures: None) -> None:
+    s = pd.Series([1, 2, 3, 4, 5])
+    df = pd.DataFrame({"A": [1, 2, 3, 4, 5], "B": [5, 4, 3, 2, 1]})
+    limits = [0.0, 4.00]
+    partial = [0.0, None]
+
+    check(
+        assert_type(
+            s.plot(xlim=(0.0, None), ylim=(None, 30.0)),
+            Axes,
+        ),
+        Axes,
+    )
+
+    check(
+        assert_type(
+            df.plot(xlim=(0.0, None), ylim=(None, 30.0)),
+            Axes,
+        ),
+        Axes,
+    )
+
+    check(
+        assert_type(
+            s.plot(xlim=(None, None), ylim=(None, None)),
+            Axes,
+        ),
+        Axes,
+    )
+
+    check(
+        assert_type(
+            s.plot(xlim=[0.0, None], ylim=[None, 30.0]),
+            Axes,
+        ),
+        Axes,
+    )
+
+    check(
+        assert_type(
+            s.plot(xlim=limits),
+            Axes,
+        ),
+        Axes,
+    )
+
+    check(
+        assert_type(
+            df.plot(xlim=partial),
+            Axes,
+        ),
+        Axes,
+    )
