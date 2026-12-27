@@ -120,6 +120,7 @@ def install_dist() -> None:
         "install",
         "--upgrade",
         "--force-reinstall",
+        "--no-deps",
         str(path),
     ]
     subprocess.run(cmd, check=True)
