@@ -385,6 +385,14 @@ _ReplaceValueStr: TypeAlias = (
     | None
 )
 
+_NullableSeriesData: TypeAlias = (
+    ScalarOrNA
+    | Sequence[ScalarOrNA]
+    | AnyArrayLike
+    | Mapping[Any, ScalarOrNA]
+    | KeysView[ScalarOrNA]
+    | ValuesView[ScalarOrNA]
+)
 _MaskedDtypeT = TypeVar("_MaskedDtypeT", bound=BaseMaskedDtype, covariant=True)
 
 @type_check_only
@@ -413,7 +421,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __new__(
         cls,
-        data: ScalarOrNA | AxesData = None,
+        data: _NullableSeriesData = None,
         index: AxesData | None = None,
         *,
         dtype: PandasBooleanDtypeArg,
@@ -423,7 +431,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __new__(
         cls,
-        data: ScalarOrNA | AxesData = None,
+        data: _NullableSeriesData = None,
         index: AxesData | None = None,
         *,
         dtype: Literal["Int8"] | Int8Dtype,
@@ -433,7 +441,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __new__(
         cls,
-        data: ScalarOrNA | AxesData = None,
+        data: _NullableSeriesData = None,
         index: AxesData | None = None,
         *,
         dtype: Literal["Int16"] | Int16Dtype,
@@ -443,7 +451,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __new__(
         cls,
-        data: ScalarOrNA | AxesData = None,
+        data: _NullableSeriesData = None,
         index: AxesData | None = None,
         *,
         dtype: Literal["Int32"] | Int32Dtype,
@@ -453,7 +461,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __new__(
         cls,
-        data: ScalarOrNA | AxesData = None,
+        data: _NullableSeriesData = None,
         index: AxesData | None = None,
         *,
         dtype: Literal["Int64"] | Int64Dtype,
@@ -463,7 +471,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __new__(
         cls,
-        data: ScalarOrNA | AxesData = None,
+        data: _NullableSeriesData = None,
         index: AxesData | None = None,
         *,
         dtype: Literal["UInt8"] | UInt8Dtype,
@@ -473,7 +481,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __new__(
         cls,
-        data: ScalarOrNA | AxesData = None,
+        data: _NullableSeriesData = None,
         index: AxesData | None = None,
         *,
         dtype: Literal["UInt16"] | UInt16Dtype,
@@ -483,7 +491,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __new__(
         cls,
-        data: ScalarOrNA | AxesData = None,
+        data: _NullableSeriesData = None,
         index: AxesData | None = None,
         *,
         dtype: Literal["UInt32"] | UInt32Dtype,
@@ -493,7 +501,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __new__(
         cls,
-        data: ScalarOrNA | AxesData = None,
+        data: _NullableSeriesData = None,
         index: AxesData | None = None,
         *,
         dtype: Literal["UInt64"] | UInt64Dtype,
@@ -503,7 +511,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __new__(
         cls,
-        data: ScalarOrNA | AxesData = None,
+        data: _NullableSeriesData = None,
         index: AxesData | None = None,
         *,
         dtype: Literal["Float32"] | Float32Dtype,
@@ -513,7 +521,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __new__(
         cls,
-        data: ScalarOrNA | AxesData = None,
+        data: _NullableSeriesData = None,
         index: AxesData | None = None,
         *,
         dtype: Literal["Float64"] | Float64Dtype,
@@ -523,7 +531,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __new__(
         cls,
-        data: ScalarOrNA | AxesData,
+        data: _NullableSeriesData,
         index: AxesData | None,
         dtype: PandasBooleanDtypeArg,
         name: Hashable = None,
@@ -532,7 +540,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __new__(
         cls,
-        data: ScalarOrNA | AxesData,
+        data: _NullableSeriesData,
         index: AxesData | None,
         dtype: Literal["Int8"] | Int8Dtype,
         name: Hashable = None,
@@ -541,7 +549,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __new__(
         cls,
-        data: ScalarOrNA | AxesData,
+        data: _NullableSeriesData,
         index: AxesData | None,
         dtype: Literal["Int16"] | Int16Dtype,
         name: Hashable = None,
@@ -550,7 +558,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __new__(
         cls,
-        data: ScalarOrNA | AxesData,
+        data: _NullableSeriesData,
         index: AxesData | None,
         dtype: Literal["Int32"] | Int32Dtype,
         name: Hashable = None,
@@ -559,7 +567,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __new__(
         cls,
-        data: ScalarOrNA | AxesData,
+        data: _NullableSeriesData,
         index: AxesData | None,
         dtype: Literal["Int64"] | Int64Dtype,
         name: Hashable = None,
@@ -568,7 +576,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __new__(
         cls,
-        data: ScalarOrNA | AxesData,
+        data: _NullableSeriesData,
         index: AxesData | None,
         dtype: Literal["UInt8"] | UInt8Dtype,
         name: Hashable = None,
@@ -577,7 +585,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __new__(
         cls,
-        data: ScalarOrNA | AxesData,
+        data: _NullableSeriesData,
         index: AxesData | None,
         dtype: Literal["UInt16"] | UInt16Dtype,
         name: Hashable = None,
@@ -586,7 +594,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __new__(
         cls,
-        data: ScalarOrNA | AxesData,
+        data: _NullableSeriesData,
         index: AxesData | None,
         dtype: Literal["UInt32"] | UInt32Dtype,
         name: Hashable = None,
@@ -595,7 +603,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __new__(
         cls,
-        data: ScalarOrNA | AxesData,
+        data: _NullableSeriesData,
         index: AxesData | None,
         dtype: Literal["UInt64"] | UInt64Dtype,
         name: Hashable = None,
@@ -604,7 +612,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __new__(
         cls,
-        data: ScalarOrNA | AxesData,
+        data: _NullableSeriesData,
         index: AxesData | None,
         dtype: Literal["Float32"] | Float32Dtype,
         name: Hashable = None,
@@ -613,7 +621,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __new__(
         cls,
-        data: ScalarOrNA | AxesData,
+        data: _NullableSeriesData,
         index: AxesData | None,
         dtype: Literal["Float64"] | Float64Dtype,
         name: Hashable = None,
