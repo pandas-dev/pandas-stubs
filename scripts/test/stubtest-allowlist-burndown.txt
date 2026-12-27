@@ -208,7 +208,6 @@ pandas.core.frame.DataFrame.reset_index
 pandas.core.frame.DataFrame.rolling
 pandas.core.frame.DataFrame.set_axis
 pandas.core.frame.DataFrame.set_index
-pandas.core.frame.DataFrame.shift
 pandas.core.frame.DataFrame.sort_index
 pandas.core.frame.DataFrame.sort_values
 pandas.core.frame.DataFrame.stack
