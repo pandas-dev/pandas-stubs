@@ -19,6 +19,7 @@ from collections.abc import (
     ValuesView,
 )
 import datetime as dt
+from enum import Enum
 from typing import (
     Any,
     ClassVar,
@@ -240,6 +241,7 @@ _LocSetItemKey: TypeAlias = (
 )
 _SetItemValueNotDataFrame: TypeAlias = (
     ExtScalarOrNA
+    | Enum
     | Sequence[ExtScalarOrNA]
     | Sequence[Sequence[ExtScalarOrNA]]
     | Mapping[Any, ExtScalarOrNA]

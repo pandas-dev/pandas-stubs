@@ -558,6 +558,21 @@ def test_setitem_loc() -> None:
     df.loc[my_arr] = False
 
 
+def test_setitem_enum() -> None:
+    # GH 1361
+    class Thing(Enum):
+        A = 1
+        B = 2
+
+    df = pd.DataFrame(index=[0, 1])
+    df.loc[:, "a"] = Thing.A
+    check(assert_type(df["a"], pd.Series), pd.Series, Thing)
+    df["b"] = Thing.B
+    check(assert_type(df["b"], pd.Series), pd.Series, Thing)
+    df.iloc[:, 1] = Thing.A
+    check(assert_type(df["b"], pd.Series), pd.Series, Thing)
+
+
 def test_isetframe() -> None:
     frame = pd.DataFrame([[1, 2], [3, 4]], columns=["a", "b"])
     check(assert_type(frame.isetitem(0, 10), None), type(None))
