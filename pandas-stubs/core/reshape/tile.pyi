@@ -19,15 +19,14 @@ from pandas.core.series import Series
 from pandas._typing import (
     IntervalT,
     Label,
+    np_1darray_anyint,
     np_1darray_float,
     np_1darray_intp,
-    np_ndarray_anyint,
-    np_ndarray_float,
 )
 
 @overload
 def cut(
-    x: Sequence[float] | np_ndarray_anyint | np_ndarray_float | Index,
+    x: Sequence[float] | np_1darray_anyint | np_1darray_float | Index,
     bins: int | Index[int] | Index[float] | Sequence[float] | Series,
     right: bool = True,
     *,
@@ -40,7 +39,7 @@ def cut(
 ) -> tuple[np_1darray_intp, np_1darray_float]: ...
 @overload
 def cut(
-    x: Sequence[float] | np_ndarray_anyint | np_ndarray_float | Index,
+    x: Sequence[float] | np_1darray_anyint | np_1darray_float | Index,
     bins: IntervalIndex[IntervalT],
     right: bool = True,
     *,
@@ -105,7 +104,7 @@ def cut(
 ) -> tuple[Series, IntervalIndex]: ...
 @overload
 def cut(
-    x: Sequence[float] | np_ndarray_anyint | np_ndarray_float | Index,
+    x: Sequence[float] | np_1darray_anyint | np_1darray_float | Index,
     bins: int | Index[int] | Index[float] | Sequence[float] | Series,
     right: bool = True,
     labels: Sequence[Label] | None = None,
@@ -118,7 +117,7 @@ def cut(
 ) -> tuple[Categorical, np_1darray_float]: ...
 @overload
 def cut(
-    x: Sequence[float] | np_ndarray_anyint | np_ndarray_float | Index,
+    x: Sequence[float] | np_1darray_anyint | np_1darray_float | Index,
     bins: IntervalIndex[IntervalT],
     right: bool = True,
     labels: Sequence[Label] | None = None,
@@ -131,7 +130,7 @@ def cut(
 ) -> tuple[Categorical, IntervalIndex[IntervalT]]: ...
 @overload
 def cut(
-    x: Sequence[float] | np_ndarray_anyint | np_ndarray_float | Index,
+    x: Sequence[float] | np_1darray_anyint | np_1darray_float | Index,
     bins: int | Sequence[float] | Index[int] | Index[float] | IntervalIndex | Series,
     right: bool = True,
     *,
@@ -174,7 +173,7 @@ def cut(
 ) -> Series: ...
 @overload
 def cut(
-    x: Sequence[float] | np_ndarray_anyint | np_ndarray_float | Index,
+    x: Sequence[float] | np_1darray_anyint | np_1darray_float | Index,
     bins: int | Sequence[float] | Index[int] | Index[float] | IntervalIndex | Series,
     right: bool = True,
     labels: Sequence[Label] | None = None,
@@ -186,8 +185,8 @@ def cut(
 ) -> Categorical: ...
 @overload
 def qcut(
-    x: Sequence[float] | np_ndarray_anyint | np_ndarray_float | Index,
-    q: int | Sequence[float] | np_ndarray_float | Index[float] | Series[float],
+    x: Sequence[float] | np_1darray_anyint | np_1darray_float | Index,
+    q: int | Sequence[float] | np_1darray_float | Index[float] | Series[float],
     labels: Literal[False],
     retbins: Literal[False] = False,
     precision: int = 3,
@@ -195,8 +194,8 @@ def qcut(
 ) -> np_1darray_intp: ...
 @overload
 def qcut(
-    x: Sequence[float] | np_ndarray_anyint | np_ndarray_float | Index,
-    q: int | Sequence[float] | np_ndarray_float | Index[float] | Series[float],
+    x: Sequence[float] | np_1darray_anyint | np_1darray_float | Index,
+    q: int | Sequence[float] | np_1darray_float | Index[float] | Series[float],
     labels: Sequence[Label] | None = None,
     retbins: Literal[False] = False,
     precision: int = 3,
@@ -205,7 +204,7 @@ def qcut(
 @overload
 def qcut(
     x: Series,
-    q: int | Sequence[float] | np_ndarray_float | Index[float] | Series[float],
+    q: int | Sequence[float] | np_1darray_float | Index[float] | Series[float],
     labels: Literal[False] | Sequence[Label] | None = None,
     retbins: Literal[False] = False,
     precision: int = 3,
@@ -215,12 +214,12 @@ def qcut(
 def qcut(
     x: (
         Sequence[float]
-        | np_ndarray_anyint
-        | np_ndarray_float
+        | np_1darray_anyint
+        | np_1darray_float
         | Index[int]
         | Index[float]
     ),
-    q: int | Sequence[float] | np_ndarray_float | Index[float] | Series[float],
+    q: int | Sequence[float] | np_1darray_float | Index[float] | Series[float],
     labels: Literal[False],
     retbins: Literal[True],
     precision: int = 3,
@@ -230,7 +229,7 @@ def qcut(
 @overload
 def qcut(
     x: Series[int] | Series[float],
-    q: int | Sequence[float] | np_ndarray_float | Index[float] | Series[float],
+    q: int | Sequence[float] | np_1darray_float | Index[float] | Series[float],
     labels: Literal[False] | Sequence[Label] | None = None,
     *,
     retbins: Literal[True],
@@ -241,12 +240,12 @@ def qcut(
 def qcut(
     x: (
         Sequence[float]
-        | np_ndarray_anyint
-        | np_ndarray_float
+        | np_1darray_anyint
+        | np_1darray_float
         | Index[int]
         | Index[float]
     ),
-    q: int | Sequence[float] | np_ndarray_float | Index[float] | Series[float],
+    q: int | Sequence[float] | np_1darray_float | Index[float] | Series[float],
     labels: Sequence[Label] | None = None,
     *,
     retbins: Literal[True],
