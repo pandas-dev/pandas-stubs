@@ -21,6 +21,46 @@ from tests.dtypes import (
 )
 
 
+def test_nullable_int_with_plain_series() -> None:
+    s = pd.Series([1, None], dtype="Int64")
+    other = pd.Series([2, 3])
+    cond = s.notna()
+    check(assert_type(s.where(cond, other).dtype, pd.Int64Dtype), pd.Int64Dtype)
+    check(assert_type(s.mask(cond, lambda _: other).iloc[0], int), np.int64)
+    check(assert_type(s.replace(other).dtype, pd.Int64Dtype), pd.Int64Dtype)
+
+
+def test_nullable_int() -> None:
+    nullable = pd.Series([1, pd.NA], dtype="Int64")
+    check(assert_type(nullable.dtype, pd.Int64Dtype), pd.Int64Dtype)
+    check(assert_type(nullable.iloc[0], int), np.int64)
+    plain = pd.Series([1, 2], dtype="int64")
+    check(assert_type(plain, "pd.Series[int]"), pd.Series, np.int64)
+    check(assert_type(plain.astype("Int64").dtypes, pd.Int64Dtype), pd.Int64Dtype)
+    check(assert_type(pd.Series(["1"], dtype="Int64").iloc[0], int), np.int64)
+    check(assert_type(pd.Series(dtype="Int64").dtype, pd.Int64Dtype), pd.Int64Dtype)
+    check(
+        assert_type(plain.astype("Int64", errors="ignore"), "pd.Series[int]"), pd.Series
+    )
+
+    if TYPE_CHECKING:
+        assert_type(pd.Series([1], dtype="Int8").dtype, pd.Int8Dtype)
+        assert_type(pd.Series([1], None, pd.Int8Dtype()).dtype, pd.Int8Dtype)
+        assert_type(pd.Series([1], dtype="Int16").dtype, pd.Int16Dtype)
+        assert_type(pd.Series([1], None, pd.Int16Dtype()).dtype, pd.Int16Dtype)
+        assert_type(pd.Series([1], dtype="Int32").dtype, pd.Int32Dtype)
+        assert_type(pd.Series([1], None, pd.Int32Dtype()).dtype, pd.Int32Dtype)
+        assert_type(pd.Series([1], None, pd.Int64Dtype()).dtype, pd.Int64Dtype)
+        assert_type(pd.Series([1], dtype="UInt8").dtype, pd.UInt8Dtype)
+        assert_type(pd.Series([1], None, pd.UInt8Dtype()).dtype, pd.UInt8Dtype)
+        assert_type(pd.Series([1], dtype="UInt16").dtype, pd.UInt16Dtype)
+        assert_type(pd.Series([1], None, pd.UInt16Dtype()).dtype, pd.UInt16Dtype)
+        assert_type(pd.Series([1], dtype="UInt32").dtype, pd.UInt32Dtype)
+        assert_type(pd.Series([1], None, pd.UInt32Dtype()).dtype, pd.UInt32Dtype)
+        assert_type(pd.Series([1], dtype="UInt64").dtype, pd.UInt64Dtype)
+        assert_type(pd.Series([1], None, pd.UInt64Dtype()).dtype, pd.UInt64Dtype)
+
+
 @pytest.mark.parametrize("cast_arg, target_type", ASTYPE_INT_ARGS.items(), ids=repr)
 def test_astype_int(cast_arg: IntDtypeArg, target_type: type) -> None:
     s = pd.Series([1, 2, 3])
@@ -39,17 +79,17 @@ def test_astype_int(cast_arg: IntDtypeArg, target_type: type) -> None:
         assert_type(s.astype(int), "pd.Series[int]")
         assert_type(s.astype("int"), "pd.Series[int]")
         # pandas Int8
-        assert_type(s.astype(pd.Int8Dtype()), "pd.Series[int]")
-        assert_type(s.astype("Int8"), "pd.Series[int]")
+        assert_type(s.astype(pd.Int8Dtype()).dtype, pd.Int8Dtype)
+        assert_type(s.astype("Int8").dtype, pd.Int8Dtype)
         # pandas Int16
-        assert_type(s.astype(pd.Int16Dtype()), "pd.Series[int]")
-        assert_type(s.astype("Int16"), "pd.Series[int]")
+        assert_type(s.astype(pd.Int16Dtype()).dtype, pd.Int16Dtype)
+        assert_type(s.astype("Int16").dtype, pd.Int16Dtype)
         # pandas Int32
-        assert_type(s.astype(pd.Int32Dtype()), "pd.Series[int]")
-        assert_type(s.astype("Int32"), "pd.Series[int]")
+        assert_type(s.astype(pd.Int32Dtype()).dtype, pd.Int32Dtype)
+        assert_type(s.astype("Int32").dtype, pd.Int32Dtype)
         # pandas Int64
-        assert_type(s.astype(pd.Int64Dtype()), "pd.Series[int]")
-        assert_type(s.astype("Int64"), "pd.Series[int]")
+        assert_type(s.astype(pd.Int64Dtype()).dtype, pd.Int64Dtype)
+        assert_type(s.astype("Int64").dtype, pd.Int64Dtype)
         # numpy int8
         assert_type(s.astype(np.byte), "pd.Series[int]")
         assert_type(s.astype("byte"), "pd.Series[int]")
@@ -93,17 +133,17 @@ def test_astype_uint(cast_arg: IntDtypeArg, target_type: type) -> None:
 
     if TYPE_CHECKING:
         # pandas UInt8
-        assert_type(s.astype(pd.UInt8Dtype()), "pd.Series[int]")
-        assert_type(s.astype("UInt8"), "pd.Series[int]")
+        assert_type(s.astype(pd.UInt8Dtype()).dtype, pd.UInt8Dtype)
+        assert_type(s.astype("UInt8").dtype, pd.UInt8Dtype)
         # pandas UInt16
-        assert_type(s.astype(pd.UInt16Dtype()), "pd.Series[int]")
-        assert_type(s.astype("UInt16"), "pd.Series[int]")
+        assert_type(s.astype(pd.UInt16Dtype()).dtype, pd.UInt16Dtype)
+        assert_type(s.astype("UInt16").dtype, pd.UInt16Dtype)
         # pandas UInt32
-        assert_type(s.astype(pd.UInt32Dtype()), "pd.Series[int]")
-        assert_type(s.astype("UInt32"), "pd.Series[int]")
+        assert_type(s.astype(pd.UInt32Dtype()).dtype, pd.UInt32Dtype)
+        assert_type(s.astype("UInt32").dtype, pd.UInt32Dtype)
         # pandas UInt64
-        assert_type(s.astype(pd.UInt64Dtype()), "pd.Series[int]")
-        assert_type(s.astype("UInt64"), "pd.Series[int]")
+        assert_type(s.astype(pd.UInt64Dtype()).dtype, pd.UInt64Dtype)
+        assert_type(s.astype("UInt64").dtype, pd.UInt64Dtype)
         # numpy uint8
         assert_type(s.astype(np.ubyte), "pd.Series[int]")
         assert_type(s.astype("ubyte"), "pd.Series[int]")

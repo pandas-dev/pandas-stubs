@@ -140,6 +140,13 @@ def test_add_pd_index(left: "pd.Series[int]") -> None:
     )
 
 
+def test_add_nullable_int() -> None:
+    plain = pd.Series([1, 2])
+    nullable = pd.Series([1, pd.NA], dtype="Int64")
+    check(assert_type(plain + nullable, "pd.Series[int]"), pd.Series, np.int64)
+    check(assert_type(nullable + plain, "pd.Series[int]"), pd.Series, np.int64)
+
+
 def test_add_pd_series(left: "pd.Series[int]") -> None:
     """Test pd.Series[int] + pandas Series"""
     b = pd.Series([True, False, True])

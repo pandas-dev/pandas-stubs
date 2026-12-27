@@ -2256,7 +2256,7 @@ def test_dtype_type() -> None:
     check(assert_type(s1.dtype.kind, _DTypeKind), str)
 
     s2 = pd.Series([1], dtype="Int64")
-    check(assert_type(s2.dtype, DtypeObj), ExtensionDtype)
+    check(assert_type(s2.dtype, pd.Int64Dtype), pd.Int64Dtype)
     check(assert_type(s2.dtype.kind, _DTypeKind), str)
 
     s3 = pd.Series([1, 2, 3])
@@ -3663,6 +3663,9 @@ def test_diff() -> None:
     s = pd.Series([1, 1, 2, 3, 5, 8])
     # int -> float
     check(assert_type(s.diff(), "pd.Series[float]"), pd.Series, float)
+    nullable_int = s.astype("Int64").diff()
+    check(assert_type(nullable_int.dtype, pd.Int64Dtype), pd.Int64Dtype)
+    check(assert_type(nullable_int.iloc[-1], int), np.int64)
     # unint -> float
     check(assert_type(s.astype(np.uint32).diff(), "pd.Series[float]"), pd.Series, float)
     # float -> float
@@ -3717,19 +3720,9 @@ def test_diff() -> None:
         index_to_check_for_type=-1,
     )
     # nullable bool -> nullable bool
-    # casting due to pandas-dev/pandas-stubs#1395
-    check(
-        assert_type(
-            cast(
-                "pd.Series[pd.BooleanDtype]",
-                pd.Series([True, True, False, False, True], dtype="boolean").diff(),
-            ),
-            "pd.Series[pd.BooleanDtype]",
-        ),
-        pd.Series,
-        np.bool_,
-        index_to_check_for_type=-1,
-    )
+    nullable_bool = pd.Series([True, True, False, False, True], dtype="boolean").diff()
+    check(assert_type(nullable_bool.dtype, pd.BooleanDtype), pd.BooleanDtype)
+    check(assert_type(nullable_bool.iloc[-1], bool), np.bool_)
     # Any -> Any
     s_o = s.astype(object)
     assert_type(s_o, pd.Series)

@@ -27,6 +27,7 @@ def test_dunder_methods() -> None:
 def test_arithmetic() -> None:
     na = pd.NA
 
+    plain = pd.Series([1, 2, 3])
     s_int = pd.Series([1, 2, 3], dtype="Int64")
     idx_int: pd.Index[int] = pd.Index([1, 2, 3], dtype="Int64")
 
@@ -36,6 +37,7 @@ def test_arithmetic() -> None:
     check(assert_type(na + 1, NAType), NAType)
 
     # __radd__
+    check(assert_type(plain + na, pd.Series), pd.Series)
     check(assert_type(s_int + na, pd.Series), pd.Series)
     check(assert_type(idx_int + na, pd.Index), pd.Index)
     check(assert_type(1 + na, NAType), NAType)
@@ -56,6 +58,7 @@ def test_arithmetic() -> None:
     check(assert_type(na * 1, NAType), NAType)
 
     # __rmul__
+    check(assert_type(plain * na, pd.Series), pd.Series)
     check(assert_type(s_int * na, pd.Series), pd.Series)
     check(assert_type(idx_int * na, pd.Index), pd.Index)
     check(assert_type(1 * na, NAType), NAType)
@@ -117,11 +120,9 @@ def test_arithmetic() -> None:
     )
 
     # __rdivmod__
-    check(
-        assert_type(divmod(s_int, na), "tuple[pd.Series[int], pd.Series[int]]"),
-        tuple,
-        pd.Series,
-    )
+    quotient, remainder = check(divmod(s_int, na), tuple, pd.Series)
+    check(assert_type(quotient.dtype, pd.Int64Dtype), pd.Int64Dtype)
+    check(assert_type(remainder.dtype, pd.Int64Dtype), pd.Int64Dtype)
     check(
         assert_type(divmod(idx_int, na), "tuple[pd.Index[int], pd.Index[int]]"),
         tuple,

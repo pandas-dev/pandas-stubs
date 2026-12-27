@@ -58,11 +58,11 @@ def test_constructor_dtype(dtype: FloatDtypeArg, target_dtype: type) -> None:
         assert_type(pd.Series([1.0], dtype=float), "pd.Series[float]")
         assert_type(pd.Series([1.0], dtype="float"), "pd.Series[float]")
         # pandas Float32
-        assert_type(pd.Series([1.0], dtype=pd.Float32Dtype()), "pd.Series[float]")
-        assert_type(pd.Series([1.0], dtype="Float32"), "pd.Series[float]")
+        assert_type(pd.Series([1.0], dtype=pd.Float32Dtype()).dtype, pd.Float32Dtype)
+        assert_type(pd.Series([1.0], dtype="Float32").dtype, pd.Float32Dtype)
         # pandas Float64
-        assert_type(pd.Series([1.0], dtype=pd.Float64Dtype()), "pd.Series[float]")
-        assert_type(pd.Series([1.0], dtype="Float64"), "pd.Series[float]")
+        assert_type(pd.Series([1.0], dtype=pd.Float64Dtype()).dtype, pd.Float64Dtype)
+        assert_type(pd.Series([1.0], dtype="Float64").dtype, pd.Float64Dtype)
         # numpy float16
         assert_type(pd.Series([1.0], dtype=np.half), "pd.Series[float]")
         assert_type(pd.Series([1.0], dtype="half"), "pd.Series[float]")
@@ -115,11 +115,11 @@ def test_astype_float(cast_arg: FloatDtypeArg, target_type: type) -> None:
         assert_type(s.astype(float), "pd.Series[float]")
         assert_type(s.astype("float"), "pd.Series[float]")
         # pandas Float32
-        assert_type(s.astype(pd.Float32Dtype()), "pd.Series[float]")
-        assert_type(s.astype("Float32"), "pd.Series[float]")
+        assert_type(s.astype(pd.Float32Dtype()).dtype, pd.Float32Dtype)
+        assert_type(s.astype("Float32").dtype, pd.Float32Dtype)
         # pandas Float64
-        assert_type(s.astype(pd.Float64Dtype()), "pd.Series[float]")
-        assert_type(s.astype("Float64"), "pd.Series[float]")
+        assert_type(s.astype(pd.Float64Dtype()).dtype, pd.Float64Dtype)
+        assert_type(s.astype("Float64").dtype, pd.Float64Dtype)
         # numpy float16
         assert_type(s.astype(np.half), "pd.Series[float]")
         assert_type(s.astype("half"), "pd.Series[float]")

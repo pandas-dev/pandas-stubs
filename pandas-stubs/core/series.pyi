@@ -31,6 +31,7 @@ from typing import (
     Literal,
     Never,
     NoReturn,
+    Protocol,
     Self,
     TypeAlias,
     final,
@@ -87,10 +88,16 @@ from pandas._stubs_only import (
     T_contra,
 )
 from pandas.core.api import (
+    Float32Dtype,
+    Float64Dtype,
     Int8Dtype as Int8Dtype,
     Int16Dtype as Int16Dtype,
     Int32Dtype as Int32Dtype,
     Int64Dtype as Int64Dtype,
+    UInt8Dtype,
+    UInt16Dtype,
+    UInt32Dtype,
+    UInt64Dtype,
 )
 from pandas.core.arrays.arrow.accessors import ListDescriptor
 from pandas.core.arrays.base import ExtensionArray
@@ -134,7 +141,10 @@ from pandas.core.window.rolling import (
     Rolling,
     Window,
 )
-from typing_extensions import override
+from typing_extensions import (
+    TypeVar,
+    override,
+)
 import xarray as xr
 
 from pandas._libs.interval import Interval
@@ -220,6 +230,7 @@ from pandas._typing import (
     ObjectDtypeArg,
     PandasAstypeTimedeltaDtypeArg,
     PandasAstypeTimestampDtypeArg,
+    PandasBooleanDtypeArg,
     PeriodFrequency,
     QuantileFloatInterpolation,
     QuantileInterpolation,
@@ -276,6 +287,7 @@ from pandas._typing import (
 
 from pandas.core.dtypes.base import ExtensionDtype
 from pandas.core.dtypes.dtypes import (
+    BaseMaskedDtype,
     CategoricalDtype,
     CategoricalValueT,
     CategoricalValueT1,
@@ -373,6 +385,16 @@ _ReplaceValueStr: TypeAlias = (
     | None
 )
 
+_MaskedDtypeT = TypeVar("_MaskedDtypeT", bound=BaseMaskedDtype, covariant=True)
+
+@type_check_only
+class _HasMaskedDtype(Protocol[_MaskedDtypeT]):
+    @property
+    def dtype(self) -> _MaskedDtypeT: ...
+    # Keep a concrete bound here so mypy excludes ordinary Series from diff().
+    @property
+    def dtypes(self) -> BaseMaskedDtype: ...
+
 class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     # Define __index__ because mypy thinks Series follows protocol `SupportsIndex` https://github.com/pandas-dev/pandas-stubs/pull/1332#discussion_r2285648790
     __index__: ClassVar[None]
@@ -389,7 +411,216 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     __hash__: ClassVar[None]  # pyright: ignore[reportIncompatibleMethodOverride]
 
     @overload
-    def __new__(  # type: ignore[overload-overlap] # pyright: ignore[reportOverlappingOverload]
+    def __new__(
+        cls,
+        data: ScalarOrNA | AxesData = None,
+        index: AxesData | None = None,
+        *,
+        dtype: PandasBooleanDtypeArg,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> _NullableSeries[bool, BooleanDtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: ScalarOrNA | AxesData = None,
+        index: AxesData | None = None,
+        *,
+        dtype: Literal["Int8"] | Int8Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> _NullableSeries[int, Int8Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: ScalarOrNA | AxesData = None,
+        index: AxesData | None = None,
+        *,
+        dtype: Literal["Int16"] | Int16Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> _NullableSeries[int, Int16Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: ScalarOrNA | AxesData = None,
+        index: AxesData | None = None,
+        *,
+        dtype: Literal["Int32"] | Int32Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> _NullableSeries[int, Int32Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: ScalarOrNA | AxesData = None,
+        index: AxesData | None = None,
+        *,
+        dtype: Literal["Int64"] | Int64Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> _NullableSeries[int, Int64Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: ScalarOrNA | AxesData = None,
+        index: AxesData | None = None,
+        *,
+        dtype: Literal["UInt8"] | UInt8Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> _NullableSeries[int, UInt8Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: ScalarOrNA | AxesData = None,
+        index: AxesData | None = None,
+        *,
+        dtype: Literal["UInt16"] | UInt16Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> _NullableSeries[int, UInt16Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: ScalarOrNA | AxesData = None,
+        index: AxesData | None = None,
+        *,
+        dtype: Literal["UInt32"] | UInt32Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> _NullableSeries[int, UInt32Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: ScalarOrNA | AxesData = None,
+        index: AxesData | None = None,
+        *,
+        dtype: Literal["UInt64"] | UInt64Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> _NullableSeries[int, UInt64Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: ScalarOrNA | AxesData = None,
+        index: AxesData | None = None,
+        *,
+        dtype: Literal["Float32"] | Float32Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> _NullableSeries[float, Float32Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: ScalarOrNA | AxesData = None,
+        index: AxesData | None = None,
+        *,
+        dtype: Literal["Float64"] | Float64Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> _NullableSeries[float, Float64Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: ScalarOrNA | AxesData,
+        index: AxesData | None,
+        dtype: PandasBooleanDtypeArg,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> _NullableSeries[bool, BooleanDtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: ScalarOrNA | AxesData,
+        index: AxesData | None,
+        dtype: Literal["Int8"] | Int8Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> _NullableSeries[int, Int8Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: ScalarOrNA | AxesData,
+        index: AxesData | None,
+        dtype: Literal["Int16"] | Int16Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> _NullableSeries[int, Int16Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: ScalarOrNA | AxesData,
+        index: AxesData | None,
+        dtype: Literal["Int32"] | Int32Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> _NullableSeries[int, Int32Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: ScalarOrNA | AxesData,
+        index: AxesData | None,
+        dtype: Literal["Int64"] | Int64Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> _NullableSeries[int, Int64Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: ScalarOrNA | AxesData,
+        index: AxesData | None,
+        dtype: Literal["UInt8"] | UInt8Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> _NullableSeries[int, UInt8Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: ScalarOrNA | AxesData,
+        index: AxesData | None,
+        dtype: Literal["UInt16"] | UInt16Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> _NullableSeries[int, UInt16Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: ScalarOrNA | AxesData,
+        index: AxesData | None,
+        dtype: Literal["UInt32"] | UInt32Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> _NullableSeries[int, UInt32Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: ScalarOrNA | AxesData,
+        index: AxesData | None,
+        dtype: Literal["UInt64"] | UInt64Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> _NullableSeries[int, UInt64Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: ScalarOrNA | AxesData,
+        index: AxesData | None,
+        dtype: Literal["Float32"] | Float32Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> _NullableSeries[float, Float32Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: ScalarOrNA | AxesData,
+        index: AxesData | None,
+        dtype: Literal["Float64"] | Float64Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> _NullableSeries[float, Float64Dtype]: ...
+    @overload
+    def __new__(
         cls,
         data: _str,
         index: AxesData | None = None,
@@ -476,11 +707,11 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         copy: bool | None = None,
     ) -> Series[CategoricalDtype[CategoricalValueT1]]: ...
     @overload
-    def __new__(  # type: ignore[overload-overlap]
+    def __new__(
         cls,
         data: Sequence[_str],
         index: AxesData | None = None,
-        dtype: Dtype | None = None,
+        dtype: StrDtypeArg | None = None,
         name: Hashable = None,
         copy: bool | None = None,
     ) -> Series[_str]: ...
@@ -1141,6 +1372,10 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self, other: Series[S1], min_periods: int | None = None, ddof: int = 1
     ) -> float: ...
     @overload
+    def diff(
+        self: _HasMaskedDtype[_MaskedDtypeT], periods: int = ...
+    ) -> _NullableSeries[S1, _MaskedDtypeT]: ...
+    @overload
     def diff(self: Series[_bool], periods: int = ...) -> Series: ...
     @overload
     def diff(self: Series[int], periods: int = ...) -> Series[float]: ...
@@ -1502,7 +1737,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def replace(
         self,
-        to_replace: S1 | Mapping[S1, S1] | CovariantList[S1] | Self | None = None,
+        to_replace: S1 | Mapping[S1, S1] | CovariantList[S1] | Series[S1] | None = None,
         value: S1 | Mapping[S1, S1] | CovariantList[S1] | None = ...,
         *,
         regex: Literal[False] = False,
@@ -1757,6 +1992,72 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def astype(
         self,
+        dtype: PandasBooleanDtypeArg,
+        errors: Literal["raise"] = ...,
+    ) -> _NullableSeries[bool, BooleanDtype]: ...
+    @overload
+    def astype(
+        self,
+        dtype: Literal["Int8"] | Int8Dtype,
+        errors: Literal["raise"] = ...,
+    ) -> _NullableSeries[int, Int8Dtype]: ...
+    @overload
+    def astype(
+        self,
+        dtype: Literal["Int16"] | Int16Dtype,
+        errors: Literal["raise"] = ...,
+    ) -> _NullableSeries[int, Int16Dtype]: ...
+    @overload
+    def astype(
+        self,
+        dtype: Literal["Int32"] | Int32Dtype,
+        errors: Literal["raise"] = ...,
+    ) -> _NullableSeries[int, Int32Dtype]: ...
+    @overload
+    def astype(
+        self,
+        dtype: Literal["Int64"] | Int64Dtype,
+        errors: Literal["raise"] = ...,
+    ) -> _NullableSeries[int, Int64Dtype]: ...
+    @overload
+    def astype(
+        self,
+        dtype: Literal["UInt8"] | UInt8Dtype,
+        errors: Literal["raise"] = ...,
+    ) -> _NullableSeries[int, UInt8Dtype]: ...
+    @overload
+    def astype(
+        self,
+        dtype: Literal["UInt16"] | UInt16Dtype,
+        errors: Literal["raise"] = ...,
+    ) -> _NullableSeries[int, UInt16Dtype]: ...
+    @overload
+    def astype(
+        self,
+        dtype: Literal["UInt32"] | UInt32Dtype,
+        errors: Literal["raise"] = ...,
+    ) -> _NullableSeries[int, UInt32Dtype]: ...
+    @overload
+    def astype(
+        self,
+        dtype: Literal["UInt64"] | UInt64Dtype,
+        errors: Literal["raise"] = ...,
+    ) -> _NullableSeries[int, UInt64Dtype]: ...
+    @overload
+    def astype(
+        self,
+        dtype: Literal["Float32"] | Float32Dtype,
+        errors: Literal["raise"] = ...,
+    ) -> _NullableSeries[float, Float32Dtype]: ...
+    @overload
+    def astype(
+        self,
+        dtype: Literal["Float64"] | Float64Dtype,
+        errors: Literal["raise"] = ...,
+    ) -> _NullableSeries[float, Float64Dtype]: ...
+    @overload
+    def astype(
+        self,
         dtype: BooleanDtypeArg,
         errors: IgnoreRaise = ...,
     ) -> Series[bool]: ...
@@ -1921,7 +2222,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
             | Callable[[Series[S1]], Series[bool]]
             | Callable[[S1], bool]
         ),
-        other: S1 | Self | Callable[..., S1 | Self] | None = ...,
+        other: S1 | Series[S1] | Callable[..., S1 | Series[S1]] | None = ...,
         *,
         inplace: Literal[True],
         axis: AxisIndex | None = 0,
@@ -1937,7 +2238,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
             | Callable[[Series[S1]], Series[bool]]
             | Callable[[S1], bool]
         ),
-        other: S1 | Self | Callable[..., S1 | Self] | None = ...,
+        other: S1 | Series[S1] | Callable[..., S1 | Series[S1]] | None = ...,
         *,
         inplace: Literal[False] = False,
         axis: AxisIndex | None = 0,
@@ -1985,7 +2286,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
             | Callable[[Series[S1]], Series[bool]]
             | Callable[[S1], bool]
         ),
-        other: S1 | Series[S1] | Callable[..., S1 | Self] | NAType | None = ...,
+        other: S1 | Series[S1] | Callable[..., S1 | Series[S1]] | NAType | None = ...,
         *,
         inplace: Literal[False] = False,
         axis: AxisIndex | None = 0,
@@ -5552,3 +5853,12 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> Self: ...
     @final
     def __bool__(self) -> NoReturn: ...
+
+@type_check_only
+class _NullableSeries(Series[S2], Generic[S2, _MaskedDtypeT]):
+    @property
+    @override
+    def dtype(self) -> _MaskedDtypeT: ...
+    @property
+    @override
+    def dtypes(self) -> _MaskedDtypeT: ...
