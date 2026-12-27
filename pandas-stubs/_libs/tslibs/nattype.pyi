@@ -1,10 +1,12 @@
 from datetime import (
+    date as _date,
     datetime,
     timedelta,
     tzinfo as _tzinfo,
 )
 from typing import (
     Literal,
+    Never,
     Self,
     TypeAlias,
     final,
@@ -31,11 +33,8 @@ _NaTComparisonTypes: TypeAlias = (
     datetime | timedelta | Period | np.datetime64 | np.timedelta64
 )
 
-class _NatComparison:
-    def __call__(self, other: _NaTComparisonTypes) -> bool: ...
-
 @final
-class NaTType:
+class NaTType(datetime):
     @property
     def value(self) -> int: ...
     @override
@@ -81,12 +80,17 @@ class NaTType:
     def weekofyear(self) -> float: ...
     def day_name(self) -> float: ...
     def month_name(self) -> float: ...
-    def weekday(self) -> float: ...
-    def isoweekday(self) -> float: ...
+    @override
+    def weekday(self) -> float: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-method-override]
+    @override
+    def isoweekday(self) -> float: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-method-override]
     def total_seconds(self) -> float: ...
-    def today(self, tz: _tzinfo | str | None = None) -> NaTType: ...
-    def now(self, tz: _tzinfo | str | None = None) -> NaTType: ...
+    @override
+    def today(self, tz: _tzinfo | str | None = None) -> NaTType: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride]
+    @override
+    def now(self, tz: _tzinfo | str | None = None) -> NaTType: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride]
     def to_pydatetime(self) -> NaTType: ...
+    @override
     def date(self) -> NaTType: ...
     def round(
         self,
@@ -113,7 +117,8 @@ class NaTType:
         ambiguous: bool | Literal["raise"] | NaTType = "raise",
         nonexistent: TimestampNonexistent = "raise",
     ) -> NaTType: ...
-    def replace(
+    @override
+    def replace(  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-method-override]
         self,
         year: int | None = None,
         month: int | None = None,
@@ -127,23 +132,30 @@ class NaTType:
         fold: int | None = None,
     ) -> NaTType: ...
     @property
-    def year(self) -> float: ...
+    @override
+    def year(self) -> float: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-property-override]
     @property
     def quarter(self) -> float: ...
     @property
-    def month(self) -> float: ...
+    @override
+    def month(self) -> float: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-property-override]
     @property
-    def day(self) -> float: ...
+    @override
+    def day(self) -> float: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-property-override]
     @property
-    def hour(self) -> float: ...
+    @override
+    def hour(self) -> float: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-property-override]
     @property
-    def minute(self) -> float: ...
+    @override
+    def minute(self) -> float: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-property-override]
     @property
-    def second(self) -> float: ...
+    @override
+    def second(self) -> float: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-property-override]
     @property
     def millisecond(self) -> float: ...
     @property
-    def microsecond(self) -> float: ...
+    @override
+    def microsecond(self) -> float: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-property-override]
     @property
     def nanosecond(self) -> float: ...
     # inject Timedelta properties
@@ -170,8 +182,32 @@ class NaTType:
     def __ne__(  # pyright: ignore[reportOverlappingOverload]
         self, other: object, /
     ) -> Literal[True]: ...
-    __lt__: _NatComparison
-    __le__: _NatComparison
-    __gt__: _NatComparison
-    __ge__: _NatComparison
+    @overload  # type: ignore[override]
+    @override
+    def __lt__(  # type: ignore[overload-overlap] # pyrefly: ignore[bad-override] # zuban: ignore[misc]
+        self, other: _NaTComparisonTypes, /
+    ) -> bool: ...
+    @overload
+    def __lt__(self, other: _date, /) -> Never: ...
+    @overload  # type: ignore[override]
+    @override
+    def __le__(  # type: ignore[overload-overlap] # pyrefly: ignore[bad-override] # zuban: ignore[misc]
+        self, other: _NaTComparisonTypes, /
+    ) -> bool: ...
+    @overload
+    def __le__(self, other: _date, /) -> Never: ...
+    @overload  # type: ignore[override]
+    @override
+    def __gt__(  # type: ignore[overload-overlap] # pyrefly: ignore[bad-override] # zuban: ignore[misc]
+        self, other: _NaTComparisonTypes, /
+    ) -> bool: ...
+    @overload
+    def __gt__(self, other: _date, /) -> Never: ...
+    @overload  # type: ignore[override]
+    @override
+    def __ge__(  # type: ignore[overload-overlap] # pyrefly: ignore[bad-override] # zuban: ignore[misc]
+        self, other: _NaTComparisonTypes, /
+    ) -> bool: ...
+    @overload
+    def __ge__(self, other: _date, /) -> Never: ...
     def as_unit(self, unit: TimeUnit, round_ok: bool = True) -> Self: ...

@@ -64,7 +64,7 @@ class Timestamp(datetime, SupportsIndex):
     ]
     value: int
     @overload
-    def __new__(  # type: ignore[misc]
+    def __new__(  # type: ignore[misc] # pyright: ignore[reportOverlappingOverload]
         cls,
         ts_input: NaTType | None,
         year: int | None = None,
@@ -82,7 +82,7 @@ class Timestamp(datetime, SupportsIndex):
         fold: Literal[0, 1] | None = None,
     ) -> NaTType: ...
     @overload
-    def __new__(  # type: ignore[misc, overload-overlap] # pyright: ignore[reportOverlappingOverload]
+    def __new__(  # type: ignore[misc, overload-overlap]
         cls,
         ts_input: NaTStrings,
         year: int | None = None,

@@ -165,11 +165,13 @@ class Timedelta(timedelta):
     # Override due to more types supported than timedelta
     @overload  # type: ignore[override]
     @override
-    def __add__(self, other: datetime | np.datetime64, /) -> Timestamp: ...
+    def __add__(self, other: NaTType, /) -> NaTType: ...  # type: ignore[overload-overlap]
+    @overload
+    def __add__(  # pyright: ignore[reportOverlappingOverload]
+        self, other: datetime | np.datetime64, /
+    ) -> Timestamp: ...
     @overload
     def __add__(self, other: timedelta | np.timedelta64, /) -> Self: ...
-    @overload
-    def __add__(self, other: NaTType, /) -> NaTType: ...
     @overload
     def __add__(self, other: Period, /) -> Period: ...
     @overload
@@ -180,11 +182,11 @@ class Timedelta(timedelta):
     def __add__(self, other: np_ndarray_dt[ShapeT], /) -> np_ndarray_dt[ShapeT]: ...
     @overload
     @override
-    def __radd__(self, other: datetime | np.datetime64, /) -> Timestamp: ...  # type: ignore[misc]
+    def __radd__(self, other: NaTType, /) -> NaTType: ...  # type: ignore[overload-overlap]
+    @overload
+    def __radd__(self, other: datetime | np.datetime64, /) -> Timestamp: ...  # type: ignore[misc] # pyright: ignore[reportOverlappingOverload]
     @overload
     def __radd__(self, other: timedelta | np.timedelta64, /) -> Self: ...
-    @overload
-    def __radd__(self, other: NaTType, /) -> NaTType: ...
     @overload
     def __radd__(self, other: date, /) -> date: ...
     @overload
@@ -205,9 +207,9 @@ class Timedelta(timedelta):
     @override
     def __rsub__(self, other: timedelta | np.timedelta64 | Self, /) -> Self: ...
     @overload
-    def __rsub__(self, other: datetime | Timestamp | np.datetime64, /) -> Timestamp: ...  # type: ignore[misc]
+    def __rsub__(self, other: NaTType, /) -> NaTType: ...  # type: ignore[overload-overlap] # pyright: ignore[reportOverlappingOverload]
     @overload
-    def __rsub__(self, other: NaTType, /) -> NaTType: ...
+    def __rsub__(self, other: datetime | Timestamp | np.datetime64, /) -> Timestamp: ...  # type: ignore[misc]
     @overload
     def __rsub__(self, other: Period, /) -> Period: ...
     @overload

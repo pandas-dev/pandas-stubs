@@ -4,6 +4,7 @@ import datetime as dt
 from typing import (
     Any,
     Literal,
+    Never,
     assert_type,
 )
 from zoneinfo import ZoneInfo
@@ -2001,24 +2002,47 @@ def test_nat_round_floor_ceil_timedelta() -> None:
     check(assert_type(pd.NaT.ceil(td), NaTType), NaTType)
 
 
+def test_nat_is_datetime() -> None:
+    # pandas-dev/pandas-stubs#2083
+    nat_as_dt: dt.datetime = pd.NaT
+    check(nat_as_dt, dt.datetime)
+    check(assert_type(pd.NaT < pd.NaT, bool), bool)
+    check(assert_type(pd.NaT <= pd.NaT, bool), bool)
+    check(assert_type(pd.NaT > pd.NaT, bool), bool)
+    check(assert_type(pd.NaT >= pd.NaT, bool), bool)
+
+
 def test_nat_comparison_with_date() -> None:
     # 2.0.0: inequality comparisons of NaT with dt.date now raise TypeError
     # pandas-dev/pandas#39196
     date_obj = dt.date(2023, 1, 1)
 
-    # Equality comparisons should still work
+    # Equality comparisons should still work.
+    # mypy narrows reflected `date == NaT` to Literal via NaTType.__eq__,
+    # whereas pyright, pyrefly, and ty keep bool from date.__eq__.
     assert not assert_type(pd.NaT == date_obj, Literal[False])
     assert assert_type(pd.NaT != date_obj, Literal[True])
-    check(assert_type(date_obj == pd.NaT, bool), bool)
-    check(assert_type(date_obj != pd.NaT, bool), bool)
+    check(assert_type(date_obj == pd.NaT, bool), bool)  # type: ignore[assert-type]
+    check(assert_type(date_obj != pd.NaT, bool), bool)  # type: ignore[assert-type]
 
-    # Inequality comparisons should raise TypeError
+    # Inequality comparisons should raise TypeError.
+    # Because NaTType subclasses datetime (and therefore date), all four
+    # checkers infer Never for NaT on the left, while pyright and pyrefly
+    # still resolve date-on-left via date's own ordering methods as bool.
     if TYPE_CHECKING_INVALID_USAGE:
-        _llt = pd.NaT < date_obj  # type: ignore[arg-type] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-        _lgt = pd.NaT > date_obj  # type: ignore[arg-type] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-        _lle = pd.NaT <= date_obj  # type: ignore[arg-type] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-        _lge = pd.NaT >= date_obj  # type: ignore[arg-type] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-        _rlt = date_obj < pd.NaT  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-        _rgt = date_obj > pd.NaT  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-        _rle = date_obj <= pd.NaT  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-        _rge = date_obj >= pd.NaT  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
+        assert_type(pd.NaT < date_obj, Never)
+        assert_type(pd.NaT > date_obj, Never)
+        assert_type(pd.NaT <= date_obj, Never)
+        assert_type(pd.NaT >= date_obj, Never)
+        assert_type(  # pyrefly: ignore[assert-type]
+            date_obj < pd.NaT, Never  # pyright: ignore[reportAssertTypeFailure]
+        )
+        assert_type(  # pyrefly: ignore[assert-type]
+            date_obj > pd.NaT, Never  # pyright: ignore[reportAssertTypeFailure]
+        )
+        assert_type(  # pyrefly: ignore[assert-type]
+            date_obj <= pd.NaT, Never  # pyright: ignore[reportAssertTypeFailure]
+        )
+        assert_type(  # pyrefly: ignore[assert-type]
+            date_obj >= pd.NaT, Never  # pyright: ignore[reportAssertTypeFailure]
+        )
