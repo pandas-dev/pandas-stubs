@@ -407,6 +407,27 @@ def test_index_dropna() -> None:
     check(assert_type(midx.dropna(how="any"), pd.MultiIndex), pd.MultiIndex)
 
 
+def test_index_isna_notna() -> None:
+    """Index.isna and Index.notna return a numpy array of bool, not an Index."""
+    idx = pd.Index([1.0, float("nan")])
+    check(assert_type(idx.isna(), np_1darray_bool), np_1darray_bool)
+    check(assert_type(idx.notna(), np_1darray_bool), np_1darray_bool)
+
+    dt_idx = pd.DatetimeIndex(["2024-01-01", None])
+    check(assert_type(dt_idx.isna(), np_1darray_bool), np_1darray_bool)
+    check(assert_type(dt_idx.notna(), np_1darray_bool), np_1darray_bool)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+
+        def _isna_invalid() -> None:  # pyright: ignore[reportUnusedFunction]
+            # NotImplementedError: isna is not defined for MultiIndex
+            assert_type(pd.MultiIndex.from_tuples([("a", 1)]).isna(), Never)
+
+        def _notna_invalid() -> None:  # pyright: ignore[reportUnusedFunction]
+            # NotImplementedError: isna is not defined for MultiIndex
+            assert_type(pd.MultiIndex.from_tuples([("a", 1)]).notna(), Never)
+
+
 def test_index_neg() -> None:
     # GH 253
     idx = pd.Index([1, 2])
@@ -2274,14 +2295,3 @@ def test_index_array_ufunc() -> None:
     )
     # TODO: numpy/numpy#33367 (numpy 2.6): assert that `np.array([1, 2, 3]) + idx`
     # is `pd.Index[int]`. With older numpy it is typed as `ndarray`.
-
-
-def test_index_isna_notna() -> None:
-    """Index.isna and Index.notna return a numpy array of bool, not an Index."""
-    idx = pd.Index([1.0, float("nan")])
-    check(assert_type(idx.isna(), np_1darray_bool), np_1darray_bool)
-    check(assert_type(idx.notna(), np_1darray_bool), np_1darray_bool)
-
-    dt_idx = pd.DatetimeIndex(["2024-01-01", None])
-    check(assert_type(dt_idx.isna(), np_1darray_bool), np_1darray_bool)
-    check(assert_type(dt_idx.notna(), np_1darray_bool), np_1darray_bool)
