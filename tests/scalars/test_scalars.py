@@ -1097,6 +1097,7 @@ def test_timestamp_properties() -> None:
 
 def test_timestamp_add_sub() -> None:
     ts = pd.Timestamp("2000-1-1")
+    as_datetime64 = np.datetime64(1, "ns")
     np_td64_arr: np_ndarray_td = np.array([1, 2], dtype="timedelta64[ns]")
 
     as_pd_timedelta = pd.Timedelta(days=1)
@@ -1141,6 +1142,11 @@ def test_timestamp_add_sub() -> None:
     check(
         assert_type(as_np_ndarray_td64 + ts, np_ndarray_dt), np_ndarray, np.datetime64
     )
+
+    # With "ns", NumPy infers datetime64[int], so its date overload
+    # does not mask Timestamp.__rsub__ (pandas-dev/pandas-stubs#1511).
+    check(assert_type(ts - as_datetime64, pd.Timedelta), pd.Timedelta)
+    check(assert_type(as_datetime64 - ts, pd.Timedelta), pd.Timedelta)
 
     # Reverse order is not possible for all of these
     check(assert_type(ts - as_pd_timedelta, pd.Timestamp), pd.Timestamp)
