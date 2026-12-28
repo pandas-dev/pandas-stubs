@@ -24,6 +24,7 @@ from scipy.stats import gaussian_kde
 from pandas._typing import (
     AnyArrayLike,
     ArrayLike,
+    CovariantList,
     HashableT,
     HashableT1,
     HashableT2,
@@ -44,9 +45,7 @@ _SingleColor: TypeAlias = (
     str | list[float] | tuple[float, float, float] | tuple[float, float, float, float]
 )
 _PlotAccessorColor: TypeAlias = str | list[_SingleColor] | dict[Any, _SingleColor]
-_AxisLimits: TypeAlias = (
-    tuple[float | None, float | None] | list[float] | list[float | None]
-)
+_AxisLimits: TypeAlias = tuple[float | None, float | None] | CovariantList[float | None]
 
 # Keep in sync with `DataFrame.boxplot`
 @overload
