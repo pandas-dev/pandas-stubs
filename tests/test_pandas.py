@@ -677,18 +677,20 @@ def test_isna() -> None:
 def test_any_missing() -> None:
     # GH 2086: a union of array-likes matches the dedicated union overloads
     # instead of the scalar `object` fallback
+    # mypy handles arguments whose type arguments are `Any` differently than
+    # pyright, pyrefly, and ty, so these `assert_type` checks fail under mypy only
     def any_missing(values: pd.Series | pd.Index) -> bool:
         result = pd.isna(values)
-        assert_type(result, "pd.Series[bool] | np_ndarray_bool")
+        assert_type(result, "pd.Series[bool] | np_ndarray_bool")  # type: ignore[assert-type]
         check(result, pd.Series if isinstance(values, pd.Series) else np_ndarray_bool)
         kept = pd.notna(values)
-        assert_type(kept, "pd.Series[bool] | np_ndarray_bool")
+        assert_type(kept, "pd.Series[bool] | np_ndarray_bool")  # type: ignore[assert-type]
         check(kept, pd.Series if isinstance(values, pd.Series) else np_ndarray_bool)
         return bool(result.any())
 
     def any_missing_arr(values: pd.Series | pd.Index | np_ndarray) -> bool:
         result = pd.isna(values)
-        assert_type(result, "pd.Series[bool] | np_ndarray_bool")
+        assert_type(result, "pd.Series[bool] | np_ndarray_bool")  # type: ignore[assert-type]
         return bool(result.any())
 
     assert any_missing(pd.Series([1.0, np.nan]))
