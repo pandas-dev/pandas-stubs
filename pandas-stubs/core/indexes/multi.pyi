@@ -10,6 +10,7 @@ from typing import (
     Literal,
     Never,
     Self,
+    final,
     overload,
 )
 
@@ -50,6 +51,16 @@ class MultiIndex(Index):
     @override
     def all(
         self, axis: None = None, out: None = None, keepdims: Literal[False] = False
+    ) -> Never: ...
+    @final  # type: ignore[misc]
+    @override
+    def isna(  # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[override-of-final-method]
+        self,
+    ) -> Never: ...
+    @final  # type: ignore[misc]
+    @override
+    def notna(  # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[override-of-final-method]
+        self,
     ) -> Never: ...
     @override
     def to_list(self) -> list[tuple[Hashable, ...]]: ...
