@@ -4079,6 +4079,27 @@ def test_set_columns() -> None:
         df.columns = "abc"  # type: ignore[assignment] # pyright: ignore[reportAttributeAccessIssue] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-assignment]
 
 
+def test_columns_after_membership_check_in_loop() -> None:
+    # GH 1560
+    df = pd.DataFrame({"a": [1]})
+    df.columns = [col.upper() for col in df.columns]
+    check(assert_type(df.columns, "pd.Index[str]"), pd.Index, str)
+
+    for name in ("ID", "KEY"):
+        if name in df.columns:
+            raise ValueError(name)
+
+    # TODO: Remove the ignore once Pyright includes microsoft/pyright#11605.
+    check(
+        assert_type(
+            df.columns,  # pyright: ignore[reportAssertTypeFailure]
+            "pd.Index[str]",
+        ),
+        pd.Index,
+        str,
+    )
+
+
 def test_frame_index_numpy() -> None:
     # GH 80
     i = np.array([1.0, 2.0])
