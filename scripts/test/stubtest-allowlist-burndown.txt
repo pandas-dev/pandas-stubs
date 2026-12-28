@@ -182,10 +182,6 @@ pandas.core.frame.DataFrame.at_time
 pandas.core.frame.DataFrame.between_time
 pandas.core.frame.DataFrame.bfill
 pandas.core.frame.DataFrame.boxplot
-pandas.core.frame.DataFrame.cummax
-pandas.core.frame.DataFrame.cummin
-pandas.core.frame.DataFrame.cumprod
-pandas.core.frame.DataFrame.cumsum
 pandas.core.frame.DataFrame.drop
 pandas.core.frame.DataFrame.drop_duplicates
 pandas.core.frame.DataFrame.dropna
@@ -321,7 +317,6 @@ pandas.core.series.Series.infer_objects
 pandas.core.series.Series.interpolate
 pandas.core.series.Series.map
 pandas.core.series.Series.mask
-pandas.core.series.Series.prod
 pandas.core.series.Series.reindex
 pandas.core.series.Series.reindex_like
 pandas.core.series.Series.rename
@@ -329,7 +324,6 @@ pandas.core.series.Series.rename_axis
 pandas.core.series.Series.repeat
 pandas.core.series.Series.reset_index
 pandas.core.series.Series.rolling
-pandas.core.series.Series.sem
 pandas.core.series.Series.set_axis
 pandas.core.series.Series.sort_index
 pandas.core.series.Series.sort_values

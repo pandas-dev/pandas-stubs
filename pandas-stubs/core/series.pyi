@@ -5107,7 +5107,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def prod(
         self,
         *,
-        axis: AxisIndex | None = 0,
+        axis: AxisIndex | None = None,
         skipna: _bool | None = True,
         numeric_only: _bool = False,
         min_count: int = 0,
@@ -5164,7 +5164,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def sem(
         self,
         *,
-        axis: AxisIndex | None = 0,
+        axis: AxisIndex | None = None,
         skipna: _bool | None = True,
         ddof: int = 1,
         numeric_only: _bool = False,
