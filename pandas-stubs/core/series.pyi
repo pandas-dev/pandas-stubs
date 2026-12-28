@@ -4882,6 +4882,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> Scalar: ...
     def kurtosis(
         self,
+        *,
         axis: AxisIndex | None = 0,
         skipna: _bool = True,
         numeric_only: _bool = False,
@@ -5121,6 +5122,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> Scalar: ...
     def product(
         self,
+        *,
         axis: AxisIndex | None = 0,
         skipna: _bool | None = True,
         numeric_only: _bool = False,
