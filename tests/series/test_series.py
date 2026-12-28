@@ -271,8 +271,63 @@ def test_types_nlargest_nsmallest() -> None:
 def test_types_filter() -> None:
     s = pd.Series(data=[1, 2, 3, 4], index=["cow", "coal", "coalesce", ""])
     check(assert_type(s.filter(items=["cow"]), "pd.Series[int]"), pd.Series, np.integer)
+    check(assert_type(s.filter(["cow"]), "pd.Series[int]"), pd.Series, np.integer)
+    check(assert_type(s.filter(items=s.index), "pd.Series[int]"), pd.Series, np.integer)
     check(assert_type(s.filter(regex="co.*"), "pd.Series[int]"), pd.Series, np.integer)
     check(assert_type(s.filter(like="al"), "pd.Series[int]"), pd.Series, np.integer)
+    check(
+        assert_type(s.filter(lambda values: values > 2), "pd.Series[int]"),
+        pd.Series,
+        np.integer,
+    )
+    check(assert_type(s.filter(cond=s > 2), "pd.Series[int]"), pd.Series, np.integer)
+    bools = [True, False, True, False]
+    check(assert_type(s.filter(cond=bools), "pd.Series[int]"), pd.Series, np.integer)
+    check(
+        assert_type(s.filter(cond=np.array(bools)), "pd.Series[int]"),
+        pd.Series,
+        np.integer,
+    )
+    check(
+        assert_type(s.filter(cond=pd.Index(bools)), "pd.Series[int]"),
+        pd.Series,
+        np.integer,
+    )
+    mask = pd.array([True, None, True, False], dtype="boolean")
+    check(
+        assert_type(s.filter(cond=mask, na=True), "pd.Series[int]"),
+        pd.Series,
+        np.integer,
+    )
+    check(
+        assert_type(s.filter(cond=[True, None, True, False]), "pd.Series[int]"),
+        pd.Series,
+        np.integer,
+    )
+    arrow_mask = pd.array([True, None, True, False], dtype="bool[pyarrow]")
+    check(
+        assert_type(s.filter(cond=arrow_mask), "pd.Series[int]"), pd.Series, np.integer
+    )
+    check(
+        assert_type(s.filter(cond=lambda _: arrow_mask), "pd.Series[int]"),
+        pd.Series,
+        np.integer,
+    )
+    check(
+        assert_type(
+            s.filter(cond=lambda values: values > 2, na="raise"), "pd.Series[int]"
+        ),
+        pd.Series,
+        np.integer,
+    )
+    if TYPE_CHECKING_INVALID_USAGE:
+        s.filter(pd.col("a") > 1)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        s.filter(cond=(True, False, True, False))  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        s.filter(cond=pd.col("a") > 1)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        s.filter("cow")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        s.filter(items="cow")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        s.filter([["cow"]])  # type: ignore[type-var] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        s.filter(items=[["cow"]])  # type: ignore[type-var] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
 
 def test_types_setting() -> None:
