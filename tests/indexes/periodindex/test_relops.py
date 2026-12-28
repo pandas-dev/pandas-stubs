@@ -24,15 +24,19 @@ def test_relops_pd_scalar(left: pd.PeriodIndex) -> None:
     """Test pd.PeriodIndex <comparison> pd.Period"""
     period = pd.Period("2020-01", freq="M")
 
-    check(assert_type(left < period, np_1darray_bool), np_1darray_bool)
-    check(assert_type(left <= period, np_1darray_bool), np_1darray_bool)
-    check(assert_type(left > period, np_1darray_bool), np_1darray_bool)
-    check(assert_type(left >= period, np_1darray_bool), np_1darray_bool)
+    left_lt = check(assert_type(left < period, np_1darray_bool), np_1darray_bool)
+    left_le = check(assert_type(left <= period, np_1darray_bool), np_1darray_bool)
+    left_gt = check(assert_type(left > period, np_1darray_bool), np_1darray_bool)
+    left_ge = check(assert_type(left >= period, np_1darray_bool), np_1darray_bool)
+    assert (left_gt != left_le).all()
+    assert (left_lt != left_ge).all()
 
-    check(assert_type(period < left, np_1darray_bool), np_1darray_bool)
-    check(assert_type(period <= left, np_1darray_bool), np_1darray_bool)
-    check(assert_type(period > left, np_1darray_bool), np_1darray_bool)
-    check(assert_type(period >= left, np_1darray_bool), np_1darray_bool)
+    period_lt = check(assert_type(period < left, np_1darray_bool), np_1darray_bool)
+    period_le = check(assert_type(period <= left, np_1darray_bool), np_1darray_bool)
+    period_gt = check(assert_type(period > left, np_1darray_bool), np_1darray_bool)
+    period_ge = check(assert_type(period >= left, np_1darray_bool), np_1darray_bool)
+    assert (period_gt != period_le).all()
+    assert (period_lt != period_ge).all()
 
 
 def test_relops_pd_index(left: pd.PeriodIndex) -> None:
@@ -43,11 +47,6 @@ def test_relops_pd_index(left: pd.PeriodIndex) -> None:
     check(assert_type(left <= other, np_1darray_bool), np_1darray_bool)
     check(assert_type(left > other, np_1darray_bool), np_1darray_bool)
     check(assert_type(left >= other, np_1darray_bool), np_1darray_bool)
-
-    check(assert_type(other < left, np_1darray_bool), np_1darray_bool)
-    check(assert_type(other <= left, np_1darray_bool), np_1darray_bool)
-    check(assert_type(other > left, np_1darray_bool), np_1darray_bool)
-    check(assert_type(other >= left, np_1darray_bool), np_1darray_bool)
 
 
 def test_relops_invalid_py_scalar(left: pd.PeriodIndex) -> None:
@@ -121,19 +120,3 @@ def test_relops_invalid_pd_index(left: pd.PeriodIndex) -> None:
         _dti_le = timestamps <= left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
         _dti_gt = timestamps > left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
         _dti_ge = timestamps >= left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-
-
-def test_relops_invalid_pd_series(left: pd.PeriodIndex) -> None:
-    """Test invalid pd.PeriodIndex <comparison> pd.Series[pd.Timestamp]"""
-    timestamps = pd.Series(pd.date_range("2020-01-01", periods=2))
-
-    if TYPE_CHECKING_INVALID_USAGE:
-        _lt_sts = left < timestamps  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-        _le_sts = left <= timestamps  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-        _gt_sts = left > timestamps  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-        _ge_sts = left >= timestamps  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-
-        _sts_lt = timestamps < left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-        _sts_le = timestamps <= left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-        _sts_gt = timestamps > left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-        _sts_ge = timestamps >= left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]

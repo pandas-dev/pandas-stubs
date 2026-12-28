@@ -23,15 +23,27 @@ def test_relops_pd_scalar(left: pd.Series[pd.Period]) -> None:
     """Test pd.Series[pd.Period] <comparison> pd.Period"""
     period = pd.Period("2020-01", freq="M")
 
-    check(assert_type(left < period, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left <= period, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left > period, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left >= period, "pd.Series[bool]"), pd.Series, np.bool_)
+    left_lt = check(assert_type(left < period, "pd.Series[bool]"), pd.Series, np.bool_)
+    left_le = check(assert_type(left <= period, "pd.Series[bool]"), pd.Series, np.bool_)
+    left_gt = check(assert_type(left > period, "pd.Series[bool]"), pd.Series, np.bool_)
+    left_ge = check(assert_type(left >= period, "pd.Series[bool]"), pd.Series, np.bool_)
+    assert (left_gt != left_le).all()
+    assert (left_lt != left_ge).all()
 
-    check(assert_type(period < left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(period <= left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(period > left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(period >= left, "pd.Series[bool]"), pd.Series, np.bool_)
+    period_lt = check(
+        assert_type(period < left, "pd.Series[bool]"), pd.Series, np.bool_
+    )
+    period_le = check(
+        assert_type(period <= left, "pd.Series[bool]"), pd.Series, np.bool_
+    )
+    period_gt = check(
+        assert_type(period > left, "pd.Series[bool]"), pd.Series, np.bool_
+    )
+    period_ge = check(
+        assert_type(period >= left, "pd.Series[bool]"), pd.Series, np.bool_
+    )
+    assert (period_gt != period_le).all()
+    assert (period_lt != period_ge).all()
 
     check(assert_type(left.lt(period), "pd.Series[bool]"), pd.Series, np.bool_)
     check(assert_type(left.le(period), "pd.Series[bool]"), pd.Series, np.bool_)
@@ -87,11 +99,6 @@ def test_relops_pd_series(left: pd.Series[pd.Period]) -> None:
     check(assert_type(left <= other, "pd.Series[bool]"), pd.Series, np.bool_)
     check(assert_type(left > other, "pd.Series[bool]"), pd.Series, np.bool_)
     check(assert_type(left >= other, "pd.Series[bool]"), pd.Series, np.bool_)
-
-    check(assert_type(other < left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(other <= left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(other > left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(other >= left, "pd.Series[bool]"), pd.Series, np.bool_)
 
     check(assert_type(left.lt(other), "pd.Series[bool]"), pd.Series, np.bool_)
     check(assert_type(left.le(other), "pd.Series[bool]"), pd.Series, np.bool_)
@@ -216,3 +223,30 @@ def test_relops_invalid_pd_series(left: pd.Series[pd.Period]) -> None:
         left.le(timestamps)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         left.gt(timestamps)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         left.ge(timestamps)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+
+        timestamps.lt(left)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        timestamps.le(left)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        timestamps.gt(left)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        timestamps.ge(left)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+
+
+def test_relops_invalid_pd_index_with_timestamp_series() -> None:
+    """Test invalid pd.PeriodIndex <comparison> pd.Series[pd.Timestamp]"""
+    periods = pd.period_range("2020-01", periods=2, freq="M")
+    timestamps = pd.Series(pd.date_range("2020-01-01", periods=2))
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        _lt_sts = periods < timestamps  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
+        _le_sts = periods <= timestamps  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
+        _gt_sts = periods > timestamps  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
+        _ge_sts = periods >= timestamps  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
+
+        _sts_lt = timestamps < periods  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
+        _sts_le = timestamps <= periods  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
+        _sts_gt = timestamps > periods  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
+        _sts_ge = timestamps >= periods  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
+
+        timestamps.lt(periods)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        timestamps.le(periods)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        timestamps.gt(periods)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        timestamps.ge(periods)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
