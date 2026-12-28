@@ -4714,8 +4714,25 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         *args: Any,
         **kwargs: Any,
     ) -> Series[S1]: ...
+    @overload
     def cumsum(
-        self,
+        self: Series[Never],
+        axis: AxisIndex | None = 0,
+        skipna: _bool = True,
+        *args: Any,
+        **kwargs: Any,
+    ) -> Series: ...
+    @overload
+    def cumsum(
+        self: Series[bool],
+        axis: AxisIndex | None = 0,
+        skipna: _bool = True,
+        *args: Any,
+        **kwargs: Any,
+    ) -> Series[int]: ...
+    @overload
+    def cumsum(
+        self: Iterable[SupportsSelfAdd[S1]],
         axis: AxisIndex | None = 0,
         skipna: _bool = True,
         *args: Any,
