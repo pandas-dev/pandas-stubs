@@ -33,10 +33,12 @@ from pandas.core.indexes.frozen import FrozenList
 import pytest
 
 from pandas._libs.tslibs.offsets import BaseOffset
+from pandas.errors import Pandas4Warning
 
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    pytest_warns_bounded,
 )
 from tests._typing import (
     np_1darray,
@@ -65,8 +67,13 @@ def test_index_unique() -> None:
 def test_index_duplicated() -> None:
     df = pd.DataFrame({"x": [1, 2, 3, 4]}, index=pd.Index([1, 2, 3, 2]))
     ind = df.index
-    duplicated = ind.duplicated("first")
-    check(assert_type(duplicated, np_1darray_bool), np_1darray_bool)
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        match="all arguments of Index.duplicated will be keyword-only",
+        lower="3.2.0",
+        upper="4.0.0",
+    ):
+        check(assert_type(ind.duplicated("first"), np_1darray_bool), np_1darray_bool)
 
 
 def test_index_any_all() -> None:
