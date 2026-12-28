@@ -394,6 +394,14 @@ def test_index_rename() -> None:
     check(assert_type(ind2, "pd.Index[int]"), pd.Index, np.integer)
 
 
+def test_multiindex_rename_names() -> None:
+    """Test that rename accepts one name per level of a MultiIndex."""
+    mi = pd.MultiIndex.from_arrays([[1, 2], [3, 4]], names=["a", "b"])
+    check(assert_type(mi.rename(["x", "y"]), pd.MultiIndex), pd.MultiIndex)
+    check(assert_type(mi.rename(("x", "y")), pd.MultiIndex), pd.MultiIndex)
+    assert mi.rename(["x", "y"]).names == ["x", "y"]
+
+
 def test_index_rename_inplace() -> None:
     """Test that index rename in-place does not return anything (None)."""
     ind = pd.Index([1, 2, 3], name="foo")
