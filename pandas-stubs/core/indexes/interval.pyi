@@ -22,7 +22,11 @@ from pandas._stubs_only import (
     OrderableT,
     OrderableTimesT,
 )
-from pandas.core.arrays.base import ExtensionArray
+from pandas.core.arrays.boolean import BooleanArray
+from pandas.core.arrays.datetimes import DatetimeArray
+from pandas.core.arrays.floating import FloatingArray
+from pandas.core.arrays.integer import IntegerArray
+from pandas.core.arrays.timedeltas import TimedeltaArray
 from pandas.core.base import T_INTERVAL_NP
 from pandas.core.indexes.extension import ExtensionIndex
 from typing_extensions import override
@@ -286,8 +290,18 @@ class IntervalIndex(ExtensionIndex[IntervalT, np.object_], IntervalMixin):
     @overload
     def contains(self, other: pd.Series) -> pd.Series[bool]: ...
     @overload
+    def contains(self, other: IntegerArray | FloatingArray) -> BooleanArray: ...
+    @overload
     def contains(
-        self, other: Scalar | ExtensionArray | Index | np_ndarray
+        self,
+        other: (
+            Scalar
+            | Sequence[Scalar]
+            | DatetimeArray
+            | TimedeltaArray
+            | Index
+            | np_ndarray
+        ),
     ) -> np_1darray_bool: ...
     def overlaps(self, other: Interval) -> np_1darray_bool: ...
     @property

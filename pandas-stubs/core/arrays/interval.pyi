@@ -8,6 +8,11 @@ from typing import (
 
 from pandas._stubs_only import OrderableT
 from pandas.core.arrays.base import ExtensionArray as ExtensionArray
+from pandas.core.arrays.boolean import BooleanArray
+from pandas.core.arrays.datetimes import DatetimeArray
+from pandas.core.arrays.floating import FloatingArray
+from pandas.core.arrays.integer import IntegerArray
+from pandas.core.arrays.timedeltas import TimedeltaArray
 from pandas.core.indexes.base import Index
 from pandas.core.series import Series
 import pyarrow as pa
@@ -137,8 +142,18 @@ class IntervalArray(IntervalMixin, ExtensionArray):
     @overload
     def contains(self, other: Series) -> Series[bool]: ...
     @overload
+    def contains(self, other: IntegerArray | FloatingArray) -> BooleanArray: ...
+    @overload
     def contains(
-        self, other: Scalar | ExtensionArray | Index | np_ndarray
+        self,
+        other: (
+            Scalar
+            | Sequence[Scalar]
+            | DatetimeArray
+            | TimedeltaArray
+            | Index
+            | np_ndarray
+        ),
     ) -> np_1darray_bool: ...
     def overlaps(self, other: Interval) -> np_1darray_bool: ...
     @property

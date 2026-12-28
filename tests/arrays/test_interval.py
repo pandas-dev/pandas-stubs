@@ -9,7 +9,10 @@ from pandas import (
     Interval,
     Series,
 )
-from pandas.core.arrays import IntervalArray
+from pandas.core.arrays import (
+    BooleanArray,
+    IntervalArray,
+)
 
 from pandas.core.dtypes.dtypes import IntervalDtype
 
@@ -324,6 +327,22 @@ def test_contains_scalar() -> None:
     arr = IntervalArray.from_breaks([0, 1, 2, 3])
     result = arr.contains(0.5)
     check(assert_type(result, np_1darray_bool), np_1darray_bool)
+
+
+def test_contains_sequence() -> None:
+    """Test contains method with list and tuple for IntervalArray."""
+    arr = IntervalArray.from_breaks([0, 1, 2, 3])
+    check(assert_type(arr.contains([1, 2, 3]), np_1darray_bool), np_1darray_bool)
+    check(assert_type(arr.contains((0.5, 1.5, 2.5)), np_1darray_bool), np_1darray_bool)
+
+
+def test_contains_extension_array() -> None:
+    """Test contains method with extension arrays for IntervalArray."""
+    arr = IntervalArray.from_breaks([0, 1, 2, 3])
+    check(assert_type(arr.contains(pd.array([1, 2, 3])), BooleanArray), BooleanArray)
+    check(
+        assert_type(arr.contains(pd.array([0.5, 1.5, 2.5])), BooleanArray), BooleanArray
+    )
 
 
 def test_contains_index() -> None:
