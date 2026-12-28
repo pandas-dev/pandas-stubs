@@ -1440,7 +1440,9 @@ def test_cut() -> None:
 
     arr_1d_int = np.arange(4)
     arr_1d_float = np.arange(4, dtype=np.float64)
-    check(assert_type(pd.cut(np.array([True, False]), 2), pd.Categorical), pd.Categorical)
+    check(
+        assert_type(pd.cut(np.array([True, False]), 2), pd.Categorical), pd.Categorical
+    )
     check(assert_type(pd.cut(arr_1d_int, 2), pd.Categorical), pd.Categorical)
     check(assert_type(pd.cut(arr_1d_float, 2), pd.Categorical), pd.Categorical)
     if TYPE_CHECKING_INVALID_USAGE:
