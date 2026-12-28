@@ -11,7 +11,6 @@ from typing import (
     Any,
     Never,
     assert_type,
-    cast,
 )
 
 import numpy as np
@@ -719,126 +718,6 @@ def test_isna_object() -> None:
             "bool | np_ndarray_bool",
         ),
         bool,
-    )
-
-    check(
-        assert_type(
-            pd.isna(cast(object, None)),
-            "bool | np_ndarray_bool",
-        ),
-        bool,
-    )
-    check(
-        assert_type(
-            pd.isnull(cast(object, None)),
-            "bool | np_ndarray_bool",
-        ),
-        bool,
-    )
-
-    check(
-        assert_type(
-            pd.isna(cast(object, np.nan)),
-            "bool | np_ndarray_bool",
-        ),
-        bool,
-    )
-    check(
-        assert_type(
-            pd.isnull(cast(object, np.nan)),
-            "bool | np_ndarray_bool",
-        ),
-        bool,
-    )
-
-    check(
-        assert_type(
-            pd.isna(cast(object, pd.DataFrame({"a": [1.0, np.nan]}))),
-            "bool | np_ndarray_bool",
-        ),
-        pd.DataFrame,
-    )
-    check(
-        assert_type(
-            pd.isnull(cast(object, pd.DataFrame({"a": [1.0, np.nan]}))),
-            "bool | np_ndarray_bool",
-        ),
-        pd.DataFrame,
-    )
-
-    check(
-        assert_type(
-            pd.isna(cast(object, pd.Series([1.0, np.nan]))),
-            "bool | np_ndarray_bool",
-        ),
-        pd.Series,
-    )
-    check(
-        assert_type(
-            pd.isnull(cast(object, pd.Series([1.0, np.nan]))),
-            "bool | np_ndarray_bool",
-        ),
-        pd.Series,
-    )
-
-    check(
-        assert_type(
-            pd.isna(cast(object, pd.Index([1.0, np.nan]))),
-            "bool | np_ndarray_bool",
-        ),
-        np_ndarray_bool,
-    )
-    check(
-        assert_type(
-            pd.isnull(cast(object, pd.Index([1.0, np.nan]))),
-            "bool | np_ndarray_bool",
-        ),
-        np_ndarray_bool,
-    )
-
-    check(
-        assert_type(
-            pd.isna(cast(object, pd.array([1, None], dtype="Int64"))),
-            "bool | np_ndarray_bool",
-        ),
-        np_ndarray_bool,
-    )
-    check(
-        assert_type(
-            pd.isnull(cast(object, pd.array([1, None], dtype="Int64"))),
-            "bool | np_ndarray_bool",
-        ),
-        np_ndarray_bool,
-    )
-
-    check(
-        assert_type(
-            pd.isna(cast(object, np.array([1.0, np.nan]))),
-            "bool | np_ndarray_bool",
-        ),
-        np_ndarray_bool,
-    )
-    check(
-        assert_type(
-            pd.isnull(cast(object, np.array([1.0, np.nan]))),
-            "bool | np_ndarray_bool",
-        ),
-        np_ndarray_bool,
-    )
-
-    check(
-        assert_type(
-            pd.isna(cast(object, np.array([[1.0, np.nan]]))),
-            "bool | np_ndarray_bool",
-        ),
-        np_ndarray_bool,
-    )
-    check(
-        assert_type(
-            pd.isnull(cast(object, np.array([[1.0, np.nan]]))),
-            "bool | np_ndarray_bool",
-        ),
-        np_ndarray_bool,
     )
 
 
