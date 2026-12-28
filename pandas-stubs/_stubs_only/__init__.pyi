@@ -23,6 +23,8 @@ from typing import (
 
 import numpy as np
 from pandas.core.arrays import ExtensionArray
+from pandas.core.arrays.arrow import ArrowExtensionArray
+from pandas.core.arrays.boolean import BooleanArray
 from pandas.core.arrays.datetimes import DatetimeArray
 from pandas.core.arrays.floating import FloatingArray
 from pandas.core.arrays.integer import IntegerArray
@@ -40,8 +42,11 @@ from pandas._libs.tslibs.timedeltas import Timedelta
 from pandas._libs.tslibs.timestamps import Timestamp
 from pandas._typing import (
     S2,
+    HashableT,
     Just,
     Label,
+    ListLikeHashable,
+    MaskType,
     ScalarT,
     ShapeT,
     np_ndarray,
@@ -55,6 +60,11 @@ from pandas._typing import (
 
 T_co = TypeVar("T_co", covariant=True)
 T_contra = TypeVar("T_contra", contravariant=True)
+
+BooleanMask: TypeAlias = (
+    MaskType | list[bool | None] | Index[bool] | BooleanArray | ArrowExtensionArray
+)
+LabelListLike: TypeAlias = ListLikeHashable[HashableT] | Index | Series | ExtensionArray
 
 PivotAggCallable: TypeAlias = Callable[[Series], ScalarT]
 PivotAggFunc: TypeAlias = (

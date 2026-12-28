@@ -60,7 +60,9 @@ from pandas import (
 from pandas._stubs_only import (
     ArrayIndexSeriesTimedeltaNoSeq,
     ArrayIndexTimedeltaNoSeq,
+    BooleanMask,
     ElementOpsMixin,
+    LabelListLike,
     NumpyComplexScalar,
     OrderableT,
     ScalarArrayIndexComplex,
@@ -94,7 +96,6 @@ from pandas.core.api import (
 )
 from pandas.core.arrays.arrow.accessors import ListDescriptor
 from pandas.core.arrays.base import ExtensionArray
-from pandas.core.arrays.boolean import BooleanDtype
 from pandas.core.arrays.categorical import (
     Categorical,
     CategoricalAccessor,
@@ -185,6 +186,7 @@ from pandas._typing import (
     Frequency,
     GenericT,
     GroupByObjectNonScalar,
+    HashableT,
     HashableT1,
     IgnoreRaise,
     IndexingInt,
@@ -1145,10 +1147,6 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def diff(self: Series[int], periods: int = ...) -> Series[float]: ...
     @overload
-    def diff(
-        self: Series[BooleanDtype], periods: int = ...
-    ) -> Series[BooleanDtype]: ...
-    @overload
     def diff(self: Series[Interval], periods: int = ...) -> Never: ...
     @overload
     def diff(self: Iterable[SupportsSelfSub[S2]], periods: int = ...) -> Series[S2]: ...
@@ -1633,6 +1631,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self,
         verbose: bool | None = ...,
         buf: WriteBuffer[_str] | None = ...,
+        max_cols: None = None,
         memory_usage: bool | Literal["deep"] | None = ...,
         show_counts: bool | None = ...,
     ) -> None: ...
@@ -1734,10 +1733,15 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> Series[S1]: ...
     def filter(
         self,
-        items: ListLike | None = None,
+        arg: LabelListLike[HashableT] | Callable[[Self], BooleanMask] | None = None,
+        /,
         like: _str | None = None,
         regex: _str | None = None,
         axis: AxisIndex | None = None,
+        *,
+        items: LabelListLike[HashableT] | None = None,
+        cond: BooleanMask | Callable[[Self], BooleanMask] | None = None,
+        na: Literal["raise"] | bool = False,
     ) -> Series[S1]: ...
     @final
     def head(self, n: int = 5) -> Self: ...

@@ -18,9 +18,9 @@ class BaseIndexer:
     ) -> None: ...
     def get_window_bounds(
         self,
-        num_values: int,
-        min_periods: int | None,
-        center: bool | None,
+        num_values: int = 0,
+        min_periods: int | None = None,
+        center: bool | None = None,
         closed: str | None = None,
         step: int | None = None,
     ) -> tuple[np_1darray_intp, np_1darray_intp]: ...
