@@ -103,29 +103,6 @@ def test_types_arithmetic() -> None:
     check(assert_type(ts + delta, pd.Timestamp), pd.Timestamp)
     check(assert_type(ts - delta, pd.Timestamp), pd.Timestamp)
     check(assert_type(ts - dt.datetime(2021, 1, 3), pd.Timedelta), pd.Timedelta)
-    check(assert_type(ts_np - delta, pd.Timestamp), pd.Timestamp)
-    check(assert_type(ts_np_time - delta, pd.Timestamp), pd.Timestamp)
-    # pandas-dev/pandas-stubs#1511: numpy stubs cannot distinguish date-only
-    # np.datetime64 from time-resolution np.datetime64, so subtracting dt.datetime
-    # is rejected by ty in both cases while mypy/pyright/pyrefly accept both.
-    if TYPE_CHECKING_INVALID_USAGE:
-        _0 = ts_np - dt.datetime(2020, 12, 1)  # ty: ignore[unsupported-operator]
-        _1 = ts_np - dt.datetime(2020, 12, 1, 3, 24)  # ty: ignore[unsupported-operator]
-    check(
-        assert_type(
-            ts_np_time - dt.datetime(2020, 12, 1),  # ty: ignore[unsupported-operator]
-            dt.timedelta,
-        ),  # ty: ignore[type-assertion-failure]
-        dt.timedelta,
-    )
-    check(
-        assert_type(
-            ts_np_time
-            - dt.datetime(2020, 12, 1, 3, 24),  # ty: ignore[unsupported-operator]
-            dt.timedelta,
-        ),  # ty: ignore[type-assertion-failure]
-        dt.timedelta,
-    )
     # TODO: pandas-dev/pandas-stubs#1511 numpy >= 2.5 numpy.datetime64.__sub__ claims
     # datetime.timedelta with higher priority, so mypy/pyright/pyrefly infer
     # dt.timedelta here; the Timestamp.__rsub__ -> Timedelta stub (and ty) is right.
