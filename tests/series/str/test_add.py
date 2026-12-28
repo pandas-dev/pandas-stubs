@@ -182,6 +182,9 @@ def test_add_fill_value() -> None:
     check(assert_type(s.radd(other, fill_value=pd.NA), "pd.Series[str]"), pd.Series)
     check(assert_type(s.radd(other, fill_value=None), "pd.Series[str]"), pd.Series)
 
+    check(assert_type(s.add(other, fill_value=np.nan), "pd.Series[str]"), pd.Series)
+    check(assert_type(s.add("z", fill_value="x"), "pd.Series[str]"), pd.Series, str)
+    check(assert_type(s.radd("z", fill_value="x"), "pd.Series[str]"), pd.Series, str)
+
     if TYPE_CHECKING_INVALID_USAGE:
-        s.add(other, fill_value=1)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-        s.radd(other, fill_value=1.5)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
+        s.add(other, fill_value=b"a")  # type: ignore[call-overload] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]

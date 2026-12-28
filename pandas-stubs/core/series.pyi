@@ -2264,7 +2264,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Supports_ProtoAdd[S2_contra, S2],
         other: S2_contra | Sequence[S2_contra],
         level: Level | None = None,
-        fill_value: float | None = None,
+        fill_value: S2_contra | float | NAType | None = None,
         axis: int = 0,
     ) -> Series[S2]: ...
     @overload
@@ -2272,7 +2272,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Series[S2_contra],
         other: SupportsRAdd[S2_contra, S2] | Sequence[SupportsRAdd[S2_contra, S2]],
         level: Level | None = None,
-        fill_value: float | None = None,
+        fill_value: S2_contra | float | NAType | None = None,
         axis: int = 0,
     ) -> Series[S2]: ...
     @overload
@@ -2327,7 +2327,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Series[_str],
         other: np_ndarray_str | Index[_str] | Series[_str],
         level: Level | None = None,
-        fill_value: _str | NAType | None = None,
+        fill_value: _str | float | NAType | None = None,
         axis: int = 0,
     ) -> Series[_str]: ...
     @overload
@@ -2570,7 +2570,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Series[_str],
         other: np_ndarray_str | Index[_str] | Series[_str],
         level: Level | None = None,
-        fill_value: _str | NAType | None = None,
+        fill_value: _str | float | NAType | None = None,
         axis: int = 0,
     ) -> Series[_str]: ...
     @overload
@@ -2578,7 +2578,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Supports_ProtoRAdd[S2_contra, S2],
         other: S2_contra | Sequence[S2_contra],
         level: Level | None = None,
-        fill_value: float | None = None,
+        fill_value: S2_contra | float | NAType | None = None,
         axis: int = 0,
     ) -> Series[S2]: ...
     @overload
@@ -2586,7 +2586,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Series[S2_contra],
         other: SupportsAdd[S2_contra, S2] | Sequence[SupportsAdd[S2_contra, S2]],
         level: Level | None = None,
-        fill_value: float | None = None,
+        fill_value: S2_contra | float | NAType | None = None,
         axis: int = 0,
     ) -> Series[S2]: ...
     # ignore needed for mypy as we want different results based on the arguments
@@ -4728,7 +4728,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self,
         other: Scalar | Series[S1],
         level: Level | None = ...,
-        fill_value: S1 | NAType | None = None,
+        fill_value: S1 | float | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @final
@@ -4763,7 +4763,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Iterable[SupportsDunderGE[S1]],
         other: S1 | Sequence[S1] | Index[S1] | Series[S1],
         level: Level | None = ...,
-        fill_value: S1 | NAType | None = None,
+        fill_value: S1 | float | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @overload
@@ -4771,7 +4771,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Series[_str],
         other: np_ndarray_str,
         level: Level | None = ...,
-        fill_value: _str | NAType | None = None,
+        fill_value: _str | float | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @overload
@@ -4779,7 +4779,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Series[bytes],
         other: np_ndarray[tuple[Any, ...], np.bytes_],
         level: Level | None = ...,
-        fill_value: float | None = None,
+        fill_value: bytes | float | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @overload
@@ -4787,7 +4787,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Iterable[datetime],
         other: datetime | Sequence[datetime],
         level: Level | None = ...,
-        fill_value: float | None = None,
+        fill_value: datetime | float | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @overload
@@ -4795,7 +4795,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Iterable[timedelta],
         other: timedelta | Sequence[timedelta],
         level: Level | None = ...,
-        fill_value: float | None = None,
+        fill_value: timedelta | float | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @overload
@@ -4803,7 +4803,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Iterable[SupportsDunderGE[GenericT]],
         other: GenericT | Sequence[GenericT] | np_ndarray[tuple[Any, ...], GenericT],
         level: Level | None = ...,
-        fill_value: float | None = None,
+        fill_value: Scalar | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @overload
@@ -4819,7 +4819,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Iterable[SupportsDunderGT[S1]],
         other: S1 | Sequence[S1] | Index[S1] | Series[S1],
         level: Level | None = ...,
-        fill_value: S1 | NAType | None = None,
+        fill_value: S1 | float | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @overload
@@ -4827,7 +4827,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Series[_str],
         other: np_ndarray_str,
         level: Level | None = ...,
-        fill_value: _str | NAType | None = None,
+        fill_value: _str | float | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @overload
@@ -4835,7 +4835,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Series[bytes],
         other: np_ndarray[tuple[Any, ...], np.bytes_],
         level: Level | None = ...,
-        fill_value: float | None = None,
+        fill_value: bytes | float | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @overload
@@ -4843,7 +4843,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Iterable[datetime],
         other: datetime | Sequence[datetime],
         level: Level | None = ...,
-        fill_value: float | None = None,
+        fill_value: datetime | float | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @overload
@@ -4851,7 +4851,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Iterable[timedelta],
         other: timedelta | Sequence[timedelta],
         level: Level | None = ...,
-        fill_value: float | None = None,
+        fill_value: timedelta | float | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @overload
@@ -4859,7 +4859,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Iterable[SupportsDunderGT[GenericT]],
         other: GenericT | Sequence[GenericT] | np_ndarray[tuple[Any, ...], GenericT],
         level: Level | None = ...,
-        fill_value: float | None = None,
+        fill_value: Scalar | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @final
@@ -4893,7 +4893,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Iterable[SupportsDunderLE[S1]],
         other: S1 | Sequence[S1] | Index[S1] | Series[S1],
         level: Level | None = ...,
-        fill_value: S1 | NAType | None = None,
+        fill_value: S1 | float | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @overload
@@ -4901,7 +4901,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Series[_str],
         other: np_ndarray_str,
         level: Level | None = ...,
-        fill_value: _str | NAType | None = None,
+        fill_value: _str | float | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @overload
@@ -4909,7 +4909,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Series[bytes],
         other: np_ndarray[tuple[Any, ...], np.bytes_],
         level: Level | None = ...,
-        fill_value: float | None = None,
+        fill_value: bytes | float | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @overload
@@ -4917,7 +4917,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Iterable[datetime],
         other: datetime | Sequence[datetime],
         level: Level | None = ...,
-        fill_value: float | None = None,
+        fill_value: datetime | float | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @overload
@@ -4925,7 +4925,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Iterable[timedelta],
         other: timedelta | Sequence[timedelta],
         level: Level | None = ...,
-        fill_value: float | None = None,
+        fill_value: timedelta | float | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @overload
@@ -4933,7 +4933,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Iterable[SupportsDunderLE[GenericT]],
         other: GenericT | Sequence[GenericT] | np_ndarray[tuple[Any, ...], GenericT],
         level: Level | None = ...,
-        fill_value: float | None = None,
+        fill_value: Scalar | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @overload
@@ -4949,7 +4949,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Iterable[SupportsDunderLT[S1]],
         other: S1 | Sequence[S1] | Index[S1] | Series[S1],
         level: Level | None = ...,
-        fill_value: S1 | NAType | None = None,
+        fill_value: S1 | float | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @overload
@@ -4957,7 +4957,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Series[_str],
         other: np_ndarray_str,
         level: Level | None = ...,
-        fill_value: _str | NAType | None = None,
+        fill_value: _str | float | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @overload
@@ -4965,7 +4965,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Series[bytes],
         other: np_ndarray[tuple[Any, ...], np.bytes_],
         level: Level | None = ...,
-        fill_value: float | None = None,
+        fill_value: bytes | float | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @overload
@@ -4973,7 +4973,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Iterable[datetime],
         other: datetime | Sequence[datetime],
         level: Level | None = ...,
-        fill_value: float | None = None,
+        fill_value: datetime | float | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @overload
@@ -4981,7 +4981,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Iterable[timedelta],
         other: timedelta | Sequence[timedelta],
         level: Level | None = ...,
-        fill_value: float | None = None,
+        fill_value: timedelta | float | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @overload
@@ -4989,7 +4989,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Iterable[SupportsDunderLT[GenericT]],
         other: GenericT | Sequence[GenericT] | np_ndarray[tuple[Any, ...], GenericT],
         level: Level | None = ...,
-        fill_value: float | None = None,
+        fill_value: Scalar | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     @override
@@ -5093,7 +5093,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self,
         other: Scalar | Series[S1],
         level: Level | None = ...,
-        fill_value: S1 | NAType | None = None,
+        fill_value: S1 | float | NAType | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
     def pow(
