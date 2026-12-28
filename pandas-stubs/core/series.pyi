@@ -96,7 +96,6 @@ from pandas.core.api import (
 )
 from pandas.core.arrays.arrow.accessors import ListDescriptor
 from pandas.core.arrays.base import ExtensionArray
-from pandas.core.arrays.boolean import BooleanDtype
 from pandas.core.arrays.categorical import (
     Categorical,
     CategoricalAccessor,
@@ -1147,10 +1146,6 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def diff(self: Series[_bool], periods: int = ...) -> Series: ...
     @overload
     def diff(self: Series[int], periods: int = ...) -> Series[float]: ...
-    @overload
-    def diff(
-        self: Series[BooleanDtype], periods: int = ...
-    ) -> Series[BooleanDtype]: ...
     @overload
     def diff(self: Series[Interval], periods: int = ...) -> Never: ...
     @overload
