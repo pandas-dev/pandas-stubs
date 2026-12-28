@@ -61,7 +61,6 @@ from tests import (
 )
 from tests._typing import (
     ExtScalarOrNA,
-    np_1darray,
     np_2darray,
     np_ndarray,
 )
@@ -1777,12 +1776,6 @@ def test_types_value_counts() -> None:
         pd.Series,
         float,
     )
-
-
-def test_types_unique() -> None:
-    # This is really more for of a Series test
-    s = pd.Series([1, 2])
-    check(assert_type(s.unique(), np_1darray), np_1darray, np.integer)
 
 
 def test_types_apply() -> None:

@@ -189,6 +189,7 @@ def test_mul_pd_index(left: "pd.Series[int]") -> None:
     if TYPE_CHECKING_INVALID_USAGE:
         _14 = s * left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
     check(assert_type(d * left, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check(assert_type(st * left, "pd.Series[str]"), pd.Series, str)
 
     check(assert_type(left.mul(b), "pd.Series[int]"), pd.Series, np.integer)
     check(assert_type(left.mul(i), "pd.Series[int]"), pd.Series, np.integer)
@@ -208,6 +209,7 @@ def test_mul_pd_index(left: "pd.Series[int]") -> None:
     if TYPE_CHECKING_INVALID_USAGE:
         left.rmul(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
     check(assert_type(left.rmul(d), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check(assert_type(left.rmul(st), "pd.Series[str]"), pd.Series, str)
 
 
 def test_mul_pd_series(left: "pd.Series[int]") -> None:
@@ -218,6 +220,7 @@ def test_mul_pd_series(left: "pd.Series[int]") -> None:
     c = pd.Series([1.1j, 2.2j, 4.1j])
     s = pd.Series([datetime(2025, 9, d) for d in (27, 28, 29)])
     d = pd.Series([timedelta(seconds=s + 1) for s in range(3)])
+    ss = pd.Series(["a", "b", "c"])
 
     check(assert_type(left * b, "pd.Series[int]"), pd.Series, np.integer)
     check(assert_type(left * i, "pd.Series[int]"), pd.Series, np.integer)
@@ -226,6 +229,7 @@ def test_mul_pd_series(left: "pd.Series[int]") -> None:
     if TYPE_CHECKING_INVALID_USAGE:
         _04 = left * s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
     check(assert_type(left * d, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check(assert_type(left * ss, "pd.Series[str]"), pd.Series, str)
 
     check(assert_type(b * left, "pd.Series[int]"), pd.Series, np.integer)
     check(assert_type(i * left, "pd.Series[int]"), pd.Series, np.integer)
@@ -234,6 +238,7 @@ def test_mul_pd_series(left: "pd.Series[int]") -> None:
     if TYPE_CHECKING_INVALID_USAGE:
         _14 = s * left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
     check(assert_type(d * left, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check(assert_type(ss * left, "pd.Series[str]"), pd.Series, str)
 
     check(assert_type(left.mul(b), "pd.Series[int]"), pd.Series, np.integer)
     check(assert_type(left.mul(i), "pd.Series[int]"), pd.Series, np.integer)
@@ -242,6 +247,7 @@ def test_mul_pd_series(left: "pd.Series[int]") -> None:
     if TYPE_CHECKING_INVALID_USAGE:
         left.mul(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
     check(assert_type(left.mul(d), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check(assert_type(left.mul(ss), "pd.Series[str]"), pd.Series, str)
 
     check(assert_type(left.rmul(b), "pd.Series[int]"), pd.Series, np.integer)
     check(assert_type(left.rmul(i), "pd.Series[int]"), pd.Series, np.integer)
@@ -252,3 +258,4 @@ def test_mul_pd_series(left: "pd.Series[int]") -> None:
     if TYPE_CHECKING_INVALID_USAGE:
         left.rmul(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
     check(assert_type(left.rmul(d), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check(assert_type(left.rmul(ss), "pd.Series[str]"), pd.Series, str)

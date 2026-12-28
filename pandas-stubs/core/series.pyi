@@ -3409,6 +3409,8 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         /,
     ) -> Series[complex]: ...
     @overload
+    def __rmul__(self: Series[int], other: Index[_str], /) -> Series[_str]: ...
+    @overload
     def __rmul__(
         self: Supports_ProtoRMul[T_contra, S2], other: T_contra | Sequence[T_contra], /
     ) -> Series[S2]: ...
@@ -3540,6 +3542,14 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         fill_value: float | None = None,
         axis: int = 0,
     ) -> Series[complex]: ...
+    @overload
+    def rmul(
+        self: Series[int],
+        other: Index[_str] | Series[_str],
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[_str]: ...
     @override
     def __mod__(self, other: float | ListLike | Series[S1], /) -> Series[S1]: ...
     @override

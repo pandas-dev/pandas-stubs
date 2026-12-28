@@ -241,7 +241,6 @@ def test_mul_pd_series(left: "pd.Series[str]") -> None:
     if TYPE_CHECKING_INVALID_USAGE:
         left.mul(b)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
     check(assert_type(left.mul(i), "pd.Series[str]"), pd.Series, str)
-    check(assert_type(i.mul(left), "pd.Series[str]"), pd.Series, str)
     if TYPE_CHECKING_INVALID_USAGE:
         left.mul(f)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
         left.mul(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
