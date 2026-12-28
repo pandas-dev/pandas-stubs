@@ -1633,6 +1633,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self,
         verbose: bool | None = ...,
         buf: WriteBuffer[_str] | None = ...,
+        max_cols: None = None,
         memory_usage: bool | Literal["deep"] | None = ...,
         show_counts: bool | None = ...,
     ) -> None: ...
