@@ -326,7 +326,6 @@ pandas.core.series.Series.reindex
 pandas.core.series.Series.reindex_like
 pandas.core.series.Series.rename
 pandas.core.series.Series.rename_axis
-pandas.core.series.Series.repeat
 pandas.core.series.Series.reset_index
 pandas.core.series.Series.rolling
 pandas.core.series.Series.sem
