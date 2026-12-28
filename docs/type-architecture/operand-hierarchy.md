@@ -131,11 +131,9 @@ checker does not register offsets yet, so it enforces none of this.
 
 ## Matrix multiplication
 
-`Series.__matmul__(DataFrame)` returns a `Series`, and pandas supports the expression at
-runtime; `tests/series/test_series.py::test_types_dot` exercises the forward operation.
-`DataFrame` is the higher tier, so the overload is a cross-tier declaration recorded in the
-exception list. The way out is a `DataFrame.__rmatmul__(Series)` overload, which becomes
-reachable only once `Series.__matmul__(DataFrame)` is gone.
+`Series @ DataFrame` returns a `Series`. `DataFrame` is the higher tier, so the operation is
+declared as a `DataFrame.__rmatmul__(Series)` overload and `Series.__matmul__` has no
+`DataFrame` overload; `tests/series/test_series.py::test_types_dot` exercises the expression.
 
 ## Limits
 
