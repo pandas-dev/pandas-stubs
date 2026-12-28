@@ -208,7 +208,7 @@ class MultiIndex(Index):
     def get_loc_level(
         self,
         key: Label | Sequence[Label],
-        level: Level | Sequence[Level] | None = None,
+        level: Level | Sequence[Level] = 0,
         drop_level: bool = True,
     ) -> tuple[int | slice | np_1darray_bool, Index]: ...
     def get_locs(self, seq: Level | Sequence[Level]) -> np_1darray_intp: ...

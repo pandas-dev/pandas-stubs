@@ -13,6 +13,7 @@ from pandas.core.indexes.accessors import (
     PeriodProperties,
     TimedeltaProperties,
 )
+import pyarrow as pa
 
 from pandas.errors import Pandas4Warning
 
@@ -264,6 +265,18 @@ def test_series_dt_any_freq() -> None:
     ):
         check(assert_type(df["td"].dt.freq, Any), str)
     check(assert_type(df["p"].dt.freq, Any), pd.offsets.BaseOffset)
+
+
+def test_property_list() -> None:
+    series = pd.Series([[1, 2, 3], [4, 5]], dtype=pd.ArrowDtype(pa.list_(pa.int64())))
+    check(assert_type(series.list.len(), "pd.Series[int]"), pd.Series, int)
+    check(assert_type(series.list.flatten(), pd.Series), pd.Series)
+    check(assert_type(series.list[0], pd.Series), pd.Series)
+    check(assert_type(series.list[1:], pd.Series), pd.Series)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        for _ in series.list:  # type: ignore[attr-defined,func-returns-value,unused-ignore] # pyright: ignore[reportGeneralTypeIssues,reportUnknownVariableType] # ty: ignore[not-iterable]
+            pass
 
 
 def test_property_array() -> None:

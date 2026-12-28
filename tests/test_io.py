@@ -370,6 +370,7 @@ def test_sas_xport() -> None:
         pass
 
 
+@pytest.mark.filterwarnings("ignore:serializing objects with pickle:Warning")
 def test_hdf(tmp_path: Path) -> None:
     path_str = str(tmp_path / str(uuid.uuid4()))
     check(assert_type(DF.to_hdf(path_str, key="df"), None), type(None))
@@ -383,6 +384,7 @@ def test_hdf(tmp_path: Path) -> None:
         check(assert_type(DF.to_hdf(path_str, key="df", dropna=True), None), type(None))
 
 
+@pytest.mark.filterwarnings("ignore:serializing objects with pickle:Warning")
 def test_hdfstore(tmp_path: Path) -> None:
     path_str = str(tmp_path / str(uuid.uuid4()))
     store = HDFStore(path_str, model="w")
@@ -443,6 +445,7 @@ def test_hdfstore(tmp_path: Path) -> None:
     store.close()
 
 
+@pytest.mark.filterwarnings("ignore:serializing objects with pickle:Warning")
 def test_read_hdf_iterator(tmp_path: Path) -> None:
     path_str = str(tmp_path / str(uuid.uuid4()))
     check(assert_type(DF.to_hdf(path_str, key="df", format="table"), None), type(None))
@@ -457,6 +460,7 @@ def test_read_hdf_iterator(tmp_path: Path) -> None:
     ti.close()
 
 
+@pytest.mark.filterwarnings("ignore:serializing objects with pickle:Warning")
 def test_hdf_context_manager(tmp_path: Path) -> None:
     path_str = str(tmp_path / str(uuid.uuid4()))
     check(assert_type(DF.to_hdf(path_str, key="df", format="table"), None), type(None))
@@ -465,6 +469,7 @@ def test_hdf_context_manager(tmp_path: Path) -> None:
         check(assert_type(store.get("df"), DataFrame | Series), DataFrame)
 
 
+@pytest.mark.filterwarnings("ignore:serializing objects with pickle:Warning")
 def test_hdf_series(tmp_path: Path) -> None:
     s = DF["a"]
     path_str = str(tmp_path / str(uuid.uuid4()))
@@ -1397,9 +1402,14 @@ def test_excel_writer(tmp_path: Path) -> None:
     with pytest_warns_excel_pandas4():
         ef = pd.ExcelFile(path_str)
         check(assert_type(ef, pd.ExcelFile), pd.ExcelFile)
+        check(assert_type(ef.sheet_names, list[str]), list, str)
 
     check(assert_type(read_excel(ef, sheet_name="A"), DataFrame), DataFrame)
     check(assert_type(read_excel(ef), DataFrame), DataFrame)
+    check(
+        assert_type(read_excel(ef, sheet_name=ef.sheet_names), dict[str, DataFrame]),
+        dict,
+    )
 
     with pytest_warns_bounded(
         Pandas4Warning, "ExcelFile.parse is deprecated", lower="3.1.0", upper="4.0.0"
@@ -1411,6 +1421,16 @@ def test_excel_writer(tmp_path: Path) -> None:
     ):
         check(
             assert_type(ef.parse(sheet_name=[0]), dict[str | int, DataFrame]),
+            dict,
+        )
+
+    with pytest_warns_bounded(
+        Pandas4Warning, "ExcelFile.parse is deprecated", lower="3.1.0", upper="4.0.0"
+    ):
+        check(
+            assert_type(
+                ef.parse(sheet_name=ef.sheet_names), dict[str | int, DataFrame]
+            ),
             dict,
         )
     check(assert_type(ef.close(), None), type(None))

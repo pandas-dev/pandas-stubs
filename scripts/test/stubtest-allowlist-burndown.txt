@@ -233,7 +233,6 @@ pandas.core.generic.NDFrame.xs
 pandas.core.groupby.generic.DataFrameGroupBy.agg
 pandas.core.groupby.generic.DataFrameGroupBy.boxplot
 pandas.core.groupby.generic.DataFrameGroupBy.dtypes
-pandas.core.groupby.generic.SeriesGroupBy.describe
 pandas.core.groupby.groupby.GroupBy.__init__
 pandas.core.groupby.groupby.GroupBy.cumprod
 pandas.core.groupby.groupby.GroupBy.cumsum
@@ -246,9 +245,6 @@ pandas.core.groupby.groupby.ResamplerGroupBy
 pandas.core.groupby.grouper.Grouper.__init__
 pandas.core.groupby.indexing.GroupByNthSelector.__init__
 pandas.core.groupby.ops.DataSplitter.__init__
-pandas.core.indexers.objects.BaseIndexer.get_window_bounds
-pandas.core.indexers.objects.FixedForwardWindowIndexer.get_window_bounds
-pandas.core.indexers.objects.VariableOffsetWindowIndexer.get_window_bounds
 pandas.core.indexes.accessors.CombinedDatetimelikeProperties.__new__
 pandas.core.indexes.accessors.Properties.__init__
 pandas.core.indexes.base.Index.__bool__
@@ -288,7 +284,6 @@ pandas.core.indexes.multi.MultiIndex.copy
 pandas.core.indexes.multi.MultiIndex.droplevel
 pandas.core.indexes.multi.MultiIndex.from_arrays
 pandas.core.indexes.multi.MultiIndex.from_product
-pandas.core.indexes.multi.MultiIndex.get_loc_level
 pandas.core.indexes.multi.MultiIndex.rename
 pandas.core.indexes.multi.MultiIndex.take
 pandas.core.indexes.multi.MultiIndex.to_frame
