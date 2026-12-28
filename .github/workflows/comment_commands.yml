@@ -106,7 +106,7 @@ jobs:
             core.setOutput('repository', pr.data.head.repo.full_name)
 
       - name: Checkout code on the correct branch
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # context is not aware which branch to checkout so it would otherwise
           # default to main (we also need repo name to source from the right user
