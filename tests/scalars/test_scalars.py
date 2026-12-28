@@ -614,7 +614,8 @@ def test_timedelta_add_sub() -> None:
     if sys.version_info >= (3, 12):
         check(
             assert_type(  # ty: ignore[type-assertion-failure,unused-ignore-comment,unused-ignore-comment]
-                as_datetime64_s - as_datetime,  # ty: ignore[unsupported-operator,unused-ignore-comment,unused-ignore-comment]
+                as_datetime64_s
+                - as_datetime,  # ty: ignore[unsupported-operator,unused-ignore-comment,unused-ignore-comment]
                 dt.timedelta,
             ),
             dt.timedelta,
