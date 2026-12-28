@@ -294,40 +294,40 @@ def test_floordiv_td_scalar(left_td: pd.Series) -> None:
 
     check(assert_type(left_td // i, pd.Series), pd.Series, pd.Timedelta)
     check(assert_type(left_td // f, pd.Series), pd.Series, pd.Timedelta)
+    if TYPE_CHECKING_INVALID_USAGE:
+        _02 = left_td // c  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+        _03 = left_td // s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
     check(assert_type(left_td // d, "pd.Series[int]"), pd.Series, np.integer)
     check(assert_type(left_td // d64, "pd.Series[int]"), pd.Series, np.integer)
     check(assert_type(left_td // td, "pd.Series[int]"), pd.Series, np.integer)
-    if TYPE_CHECKING_INVALID_USAGE:
-        _03 = left_td // c  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-        _04 = left_td // s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
 
+    # _10 = i // left_td  # This invalid one cannot be detected by static type checking
+    # _11 = f // left_td  # This invalid one cannot be detected by static type checking
+    if TYPE_CHECKING_INVALID_USAGE:
+        _12 = c // left_td  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+        _13 = s // left_td  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
     # TODO: pandas-dev/pandas-stubs#1904 a `Series[Any]` left operand is read as numeric, the result is int
     check(assert_type(d // left_td, "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
     check(assert_type(d64 // left_td, "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
     check(assert_type(td // left_td, "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
-    if TYPE_CHECKING_INVALID_USAGE:
-        _13 = c // left_td  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-        _14 = s // left_td  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-    # i // left_td  # This invalid one cannot be detected by static type checking
-    # f // left_td  # This invalid one cannot be detected by static type checking
 
     check(assert_type(left_td.floordiv(i), pd.Series), pd.Series, pd.Timedelta)
     check(assert_type(left_td.floordiv(f), pd.Series), pd.Series, pd.Timedelta)
-    check(assert_type(left_td.floordiv(d), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(left_td.floordiv(d64), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(left_td.floordiv(td), "pd.Series[int]"), pd.Series, np.integer)
     if TYPE_CHECKING_INVALID_USAGE:
         left_td.floordiv(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
         left_td.floordiv(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
+    check(assert_type(left_td.floordiv(d), "pd.Series[int]"), pd.Series, np.integer)
+    check(assert_type(left_td.floordiv(d64), "pd.Series[int]"), pd.Series, np.integer)
+    check(assert_type(left_td.floordiv(td), "pd.Series[int]"), pd.Series, np.integer)
 
-    check(assert_type(left_td.rfloordiv(d), "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
-    check(assert_type(left_td.rfloordiv(d64), "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
-    check(assert_type(left_td.rfloordiv(td), "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
+    # left_td.rfloordiv(i)  # This invalid one cannot be detected by static type checking
+    # left_td.rfloordiv(f)  # This invalid one cannot be detected by static type checking
     if TYPE_CHECKING_INVALID_USAGE:
         left_td.rfloordiv(c)  # type: ignore[call-overload] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
         left_td.rfloordiv(s)  # type: ignore[call-overload] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    # left_td.rfloordiv(i)  # This invalid one cannot be detected by static type checking
-    # left_td.rfloordiv(f)  # This invalid one cannot be detected by static type checking
+    check(assert_type(left_td.rfloordiv(d), "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
+    check(assert_type(left_td.rfloordiv(d64), "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
+    check(assert_type(left_td.rfloordiv(td), "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
 
 
 def test_floordiv_td_sequence(left_td: pd.Series) -> None:
@@ -342,39 +342,39 @@ def test_floordiv_td_sequence(left_td: pd.Series) -> None:
 
     check(assert_type(left_td // i, pd.Series), pd.Series, pd.Timedelta)
     check(assert_type(left_td // f, pd.Series), pd.Series, pd.Timedelta)
+    if TYPE_CHECKING_INVALID_USAGE:
+        _02 = left_td // c  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+        _03 = left_td // s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
     check(assert_type(left_td // d, "pd.Series[int]"), pd.Series, np.integer)
     check(assert_type(left_td // d64, "pd.Series[int]"), pd.Series, np.integer)
     check(assert_type(left_td // td, "pd.Series[int]"), pd.Series, np.integer)
-    if TYPE_CHECKING_INVALID_USAGE:
-        _03 = left_td // c  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-        _04 = left_td // s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
 
+    # _10 = i // left_td  # This invalid one cannot be detected by static type checking
+    # _11 = f // left_td  # This invalid one cannot be detected by static type checking
+    if TYPE_CHECKING_INVALID_USAGE:
+        _12 = c // left_td  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+        _13 = s // left_td  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
     check(assert_type(d // left_td, pd.Series), pd.Series, np.integer)
     check(assert_type(d64 // left_td, pd.Series), pd.Series, np.integer)
     check(assert_type(td // left_td, pd.Series), pd.Series, np.integer)
-    if TYPE_CHECKING_INVALID_USAGE:
-        _13 = c // left_td  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-        _14 = s // left_td  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-    # i // left_td  # This invalid one cannot be detected by static type checking
-    # f // left_td  # This invalid one cannot be detected by static type checking
 
     check(assert_type(left_td.floordiv(i), pd.Series), pd.Series, pd.Timedelta)
     check(assert_type(left_td.floordiv(f), pd.Series), pd.Series, pd.Timedelta)
-    check(assert_type(left_td.floordiv(d), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(left_td.floordiv(d64), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(left_td.floordiv(td), "pd.Series[int]"), pd.Series, np.integer)
     if TYPE_CHECKING_INVALID_USAGE:
         left_td.floordiv(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
         left_td.floordiv(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
+    check(assert_type(left_td.floordiv(d), "pd.Series[int]"), pd.Series, np.integer)
+    check(assert_type(left_td.floordiv(d64), "pd.Series[int]"), pd.Series, np.integer)
+    check(assert_type(left_td.floordiv(td), "pd.Series[int]"), pd.Series, np.integer)
 
-    check(assert_type(left_td.rfloordiv(d), "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
-    check(assert_type(left_td.rfloordiv(d64), "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
-    check(assert_type(left_td.rfloordiv(td), "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
+    # left_td.rfloordiv(i)  # This invalid one cannot be detected by static type checking
+    # left_td.rfloordiv(f)  # This invalid one cannot be detected by static type checking
     if TYPE_CHECKING_INVALID_USAGE:
         left_td.rfloordiv(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
         left_td.rfloordiv(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    # left_td.rfloordiv(i)  # This invalid one cannot be detected by static type checking
-    # left_td.rfloordiv(f)  # This invalid one cannot be detected by static type checking
+    check(assert_type(left_td.rfloordiv(d), "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
+    check(assert_type(left_td.rfloordiv(d64), "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
+    check(assert_type(left_td.rfloordiv(td), "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
 
 
 def test_floordiv_td_numpy_array(left_td: pd.Series) -> None:
@@ -390,32 +390,32 @@ def test_floordiv_td_numpy_array(left_td: pd.Series) -> None:
     check(assert_type(left_td // i, pd.Series), pd.Series, pd.Timedelta)
     check(assert_type(left_td // f, pd.Series), pd.Series, pd.Timedelta)
 
-    check(assert_type(d // left_td, np_ndarray_int64), pd.Series, np.integer)  # type: ignore[assert-type]
+    def _02() -> None:  # pyright: ignore[reportUnusedFunction]
+        assert_type(left_td // c, Never)
+
+    def _03() -> None:  # pyright: ignore[reportUnusedFunction]
+        assert_type(left_td // s, Never)
+
+    # _10 = i // left_td  # This invalid one cannot be detected by static type checking
+    # _11 = f // left_td  # This invalid one cannot be detected by static type checking
     if TYPE_CHECKING_INVALID_USAGE:
         assert_type(c // left_td, Any)
         assert_type(s // left_td, Any)
-    # i // left_td  # This invalid one cannot be detected by static type checking
-    # f // left_td  # This invalid one cannot be detected by static type checking
+    check(assert_type(d // left_td, np_ndarray_int64), pd.Series, np.integer)  # type: ignore[assert-type]
 
     check(assert_type(left_td.floordiv(i), pd.Series), pd.Series, pd.Timedelta)
     check(assert_type(left_td.floordiv(f), pd.Series), pd.Series, pd.Timedelta)
-    check(assert_type(left_td.floordiv(d), "pd.Series[int]"), pd.Series, np.integer)
     if TYPE_CHECKING_INVALID_USAGE:
         left_td.floordiv(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
         left_td.floordiv(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
+    check(assert_type(left_td.floordiv(d), "pd.Series[int]"), pd.Series, np.integer)
 
-    check(assert_type(left_td.rfloordiv(d), "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
+    # left_td.rfloordiv(i)  # This invalid one cannot be detected by static type checking
+    # left_td.rfloordiv(f)  # This invalid one cannot be detected by static type checking
     if TYPE_CHECKING_INVALID_USAGE:
         left_td.rfloordiv(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
         left_td.rfloordiv(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    # left_td.rfloordiv(i)  # This invalid one cannot be detected by static type checking
-    # left_td.rfloordiv(f)  # This invalid one cannot be detected by static type checking
-
-    def _0() -> None:  # pyright: ignore[reportUnusedFunction]
-        assert_type(left_td // c, Never)
-
-    def _1() -> None:  # pyright: ignore[reportUnusedFunction]
-        assert_type(left_td // s, Never)
+    check(assert_type(left_td.rfloordiv(d), "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
 
     # TODO: microsoft/pyright#12091 facebook/pyrefly#5205
     check(
@@ -440,31 +440,31 @@ def test_floordiv_td_pd_index(left_td: pd.Series) -> None:
 
     check(assert_type(left_td // i, pd.Series), pd.Series, pd.Timedelta)
     check(assert_type(left_td // f, pd.Series), pd.Series, pd.Timedelta)
+    if TYPE_CHECKING_INVALID_USAGE:
+        _02 = left_td // c  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+        _03 = left_td // s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
     check(assert_type(left_td // d, "pd.Series[int]"), pd.Series, np.integer)
-    if TYPE_CHECKING_INVALID_USAGE:
-        _03 = left_td // c  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-        _04 = left_td // s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
 
-    check(assert_type(d // left_td, "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
+    # _10 = i // left_td  # This invalid one cannot be detected by static type checking
+    # _11 = f // left_td  # This invalid one cannot be detected by static type checking
     if TYPE_CHECKING_INVALID_USAGE:
-        _13 = c // left_td  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-        _14 = s // left_td  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-    # i // left_td  # This invalid one cannot be detected by static type checking
-    # f // left_td  # This invalid one cannot be detected by static type checking
+        _12 = c // left_td  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+        _13 = s // left_td  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+    check(assert_type(d // left_td, "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
 
     check(assert_type(left_td.floordiv(i), pd.Series), pd.Series, pd.Timedelta)
     check(assert_type(left_td.floordiv(f), pd.Series), pd.Series, pd.Timedelta)
-    check(assert_type(left_td.floordiv(d), "pd.Series[int]"), pd.Series, np.integer)
     if TYPE_CHECKING_INVALID_USAGE:
         left_td.floordiv(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
         left_td.floordiv(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
+    check(assert_type(left_td.floordiv(d), "pd.Series[int]"), pd.Series, np.integer)
 
-    check(assert_type(left_td.rfloordiv(d), "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
+    # left_td.rfloordiv(i)  # This invalid one cannot be detected by static type checking
+    # left_td.rfloordiv(f)  # This invalid one cannot be detected by static type checking
     if TYPE_CHECKING_INVALID_USAGE:
         left_td.rfloordiv(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
         left_td.rfloordiv(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    # left_td.rfloordiv(i)  # This invalid one cannot be detected by static type checking
-    # left_td.rfloordiv(f)  # This invalid one cannot be detected by static type checking
+    check(assert_type(left_td.rfloordiv(d), "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
 
 
 def test_floordiv_td_pd_series(left_td: pd.Series) -> None:
@@ -479,28 +479,28 @@ def test_floordiv_td_pd_series(left_td: pd.Series) -> None:
 
     check(assert_type(left_td // i, pd.Series), pd.Series, pd.Timedelta)
     check(assert_type(left_td // f, pd.Series), pd.Series, pd.Timedelta)
+    if TYPE_CHECKING_INVALID_USAGE:
+        _02 = left_td // c  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+        _03 = left_td // s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
     check(assert_type(left_td // d, "pd.Series[int]"), pd.Series, np.integer)
-    if TYPE_CHECKING_INVALID_USAGE:
-        _03 = left_td // c  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-        _04 = left_td // s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
 
-    check(assert_type(d // left_td, pd.Series), pd.Series, np.integer)
+    # _10 = i // left_td  # This invalid one cannot be detected by static type checking
+    # _11 = f // left_td  # This invalid one cannot be detected by static type checking
     if TYPE_CHECKING_INVALID_USAGE:
-        _13 = c // left_td  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-        _14 = s // left_td  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-    # i // left_td  # This invalid one cannot be detected by static type checking
-    # f // left_td  # This invalid one cannot be detected by static type checking
+        _12 = c // left_td  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+        _13 = s // left_td  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
+    check(assert_type(d // left_td, pd.Series), pd.Series, np.integer)
 
     check(assert_type(left_td.floordiv(i), pd.Series), pd.Series, pd.Timedelta)
     check(assert_type(left_td.floordiv(f), pd.Series), pd.Series, pd.Timedelta)
-    check(assert_type(left_td.floordiv(d), "pd.Series[int]"), pd.Series, np.integer)
     if TYPE_CHECKING_INVALID_USAGE:
         left_td.floordiv(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
         left_td.floordiv(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
+    check(assert_type(left_td.floordiv(d), "pd.Series[int]"), pd.Series, np.integer)
 
-    check(assert_type(left_td.rfloordiv(d), "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
+    # left_td.rfloordiv(i)  # This invalid one cannot be detected by static type checking
+    # left_td.rfloordiv(f)  # This invalid one cannot be detected by static type checking
     if TYPE_CHECKING_INVALID_USAGE:
         left_td.rfloordiv(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
         left_td.rfloordiv(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    # left_td.rfloordiv(i)  # This invalid one cannot be detected by static type checking
-    # left_td.rfloordiv(f)  # This invalid one cannot be detected by static type checking
+    check(assert_type(left_td.rfloordiv(d), "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
