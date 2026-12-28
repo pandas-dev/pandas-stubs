@@ -1438,8 +1438,9 @@ def test_cut() -> None:
     check(assert_type(s0rls, pd.Series), pd.Series, str)
     check(assert_type(s1rls, pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
 
-    arr_1d_int: np_1darray_anyint = np.array([1, 2, 3, 4], dtype=np.int64)
-    arr_1d_float: np_1darray_float = np.array([1.0, 2.0, 3.0, 4.0], dtype=np.float64)
+    arr_1d_int = np.arange(4)
+    arr_1d_float = np.arange(4, dtype=np.float64)
+    check(assert_type(pd.cut(np.array([True, False]), 2), pd.Categorical), pd.Categorical)
     check(assert_type(pd.cut(arr_1d_int, 2), pd.Categorical), pd.Categorical)
     check(assert_type(pd.cut(arr_1d_float, 2), pd.Categorical), pd.Categorical)
     if TYPE_CHECKING_INVALID_USAGE:
@@ -1450,6 +1451,8 @@ def test_cut() -> None:
         ) -> None:
             pd.cut(arr_2d_int, 2)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
             pd.cut(arr_2d_float, 2)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+            pd.cut(arr_2d_float, 2, labels=False)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+            pd.cut(arr_2d_float, 2, retbins=True)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
 
 def test_qcut() -> None:
@@ -1517,9 +1520,13 @@ def test_qcut() -> None:
     check(assert_type(i1, np_1darray_float), np_1darray, np.floating)
     check(assert_type(j1, np_1darray_float), np_1darray, np.floating)
 
-    arr_1d_int: np_1darray_anyint = np.array([1, 2, 3, 4], dtype=np.int64)
-    arr_1d_float: np_1darray_float = np.array([1.0, 2.0, 3.0, 4.0], dtype=np.float64)
-    q_1d: np_1darray_float = np.array([0.0, 0.5, 1.0], dtype=np.float64)
+    arr_1d_int = np.arange(4)
+    arr_1d_float = np.arange(4, dtype=np.float64)
+    q_1d = np.linspace(0, 1, 3)
+    check(
+        assert_type(pd.qcut(arr_1d_int, np.array([0, 1])), pd.Categorical),
+        pd.Categorical,
+    )
     check(assert_type(pd.qcut(arr_1d_int, 2), pd.Categorical), pd.Categorical)
     check(assert_type(pd.qcut(arr_1d_float, q_1d), pd.Categorical), pd.Categorical)
     if TYPE_CHECKING_INVALID_USAGE:
@@ -1530,6 +1537,8 @@ def test_qcut() -> None:
         ) -> None:
             pd.qcut(arr_2d_int, 2)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
             pd.qcut(arr_2d_float, 2)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+            pd.qcut(arr_2d_float, 2, labels=False)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+            pd.qcut(arr_2d_float, 2, retbins=True)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
             pd.qcut(arr_1d_float, arr_2d_float)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
             pd.qcut(pd.Series(arr_1d_float), arr_2d_float)  # type: ignore[arg-type] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
