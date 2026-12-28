@@ -177,7 +177,7 @@ def test_index_isin() -> None:
         mi.isin(iter([(3,)]))  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
         mi.isin({1: 0})  # type: ignore[dict-item] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-assignment] # ty: ignore[invalid-argument-type]
         mi.isin({1: 0}.keys())  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
-        # mypy>=2.5 accepts the nested list as `Hashable`, a false negative
+        # TODO: python/mypy#22768 mypy accepts the nested list as `Hashable`
         mi.isin([[[1, "red"]]])  # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type] # fmt: skip
         mi.isin([1, 2, 3])  # type: ignore[list-item] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
