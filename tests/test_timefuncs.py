@@ -1149,7 +1149,9 @@ def test_timedelta64_and_arithmatic_operator() -> None:
     # GH 758
     s4 = s1.astype(object)
     # TODO: pandas-dev/pandas-stubs#1799 investigate and report to ty
-    # mypy>=2.5 gives `Any` for a `Series[Any]` receiver (python/mypy#22011)
+    # mypy>=2.5 does not narrow an `Any` receiver that matches overloads with
+    # different returns, as for `Any` arguments in step 5 of
+    # https://typing.python.org/en/latest/spec/overload.html#step-5
     check(
         assert_type(  # type: ignore[assert-type] # ty: ignore[type-assertion-failure]
             s4 - td1, "pd.Series[pd.Timestamp]"

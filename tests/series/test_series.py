@@ -2292,7 +2292,9 @@ def test_types_to_numpy() -> None:
         np_1darray_object,
     )
 
-    # mypy>=2.5 gives `Any` for a `Series[Any]` receiver (python/mypy#22011)
+    # mypy>=2.5 does not narrow an `Any` receiver that matches overloads with
+    # different returns, as for `Any` arguments in step 5 of
+    # https://typing.python.org/en/latest/spec/overload.html#step-5
     check(assert_type(pd.Series().to_numpy(), np_1darray), np_1darray)  # type: ignore[assert-type]
 
     check(
