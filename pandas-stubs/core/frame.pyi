@@ -2206,7 +2206,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         self,
         time: _str | dt.time,
         asof: _bool = False,
-        axis: Axis | None = 0,
+        axis: Axis | None = None,
     ) -> Self: ...
     @final
     def between_time(
@@ -2214,7 +2214,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         start_time: _str | dt.time,
         end_time: _str | dt.time,
         inclusive: IntervalClosedType = "both",
-        axis: Axis | None = 0,
+        axis: Axis | None = None,
     ) -> Self: ...
     def bfill(
         self,
