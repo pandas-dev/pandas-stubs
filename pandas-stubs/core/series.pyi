@@ -1387,6 +1387,37 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         *args: Any,
         **kwargs: Any,
     ) -> DataFrame: ...
+    @overload
+    def apply(
+        self,
+        func: np.ufunc,
+        args: SequenceNotStr[Any] = ...,
+        *,
+        by_row: Literal[False, "compat"] = "compat",
+        **kwargs: Any,
+    ) -> Series: ...
+    @overload
+    def apply(
+        self,
+        func: _str,
+        args: SequenceNotStr[Any] = ...,
+        *,
+        by_row: Literal[False, "compat"] = "compat",
+        **kwargs: Any,
+    ) -> Any: ...
+    @overload
+    def apply(
+        self,
+        func: (
+            _list[AggFuncTypeBase[...]]
+            | tuple[AggFuncTypeBase[...], ...]
+            | Mapping[Any, AggFuncTypeBase[...]]
+        ),
+        args: SequenceNotStr[Any] = ...,
+        *,
+        by_row: Literal[False, "compat"] = "compat",
+        **kwargs: Any,
+    ) -> Series | DataFrame: ...
     # Give lambdas a concrete argument type when no extra arguments are passed.
     @overload
     def apply(
@@ -1440,6 +1471,22 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         by_row: Literal["compat"] = "compat",
         **kwargs: Any,
     ) -> DataFrame: ...
+    @overload
+    def apply(
+        self,
+        func: Callable[[Self], _T],
+        *,
+        by_row: Literal[False, "compat"],
+    ) -> _T | Series | DataFrame: ...
+    @overload
+    def apply(
+        self,
+        func: Callable[..., Any],
+        args: SequenceNotStr[Any],
+        *,
+        by_row: Literal[False],
+        **kwargs: Any,
+    ) -> Any: ...
     @final
     def align(
         self,

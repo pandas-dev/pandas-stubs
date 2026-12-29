@@ -1840,15 +1840,20 @@ def test_types_apply() -> None:
         pd.Series,
         np.integer,
     )
-    check(
-        assert_type(df.apply(returns_series, axis=1, by_row="compat"), pd.DataFrame),
-        pd.DataFrame,
-    )
 
     def constant(_: object) -> int:
         return 2
 
-    check(assert_type(df.apply([constant], by_row=False), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(
+            df.apply([constant], by_row=False, result_type="reduce"), pd.DataFrame
+        ),
+        pd.DataFrame,
+    )
+    check(assert_type(df.apply(["sum", "max"]), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.apply({"col1": "sum"}), pd.Series), pd.Series)
+    check(assert_type(df.apply({"col1": ["sum", "max"]}), pd.DataFrame), pd.DataFrame)
+    check(df.apply("sum"), pd.Series)
     check(
         assert_type(
             df.apply({"col1": constant}, by_row=False), pd.Series | pd.DataFrame
@@ -1941,7 +1946,10 @@ def test_types_apply() -> None:
         np.integer,
     )
     check(assert_type(df.apply(returns_scalar_na, axis=1), "pd.Series[int]"), pd.Series)
-    check(assert_type(df.apply(returns_series, axis=1), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(df.apply(returns_series, axis=1, by_row="compat"), pd.DataFrame),
+        pd.DataFrame,
+    )
     check(assert_type(df.apply(returns_listlike_of_3, axis=1), pd.Series), pd.Series)
     check(assert_type(df.apply(returns_dict, axis=1), pd.Series), pd.Series)
     rows = pd.DataFrame({"a": [1, 2, 3], "b": [2, 3, 4]})
@@ -2259,6 +2267,7 @@ def test_types_apply() -> None:
         return object()
 
     if TYPE_CHECKING_INVALID_USAGE:
+        df.apply([1, 2])  # type: ignore[list-item] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         df.apply(returns_scalar, by_row="invalid")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         df.apply(returns_scalar, False, axis=1)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         df.apply(returns_scalar, False, axis="columns")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]

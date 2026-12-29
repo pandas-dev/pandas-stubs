@@ -1767,10 +1767,36 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     @overload
     def apply(
         self,
-        func: SequenceNotStr[AggFuncTypeBase[...]],
+        func: _str,
         axis: Axis = 0,
         raw: _bool = ...,
-        result_type: None = None,
+        result_type: Literal["expand", "reduce", "broadcast"] | None = None,
+        args: SequenceNotStr[Any] = ...,
+        by_row: Literal[False, "compat"] = "compat",
+        **kwargs: Any,
+    ) -> Any: ...
+    @overload
+    def apply(
+        self,
+        func: Mapping[Any, _str],
+        axis: Axis = 0,
+        raw: _bool = ...,
+        result_type: Literal["expand", "reduce", "broadcast"] | None = None,
+        args: SequenceNotStr[Any] = ...,
+        by_row: Literal[False, "compat"] = "compat",
+        **kwargs: Any,
+    ) -> Series: ...
+    @overload
+    def apply(
+        self,
+        func: (
+            list[AggFuncTypeBase[...]]
+            | tuple[AggFuncTypeBase[...], ...]
+            | Mapping[Any, list[AggFuncTypeBase[...]]]
+        ),
+        axis: Axis = 0,
+        raw: _bool = ...,
+        result_type: Literal["expand", "reduce", "broadcast"] | None = None,
         args: SequenceNotStr[Any] = ...,
         by_row: Literal[False, "compat"] = "compat",
         **kwargs: Any,
@@ -1781,7 +1807,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         func: AggFuncTypeDictFrame[Any, ...],
         axis: Axis = 0,
         raw: _bool = ...,
-        result_type: None = None,
+        result_type: Literal["expand", "reduce", "broadcast"] | None = None,
         args: SequenceNotStr[Any] = ...,
         by_row: Literal[False, "compat"] = "compat",
         **kwargs: Any,

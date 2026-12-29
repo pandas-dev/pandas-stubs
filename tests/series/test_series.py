@@ -1051,12 +1051,21 @@ def test_types_apply() -> None:
     def square(x: float, _extra: int = 0) -> float:
         return x**2
 
-    check(assert_type(s.apply(square), pd.Series), pd.Series, float)
+    check(assert_type(s.apply(square, by_row="compat"), pd.Series), pd.Series, float)
     check(assert_type(s.apply(np.exp), pd.Series), pd.Series, float)
     check(assert_type(s.apply(str), pd.Series), pd.Series, str)
 
     # GH 1580
-    check(assert_type(s.apply(square, by_row="compat"), pd.Series), pd.Series, float)
+    check(assert_type(s.apply(np.exp, by_row=False), pd.Series), pd.Series, float)
+    check(s.apply(lambda c, n: c + n, args=(1,), by_row=False), pd.Series)
+    check(s.apply(["sum", "max"]), pd.Series)
+    check(s.apply({"x": "sum"}, by_row=False), pd.Series)
+    check(s.apply("sum"), float)
+
+    def apply_len(br: Literal[False, "compat"]) -> None:
+        s.apply(len, by_row=br)
+
+    apply_len(False)
     check(assert_type(s.apply(len, by_row=False), int), int)
     check(
         assert_type(s.apply(lambda col: col.head(1), by_row=False), "pd.Series[float]"),
