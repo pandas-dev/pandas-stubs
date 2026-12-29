@@ -3415,6 +3415,15 @@ def test_round() -> None:
     check(assert_type(round(pd.Series([1], dtype=int)), "pd.Series[int]"), pd.Series)
 
 
+def test_repeat() -> None:
+    s = pd.Series([1, 2])
+    check(assert_type(s.repeat(2), "pd.Series[int]"), pd.Series, np.integer)
+    check(assert_type(s.repeat([1, 2], axis=None), "pd.Series[int]"), pd.Series)
+    if TYPE_CHECKING_INVALID_USAGE:
+        # pandas raises ValueError for any axis other than None
+        s.repeat(2, axis=0)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+
+
 @pytest.mark.parametrize(("c", "b"), [("a", True)])  # workaround astral-sh/ty#4363
 def test_get(c: str, b: bool) -> None:
     s_int = pd.Series([1, 2, 3], index=[1, 2, 3])
