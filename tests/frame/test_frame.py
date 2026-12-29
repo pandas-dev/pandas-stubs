@@ -4075,14 +4075,9 @@ def test_set_columns() -> None:
     df.columns = pd.Series([1, "a"])
     df.columns = (1, 2)
     df.columns = (1, "a")
-    if TYPE_CHECKING_INVALID_USAGE:
-        df.columns = "abc"  # type: ignore[assignment] # pyright: ignore[reportAttributeAccessIssue] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-assignment]
 
-
-def test_columns_after_membership_check_in_loop() -> None:
     # GH 1560
-    df = pd.DataFrame({"a": [1]})
-    df.columns = [col.upper() for col in df.columns]
+    df.columns = ["A", "B"]
     check(assert_type(df.columns, "pd.Index[str]"), pd.Index, str)
 
     for name in ("ID", "KEY"):
@@ -4098,6 +4093,9 @@ def test_columns_after_membership_check_in_loop() -> None:
         pd.Index,
         str,
     )
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        df.columns = "abc"  # type: ignore[assignment] # pyright: ignore[reportAttributeAccessIssue] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-assignment]
 
 
 def test_frame_index_numpy() -> None:
