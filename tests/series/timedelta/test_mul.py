@@ -6,11 +6,12 @@ from typing import (
 import numpy as np
 from numpy import typing as npt  # noqa: F401
 import pandas as pd
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 import pytest
 
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
-    check,
+    check_series,
 )
 from tests._typing import (
     np_ndarray_bool,
@@ -22,7 +23,11 @@ from tests._typing import (
 def left() -> "pd.Series[pd.Timedelta]":
     """Left operand"""
     lo = pd.Series([pd.Timedelta(1, "s")])  # left operand
-    return check(assert_type(lo, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    return check_series(
+        assert_type(lo, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
 
 
 def test_mul_py_scalar(left: "pd.Series[pd.Timedelta]") -> None:
@@ -31,29 +36,61 @@ def test_mul_py_scalar(left: "pd.Series[pd.Timedelta]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         _00 = left * b  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-    check(assert_type(left * i, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left * f, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(left * i, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left * f, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         _03 = left * c  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
 
     if TYPE_CHECKING_INVALID_USAGE:
         _10 = b * left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-    check(assert_type(i * left, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(f * left, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(i * left, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(f * left, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         _13 = c * left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.mul(b)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-    check(assert_type(left.mul(i), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left.mul(f), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(left.mul(i), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left.mul(f), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.mul(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.rmul(b)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-    check(assert_type(left.rmul(i), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left.rmul(f), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(left.rmul(i), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left.rmul(f), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.rmul(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
@@ -64,29 +101,61 @@ def test_mul_py_sequence(left: "pd.Series[pd.Timedelta]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         _00 = left * b  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-    check(assert_type(left * i, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left * f, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(left * i, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left * f, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         _03 = left * c  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
 
     if TYPE_CHECKING_INVALID_USAGE:
         _10 = b * left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-    check(assert_type(i * left, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(f * left, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(i * left, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(f * left, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         _13 = c * left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.mul(b)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-    check(assert_type(left.mul(i), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left.mul(f), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(left.mul(i), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left.mul(f), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.mul(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.rmul(b)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-    check(assert_type(left.rmul(i), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left.rmul(f), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(left.rmul(i), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left.rmul(f), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.rmul(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
@@ -100,8 +169,16 @@ def test_mul_numpy_array(left: "pd.Series[pd.Timedelta]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         assert_type(left * b, Never)
-    check(assert_type(left * i, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left * f, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(left * i, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left * f, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         assert_type(left * c, Never)
 
@@ -110,23 +187,47 @@ def test_mul_numpy_array(left: "pd.Series[pd.Timedelta]") -> None:
     # `Series` with the correct element type.
     if TYPE_CHECKING_INVALID_USAGE:
         assert_type(b * left, np_ndarray_bool)
-    check(assert_type(i * left, np_ndarray_int64), pd.Series, pd.Timedelta)
-    check(assert_type(f * left, "npt.NDArray[np.float64]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(i * left, np_ndarray_int64),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(f * left, "npt.NDArray[np.float64]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         # We made it Never, but numpy takes over
         assert_type(c * left, "npt.NDArray[np.complex128]")
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.mul(b)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    check(assert_type(left.mul(i), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left.mul(f), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(left.mul(i), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left.mul(f), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.mul(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.rmul(b)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    check(assert_type(left.rmul(i), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left.rmul(f), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(left.rmul(i), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left.rmul(f), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.rmul(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
 
@@ -140,29 +241,61 @@ def test_mul_pd_index(left: "pd.Series[pd.Timedelta]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         _00 = left * b  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-    check(assert_type(left * i, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left * f, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(left * i, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left * f, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         _03 = left * c  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
 
     if TYPE_CHECKING_INVALID_USAGE:
         _10 = b * left  # type: ignore[operator,type-var,unused-ignore] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # mypy gives different errors for mypy and test_dist  # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-    check(assert_type(i * left, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(f * left, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(i * left, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(f * left, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         _13 = c * left  # type: ignore[operator,type-var,unused-ignore] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # mypy gives different errors for mypy and test_dist  # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.mul(b)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-    check(assert_type(left.mul(i), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left.mul(f), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(left.mul(i), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left.mul(f), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.mul(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.rmul(b)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-    check(assert_type(left.rmul(i), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left.rmul(f), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(left.rmul(i), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left.rmul(f), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.rmul(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
@@ -176,28 +309,60 @@ def test_mul_pd_series(left: "pd.Series[pd.Timedelta]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         _00 = left * b  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-    check(assert_type(left * i, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left * f, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(left * i, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left * f, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         _03 = left * c  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
 
     if TYPE_CHECKING_INVALID_USAGE:
         _10 = b * left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-    check(assert_type(i * left, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(f * left, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(i * left, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(f * left, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         _13 = c * left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.mul(b)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-    check(assert_type(left.mul(i), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left.mul(f), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(left.mul(i), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left.mul(f), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.mul(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.rmul(b)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-    check(assert_type(left.rmul(i), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left.rmul(f), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(left.rmul(i), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left.rmul(f), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.rmul(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]

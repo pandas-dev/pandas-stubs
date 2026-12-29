@@ -3,9 +3,10 @@ from __future__ import annotations
 from typing import assert_type
 
 import pandas as pd
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 import pytest
 
-from tests import check
+from tests import check_series
 from tests._typing import CategoryDtypeArg
 from tests.dtypes import ASTYPE_CATEGORICAL_ARGS
 
@@ -15,17 +16,20 @@ from tests.dtypes import ASTYPE_CATEGORICAL_ARGS
 )
 def test_astype_categorical(cast_arg: CategoryDtypeArg, target_type: type) -> None:
     s = pd.Series(["a", "b"])
-    check(s.astype(cast_arg), pd.Series, target_type)
+    check_series(s.astype(cast_arg), pd.CategoricalDtype, target_type)
 
-    check(
+    check_series(
         assert_type(
-            s.astype(pd.CategoricalDtype()), "pd.Series[pd.CategoricalDtype[str]]"
+            s.astype(pd.CategoricalDtype()),
+            "pd.Series[pd.CategoricalDtype[str], DtypeObj]",
         ),
-        pd.Series,
+        pd.CategoricalDtype,
         str,
     )
-    check(
-        assert_type(s.astype(cast_arg), "pd.Series[pd.CategoricalDtype[str]]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s.astype(cast_arg), "pd.Series[pd.CategoricalDtype[str], DtypeObj]"
+        ),
+        pd.CategoricalDtype,
         str,
     )

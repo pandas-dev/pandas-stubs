@@ -15,6 +15,7 @@ from pandas.api.typing import (
     NaTType,
     NAType,
 )
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 from pandas.api.typing.aliases import TimeUnit
 import pytz
 
@@ -24,6 +25,7 @@ from pandas.errors import Pandas4Warning
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    check_series,
     pytest_warns_bounded,
     pytest_warns_dt_alias_pandas4,
 )
@@ -703,12 +705,14 @@ def test_timedelta_mod_abs_unary() -> None:
     )
     int_series = pd.Series([1, 2, 3], dtype=int)
     float_series = pd.Series([1.2, 2.2, 3.4], dtype=float)
-    check(
-        assert_type(td % int_series, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta
+    check_series(
+        assert_type(td % int_series, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
     )
-    check(
-        assert_type(td % float_series, "pd.Series[pd.Timedelta]"),
-        pd.Series,
+    check_series(
+        assert_type(td % float_series, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
         pd.Timedelta,
     )
     check(assert_type(td % i_idx, pd.TimedeltaIndex), pd.TimedeltaIndex)
@@ -796,29 +800,77 @@ def test_timedelta_cmp_series() -> None:
     td_ser = pd.Series(pd.TimedeltaIndex([1, 2, 3]))  # TimedeltaSeries
 
     # >, <=
-    gt1 = check(assert_type(td > td_ser, "pd.Series[bool]"), pd.Series, np.bool)
-    le1 = check(assert_type(td <= td_ser, "pd.Series[bool]"), pd.Series, np.bool)
+    gt1 = check_series(
+        assert_type(td > td_ser, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
+    le1 = check_series(
+        assert_type(td <= td_ser, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
     assert (gt1 != le1).all()
-    gt2 = check(assert_type(td_ser > td, "pd.Series[bool]"), pd.Series, np.bool)
-    le2 = check(assert_type(td_ser <= td, "pd.Series[bool]"), pd.Series, np.bool)
+    gt2 = check_series(
+        assert_type(td_ser > td, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
+    le2 = check_series(
+        assert_type(td_ser <= td, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
     assert (gt2 != le2).all()
 
     # <, >=
-    lt1 = check(assert_type(td < td_ser, "pd.Series[bool]"), pd.Series, np.bool)
-    ge1 = check(assert_type(td >= td_ser, "pd.Series[bool]"), pd.Series, np.bool)
+    lt1 = check_series(
+        assert_type(td < td_ser, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
+    ge1 = check_series(
+        assert_type(td >= td_ser, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
     assert (lt1 != ge1).all()
-    lt2 = check(assert_type(td_ser < td, "pd.Series[bool]"), pd.Series, np.bool)
-    ge2 = check(assert_type(td_ser >= td, "pd.Series[bool]"), pd.Series, np.bool)
+    lt2 = check_series(
+        assert_type(td_ser < td, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
+    ge2 = check_series(
+        assert_type(td_ser >= td, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
     assert (lt2 != ge2).all()
 
     # ==, !=
-    eq1 = check(assert_type(td == td_ser, "pd.Series[bool]"), pd.Series, np.bool)
-    ne1 = check(assert_type(td != td_ser, "pd.Series[bool]"), pd.Series, np.bool)
+    eq1 = check_series(
+        assert_type(td == td_ser, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
+    ne1 = check_series(
+        assert_type(td != td_ser, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
     assert (eq1 != ne1).all()
 
     # ==, != (td on the rhs, use == and != of lhs)
-    eq_rhs1 = check(assert_type(td_ser == td, "pd.Series[bool]"), pd.Series, np.bool)
-    ne_rhs1 = check(assert_type(td_ser != td, "pd.Series[bool]"), pd.Series, np.bool)
+    eq_rhs1 = check_series(
+        assert_type(td_ser == td, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
+    ne_rhs1 = check_series(
+        assert_type(td_ser != td, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
     assert (eq_rhs1 != ne_rhs1).all()
 
 
@@ -1106,9 +1158,9 @@ def test_timestamp_add_sub() -> None:
 
     as_timedelta_index = pd.to_timedelta([1, 2, 3], unit="D")
     as_timedelta_series = pd.Series(as_timedelta_index)
-    check(
-        assert_type(as_timedelta_series, "pd.Series[pd.Timedelta]"),
-        pd.Series,
+    check_series(
+        assert_type(as_timedelta_series, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
         pd.Timedelta,
     )
     as_np_ndarray_td64 = np_td64_arr
@@ -1125,14 +1177,14 @@ def test_timestamp_add_sub() -> None:
     check(assert_type(ts + as_timedelta_index, pd.DatetimeIndex), pd.DatetimeIndex)
     check(assert_type(as_timedelta_index + ts, pd.DatetimeIndex), pd.DatetimeIndex)
 
-    check(
-        assert_type(ts + as_timedelta_series, "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(ts + as_timedelta_series, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(
-        assert_type(as_timedelta_series + ts, "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(as_timedelta_series + ts, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
 
@@ -1153,9 +1205,9 @@ def test_timestamp_add_sub() -> None:
     check(assert_type(ts - as_dt_timedelta, pd.Timestamp), pd.Timestamp)
     check(assert_type(ts - as_offset, pd.Timestamp), pd.Timestamp)
     check(assert_type(ts - as_timedelta_index, pd.DatetimeIndex), pd.DatetimeIndex)
-    check(
-        assert_type(ts - as_timedelta_series, "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(ts - as_timedelta_series, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
     check(
@@ -1232,32 +1284,84 @@ def test_timestamp_cmp_scalar() -> None:
 def test_timestamp_cmp_series() -> None:
     ts = pd.Timestamp(year=2000, month=3, day=24, hour=12, minute=27)
     ts_ser = pd.Series(pd.DatetimeIndex(["2000-1-1", "2000-1-2"]))
-    check(assert_type(ts_ser, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp)
+    check_series(
+        assert_type(ts_ser, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
 
     # >, <=
-    gt1 = check(assert_type(ts > ts_ser, "pd.Series[bool]"), pd.Series, np.bool)
-    le1 = check(assert_type(ts <= ts_ser, "pd.Series[bool]"), pd.Series, np.bool)
+    gt1 = check_series(
+        assert_type(ts > ts_ser, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
+    le1 = check_series(
+        assert_type(ts <= ts_ser, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
     assert (gt1 != le1).all()
-    gt2 = check(assert_type(ts_ser > ts, "pd.Series[bool]"), pd.Series, np.bool)
-    le2 = check(assert_type(ts_ser <= ts, "pd.Series[bool]"), pd.Series, np.bool)
+    gt2 = check_series(
+        assert_type(ts_ser > ts, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
+    le2 = check_series(
+        assert_type(ts_ser <= ts, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
     assert (gt2 != le2).all()
 
     # <, >=
-    lt1 = check(assert_type(ts < ts_ser, "pd.Series[bool]"), pd.Series, np.bool)
-    ge1 = check(assert_type(ts >= ts_ser, "pd.Series[bool]"), pd.Series, np.bool)
+    lt1 = check_series(
+        assert_type(ts < ts_ser, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
+    ge1 = check_series(
+        assert_type(ts >= ts_ser, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
     assert (lt1 != ge1).all()
-    lt2 = check(assert_type(ts_ser < ts, "pd.Series[bool]"), pd.Series, np.bool)
-    ge2 = check(assert_type(ts_ser >= ts, "pd.Series[bool]"), pd.Series, np.bool)
+    lt2 = check_series(
+        assert_type(ts_ser < ts, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
+    ge2 = check_series(
+        assert_type(ts_ser >= ts, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
     assert (lt2 != ge2).all()
 
     # ==, !=
-    eq1 = check(assert_type(ts == ts_ser, "pd.Series[bool]"), pd.Series, np.bool)
-    ne1 = check(assert_type(ts != ts_ser, "pd.Series[bool]"), pd.Series, np.bool)
+    eq1 = check_series(
+        assert_type(ts == ts_ser, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
+    ne1 = check_series(
+        assert_type(ts != ts_ser, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
     assert (eq1 != ne1).all()
 
     # ==, != (ts on the rhs, use == and != of lhs)
-    eq_rhs1 = check(assert_type(ts_ser == ts, "pd.Series[bool]"), pd.Series, np.bool)
-    ne_rhs1 = check(assert_type(ts_ser != ts, "pd.Series[bool]"), pd.Series, np.bool)
+    eq_rhs1 = check_series(
+        assert_type(ts_ser == ts, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
+    ne_rhs1 = check_series(
+        assert_type(ts_ser != ts, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
     assert (eq_rhs1 != ne_rhs1).all()
 
 
@@ -1597,18 +1701,40 @@ def test_types_timestamp_series_comparisons() -> None:
     tssr = tss <= ts
     tssr2 = tss >= ts
     tssr3 = tss == ts
-    check(assert_type(tssr, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(tssr2, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(tssr3, "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(tssr, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType, np.bool_
+    )
+    check_series(
+        assert_type(tssr2, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType, np.bool_
+    )
+    check_series(
+        assert_type(tssr3, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType, np.bool_
+    )
     # GH 265
     data = pd.date_range("2022-01-01", "2022-01-31", freq="D")
     s = pd.Series(data)
     ts2 = pd.Timestamp("2022-01-15")
-    check(assert_type(s, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp)
-    check(assert_type(ts2 <= s, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(ts2 >= s, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(ts2 < s, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(ts2 > s, "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(s, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
+    check_series(
+        assert_type(ts2 <= s, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(ts2 >= s, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(ts2 < s, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType, np.bool_
+    )
+    check_series(
+        assert_type(ts2 > s, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType, np.bool_
+    )
 
 
 def test_timestamp_types_pydatetime() -> None:
@@ -1730,23 +1856,50 @@ def test_period_add_subtract() -> None:
     check(assert_type(as_period_index, pd.PeriodIndex), pd.PeriodIndex)
     scale = 24 * 60 * 60 * 10**9
     as_td_series = pd.Series(pd.timedelta_range(scale, scale, freq="D"))
-    check(assert_type(as_td_series, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(as_td_series, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     as_period_series = pd.Series(as_period_index)
-    check(assert_type(as_period_series, "pd.Series[pd.Period]"), pd.Series, pd.Period)
+    check_series(
+        assert_type(as_period_series, "pd.Series[pd.Period, DtypeObj]"),
+        pd.PeriodDtype,
+        pd.Period,
+    )
     as_timedelta_idx = pd.timedelta_range(scale, scale, freq="D")
     # offset_index is tested below
     offset_index = p - as_period_index
     # https://github.com/pandas-dev/pandas/issues/50162 dtype=object
     check(assert_type(p + offset_index, pd.Index), pd.Index, pd.Period)
 
-    check(assert_type(p + as_td_series, "pd.Series[pd.Period]"), pd.Series, pd.Period)
+    check_series(
+        assert_type(p + as_td_series, "pd.Series[pd.Period, DtypeObj]"),
+        pd.PeriodDtype,
+        pd.Period,
+    )
     check(assert_type(p + as_timedelta_idx, pd.PeriodIndex), pd.PeriodIndex)
     offset_series = as_period_series - as_period_series
-    check(assert_type(offset_series, "pd.Series[BaseOffset]"), pd.Series)
-    check(assert_type(p + offset_series, "pd.Series[pd.Period]"), pd.Series, pd.Period)
+    check_series(
+        assert_type(offset_series, "pd.Series[BaseOffset, DtypeObj]"),
+        np.dtypes.ObjectDType,
+    )
+    check_series(
+        assert_type(p + offset_series, "pd.Series[pd.Period, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        pd.Period,
+    )
     check(assert_type(offset_index, pd.Index), pd.Index)
-    check(assert_type(p - as_td_series, "pd.Series[pd.Period]"), pd.Series, pd.Period)
-    check(assert_type(as_td_series + p, "pd.Series[pd.Period]"), pd.Series, pd.Period)
+    check_series(
+        assert_type(p - as_td_series, "pd.Series[pd.Period, DtypeObj]"),
+        pd.PeriodDtype,
+        pd.Period,
+    )
+    check_series(
+        assert_type(as_td_series + p, "pd.Series[pd.Period, DtypeObj]"),
+        pd.PeriodDtype,
+        pd.Period,
+    )
 
     check(assert_type(as_timedelta_idx + p, pd.PeriodIndex), pd.PeriodIndex)
 
@@ -1779,29 +1932,77 @@ def test_period_cmp_series() -> None:
     p_ser = pd.Series(pd.period_range("2012-1-1", periods=10, freq="D"))
 
     # >, <=
-    gt1 = check(assert_type(p > p_ser, "pd.Series[bool]"), pd.Series, np.bool)
-    le1 = check(assert_type(p <= p_ser, "pd.Series[bool]"), pd.Series, np.bool)
+    gt1 = check_series(
+        assert_type(p > p_ser, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
+    le1 = check_series(
+        assert_type(p <= p_ser, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
     assert (gt1 != le1).all()
-    gt2 = check(assert_type(p_ser > p, "pd.Series[bool]"), pd.Series, np.bool)
-    le2 = check(assert_type(p_ser <= p, "pd.Series[bool]"), pd.Series, np.bool)
+    gt2 = check_series(
+        assert_type(p_ser > p, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
+    le2 = check_series(
+        assert_type(p_ser <= p, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
     assert (gt2 != le2).all()
 
     # <, >=
-    lt1 = check(assert_type(p < p_ser, "pd.Series[bool]"), pd.Series, np.bool)
-    ge1 = check(assert_type(p >= p_ser, "pd.Series[bool]"), pd.Series, np.bool)
+    lt1 = check_series(
+        assert_type(p < p_ser, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
+    ge1 = check_series(
+        assert_type(p >= p_ser, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
     assert (lt1 != ge1).all()
-    lt2 = check(assert_type(p_ser < p, "pd.Series[bool]"), pd.Series, np.bool)
-    ge2 = check(assert_type(p_ser >= p, "pd.Series[bool]"), pd.Series, np.bool)
+    lt2 = check_series(
+        assert_type(p_ser < p, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
+    ge2 = check_series(
+        assert_type(p_ser >= p, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
     assert (lt2 != ge2).all()
 
     # ==, !=
-    eq1 = check(assert_type(p == p_ser, "pd.Series[bool]"), pd.Series, np.bool)
-    ne1 = check(assert_type(p != p_ser, "pd.Series[bool]"), pd.Series, np.bool)
+    eq1 = check_series(
+        assert_type(p == p_ser, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
+    ne1 = check_series(
+        assert_type(p != p_ser, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
     assert (eq1 != ne1).all()
 
     # ==, != (p on the rhs, use == and != of lhs)
-    eq_rhs1 = check(assert_type(p_ser == p, "pd.Series[bool]"), pd.Series, np.bool)
-    ne_rhs1 = check(assert_type(p_ser != p, "pd.Series[bool]"), pd.Series, np.bool)
+    eq_rhs1 = check_series(
+        assert_type(p_ser == p, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
+    ne_rhs1 = check_series(
+        assert_type(p_ser != p, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool,
+    )
     assert (eq_rhs1 != ne_rhs1).all()
 
 

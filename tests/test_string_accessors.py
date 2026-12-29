@@ -1,15 +1,18 @@
 import functools
 import re
+from typing import Any  # noqa: F401
 from typing import assert_type
 
 import numpy as np
 import pandas as pd
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 from pandas.core.strings.accessor import StringMethods
 import pytest
 
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    check_series,
 )
 from tests._typing import np_1darray_bool
 
@@ -28,8 +31,16 @@ def test_accessors_isinstance() -> None:
 def test_string_accessors_type_preserving_series() -> None:
     s_str = pd.Series(DATA)
     s_bytes = pd.Series(DATA_BYTES)
-    check(assert_type(s_str.str.slice(0, 4, 2), "pd.Series[str]"), pd.Series, str)
-    check(assert_type(s_bytes.str.slice(0, 4, 2), "pd.Series[bytes]"), pd.Series, bytes)
+    check_series(
+        assert_type(s_str.str.slice(0, 4, 2), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+        str,
+    )
+    check_series(
+        assert_type(s_bytes.str.slice(0, 4, 2), "pd.Series[bytes, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        bytes,
+    )
 
 
 def test_string_accessors_type_preserving_index() -> None:
@@ -41,75 +52,103 @@ def test_string_accessors_type_preserving_index() -> None:
 
 def test_string_accessors_boolean_series() -> None:
     s = pd.Series(DATA)
-    _check = functools.partial(check, klass=pd.Series, dtype=np.bool_)
+    _check = functools.partial(
+        check_series, series_dtype=np.dtypes.BoolDType, scalar_type=np.bool_
+    )
 
-    _check(assert_type(s.str.startswith("a"), "pd.Series[bool]"))
-    _check(assert_type(s.str.startswith(("a", "b")), "pd.Series[bool]"))
-    _check(assert_type(s.str.contains("a"), "pd.Series[bool]"))
-    _check(assert_type(s.str.contains(re.compile(r"a"), regex=True), "pd.Series[bool]"))
-    _check(assert_type(s.str.endswith("e"), "pd.Series[bool]"))
-    _check(assert_type(s.str.endswith(("e", "f")), "pd.Series[bool]"))
-    _check(assert_type(s.str.fullmatch("apple"), "pd.Series[bool]"))
-    _check(assert_type(s.str.fullmatch(re.compile(r"apple")), "pd.Series[bool]"))
-    _check(assert_type(s.str.isalnum(), "pd.Series[bool]"))
-    _check(assert_type(s.str.isascii(), "pd.Series[bool]"))
-    _check(assert_type(s.str.isalpha(), "pd.Series[bool]"))
-    _check(assert_type(s.str.isdecimal(), "pd.Series[bool]"))
-    _check(assert_type(s.str.isdigit(), "pd.Series[bool]"))
-    _check(assert_type(s.str.isnumeric(), "pd.Series[bool]"))
-    _check(assert_type(s.str.islower(), "pd.Series[bool]"))
-    _check(assert_type(s.str.isspace(), "pd.Series[bool]"))
-    _check(assert_type(s.str.istitle(), "pd.Series[bool]"))
-    _check(assert_type(s.str.isupper(), "pd.Series[bool]"))
-    _check(assert_type(s.str.match("pp"), "pd.Series[bool]"))
-    _check(assert_type(s.str.match(re.compile(r"pp")), "pd.Series[bool]"))
+    _check(assert_type(s.str.startswith("a"), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(s.str.startswith(("a", "b")), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(s.str.contains("a"), "pd.Series[bool, DtypeObj]"))
+    _check(
+        assert_type(
+            s.str.contains(re.compile(r"a"), regex=True), "pd.Series[bool, DtypeObj]"
+        )
+    )
+    _check(assert_type(s.str.endswith("e"), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(s.str.endswith(("e", "f")), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(s.str.fullmatch("apple"), "pd.Series[bool, DtypeObj]"))
+    _check(
+        assert_type(s.str.fullmatch(re.compile(r"apple")), "pd.Series[bool, DtypeObj]")
+    )
+    _check(assert_type(s.str.isalnum(), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(s.str.isascii(), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(s.str.isalpha(), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(s.str.isdecimal(), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(s.str.isdigit(), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(s.str.isnumeric(), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(s.str.islower(), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(s.str.isspace(), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(s.str.istitle(), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(s.str.isupper(), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(s.str.match("pp"), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(s.str.match(re.compile(r"pp")), "pd.Series[bool, DtypeObj]"))
 
     sr_a = pd.DataFrame({"a": DATA})["a"]
 
-    _check(assert_type(sr_a.str.startswith("a"), "pd.Series[bool]"))
-    _check(assert_type(sr_a.str.startswith(("a", "b")), "pd.Series[bool]"))
-    _check(assert_type(sr_a.str.contains("a"), "pd.Series[bool]"))
+    _check(assert_type(sr_a.str.startswith("a"), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(sr_a.str.startswith(("a", "b")), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(sr_a.str.contains("a"), "pd.Series[bool, DtypeObj]"))
     _check(
-        assert_type(sr_a.str.contains(re.compile(r"a"), regex=True), "pd.Series[bool]")
+        assert_type(
+            sr_a.str.contains(re.compile(r"a"), regex=True), "pd.Series[bool, DtypeObj]"
+        )
     )
-    _check(assert_type(sr_a.str.endswith("e"), "pd.Series[bool]"))
-    _check(assert_type(sr_a.str.endswith(("e", "f")), "pd.Series[bool]"))
-    _check(assert_type(sr_a.str.fullmatch("apple"), "pd.Series[bool]"))
-    _check(assert_type(sr_a.str.fullmatch(re.compile(r"apple")), "pd.Series[bool]"))
-    _check(assert_type(sr_a.str.isalnum(), "pd.Series[bool]"))
-    _check(assert_type(sr_a.str.isascii(), "pd.Series[bool]"))
-    _check(assert_type(sr_a.str.isalpha(), "pd.Series[bool]"))
-    _check(assert_type(sr_a.str.isdecimal(), "pd.Series[bool]"))
-    _check(assert_type(sr_a.str.isdigit(), "pd.Series[bool]"))
-    _check(assert_type(sr_a.str.isnumeric(), "pd.Series[bool]"))
-    _check(assert_type(sr_a.str.islower(), "pd.Series[bool]"))
-    _check(assert_type(sr_a.str.isspace(), "pd.Series[bool]"))
-    _check(assert_type(sr_a.str.istitle(), "pd.Series[bool]"))
-    _check(assert_type(sr_a.str.isupper(), "pd.Series[bool]"))
-    _check(assert_type(sr_a.str.match("pp"), "pd.Series[bool]"))
-    _check(assert_type(sr_a.str.match(re.compile(r"pp")), "pd.Series[bool]"))
+    _check(assert_type(sr_a.str.endswith("e"), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(sr_a.str.endswith(("e", "f")), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(sr_a.str.fullmatch("apple"), "pd.Series[bool, DtypeObj]"))
+    _check(
+        assert_type(
+            sr_a.str.fullmatch(re.compile(r"apple")), "pd.Series[bool, DtypeObj]"
+        )
+    )
+    _check(assert_type(sr_a.str.isalnum(), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(sr_a.str.isascii(), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(sr_a.str.isalpha(), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(sr_a.str.isdecimal(), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(sr_a.str.isdigit(), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(sr_a.str.isnumeric(), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(sr_a.str.islower(), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(sr_a.str.isspace(), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(sr_a.str.istitle(), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(sr_a.str.isupper(), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(sr_a.str.match("pp"), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(sr_a.str.match(re.compile(r"pp")), "pd.Series[bool, DtypeObj]"))
 
     # test deprecated allowing non-bool values for na in .str.contains, str.startswith, and .str.endswith
     sr = pd.Series(["om", np.nan, "foo_nom", "nom", "bar_foo", np.nan, "foo"])
 
     # only None, pd.NA, np.nan, True, or False are allowed
-    _check(assert_type(sr.str.startswith("kapow", na=None), "pd.Series[bool]"))
-    _check(assert_type(sr.str.startswith("kapow", na=pd.NA), "pd.Series[bool]"))
-    _check(assert_type(sr.str.startswith("kapow", na=np.nan), "pd.Series[bool]"))
-    _check(assert_type(sr.str.startswith("kapow", na=True), "pd.Series[bool]"))
-    _check(assert_type(sr.str.startswith("kapow", na=False), "pd.Series[bool]"))
+    _check(
+        assert_type(sr.str.startswith("kapow", na=None), "pd.Series[bool, DtypeObj]")
+    )
+    _check(
+        assert_type(sr.str.startswith("kapow", na=pd.NA), "pd.Series[bool, DtypeObj]")
+    )
+    _check(
+        assert_type(sr.str.startswith("kapow", na=np.nan), "pd.Series[bool, DtypeObj]")
+    )
+    _check(
+        assert_type(sr.str.startswith("kapow", na=True), "pd.Series[bool, DtypeObj]")
+    )
+    _check(
+        assert_type(sr.str.startswith("kapow", na=False), "pd.Series[bool, DtypeObj]")
+    )
 
-    _check(assert_type(sr.str.endswith("kapow", na=None), "pd.Series[bool]"))
-    _check(assert_type(sr.str.endswith("kapow", na=pd.NA), "pd.Series[bool]"))
-    _check(assert_type(sr.str.endswith("kapow", na=np.nan), "pd.Series[bool]"))
-    _check(assert_type(sr.str.endswith("kapow", na=True), "pd.Series[bool]"))
-    _check(assert_type(sr.str.endswith("kapow", na=False), "pd.Series[bool]"))
+    _check(assert_type(sr.str.endswith("kapow", na=None), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(sr.str.endswith("kapow", na=pd.NA), "pd.Series[bool, DtypeObj]"))
+    _check(
+        assert_type(sr.str.endswith("kapow", na=np.nan), "pd.Series[bool, DtypeObj]")
+    )
+    _check(assert_type(sr.str.endswith("kapow", na=True), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(sr.str.endswith("kapow", na=False), "pd.Series[bool, DtypeObj]"))
 
-    _check(assert_type(sr.str.contains("kapow", na=None), "pd.Series[bool]"))
-    _check(assert_type(sr.str.contains("kapow", na=pd.NA), "pd.Series[bool]"))
-    _check(assert_type(sr.str.contains("kapow", na=np.nan), "pd.Series[bool]"))
-    _check(assert_type(sr.str.contains("kapow", na=True), "pd.Series[bool]"))
-    _check(assert_type(sr.str.contains("kapow", na=False), "pd.Series[bool]"))
+    _check(assert_type(sr.str.contains("kapow", na=None), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(sr.str.contains("kapow", na=pd.NA), "pd.Series[bool, DtypeObj]"))
+    _check(
+        assert_type(sr.str.contains("kapow", na=np.nan), "pd.Series[bool, DtypeObj]")
+    )
+    _check(assert_type(sr.str.contains("kapow", na=True), "pd.Series[bool, DtypeObj]"))
+    _check(assert_type(sr.str.contains("kapow", na=False), "pd.Series[bool, DtypeObj]"))
 
     if TYPE_CHECKING_INVALID_USAGE:
         sr.str.startswith("kapow", na="baz")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
@@ -205,15 +244,17 @@ def test_string_accessors_boolean_index() -> None:
 
 def test_string_accessors_integer_series() -> None:
     s = pd.Series(DATA)
-    _check = functools.partial(check, klass=pd.Series, dtype=np.integer)
-    _check(assert_type(s.str.find("p"), "pd.Series[int]"))
-    _check(assert_type(s.str.index("p"), "pd.Series[int]"))
-    _check(assert_type(s.str.rfind("e"), "pd.Series[int]"))
-    _check(assert_type(s.str.rindex("p"), "pd.Series[int]"))
-    _check(assert_type(s.str.count("pp"), "pd.Series[int]"))
-    _check(assert_type(s.str.len(), "pd.Series[int]"))
-    _check(assert_type(s.str.encode("utf-8").str.len(), "pd.Series[int]"))
-    _check(assert_type(s.str.split("p").str.len(), "pd.Series[int]"))
+    _check = functools.partial(
+        check_series, series_dtype=np.dtypes.Int64DType, scalar_type=np.integer
+    )
+    _check(assert_type(s.str.find("p"), "pd.Series[int, DtypeObj]"))
+    _check(assert_type(s.str.index("p"), "pd.Series[int, DtypeObj]"))
+    _check(assert_type(s.str.rfind("e"), "pd.Series[int, DtypeObj]"))
+    _check(assert_type(s.str.rindex("p"), "pd.Series[int, DtypeObj]"))
+    _check(assert_type(s.str.count("pp"), "pd.Series[int, DtypeObj]"))
+    _check(assert_type(s.str.len(), "pd.Series[int, DtypeObj]"))
+    _check(assert_type(s.str.encode("utf-8").str.len(), "pd.Series[int, DtypeObj]"))
+    _check(assert_type(s.str.split("p").str.len(), "pd.Series[int, DtypeObj]"))
 
     # unlike findall, find doesn't accept a compiled pattern
     with pytest.raises(TypeError):
@@ -245,111 +286,135 @@ def test_string_accessors_integer_index() -> None:
 
 def test_string_accessors_string_series() -> None:
     s = pd.Series(DATA)
-    _check = functools.partial(check, klass=pd.Series, dtype=str)
+    _check = functools.partial(
+        check_series, series_dtype=pd.StringDtype, scalar_type=str
+    )
 
-    _check(assert_type(s.str.capitalize(), "pd.Series[str]"))
-    _check(assert_type(s.str.casefold(), "pd.Series[str]"))
+    _check(assert_type(s.str.capitalize(), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(s.str.casefold(), "pd.Series[str, DtypeObj]"))
     check(assert_type(s.str.cat(sep="X"), str), str)
-    _check(assert_type(s.str.center(10), "pd.Series[str]"))
-    _check(assert_type(s.str.get(2), "pd.Series[str]"))
+    _check(assert_type(s.str.center(10), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(s.str.get(2), "pd.Series[str, DtypeObj]"))
     s_dict = pd.Series(  # example from the doc of str.get
         [{"name": "Hello", "value": "World"}, {"name": "Goodbye", "value": "Planet"}]
     )
-    _check(assert_type(s_dict.str.get("name"), "pd.Series[str]"))
-    _check(assert_type(s.str.ljust(80), "pd.Series[str]"))
-    _check(assert_type(s.str.lower(), "pd.Series[str]"))
-    _check(assert_type(s.str.lstrip("a"), "pd.Series[str]"))
-    _check(assert_type(s.str.normalize("NFD"), "pd.Series[str]"))
-    _check(assert_type(s.str.pad(80, "right"), "pd.Series[str]"))
-    _check(assert_type(s.str.removeprefix("a"), "pd.Series[str]"))
-    _check(assert_type(s.str.removesuffix("e"), "pd.Series[str]"))
-    _check(assert_type(s.str.repeat(2), "pd.Series[str]"))
-    _check(assert_type(s.str.replace("a", "X"), "pd.Series[str]"))
     _check(
-        assert_type(s.str.replace(re.compile(r"a"), "X", regex=True), "pd.Series[str]")
+        assert_type(s_dict.str.get("name"), "pd.Series[str, DtypeObj]"),
+        series_dtype=np.dtypes.ObjectDType,
     )
-    _check(assert_type(s.str.rjust(80), "pd.Series[str]"))
-    _check(assert_type(s.str.rstrip(), "pd.Series[str]"))
-    _check(assert_type(s.str.slice_replace(0, 2, "XX"), "pd.Series[str]"))
-    _check(assert_type(s.str.strip(), "pd.Series[str]"))
+    _check(assert_type(s.str.ljust(80), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(s.str.lower(), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(s.str.lstrip("a"), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(s.str.normalize("NFD"), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(s.str.pad(80, "right"), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(s.str.removeprefix("a"), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(s.str.removesuffix("e"), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(s.str.repeat(2), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(s.str.replace("a", "X"), "pd.Series[str, DtypeObj]"))
+    _check(
+        assert_type(
+            s.str.replace(re.compile(r"a"), "X", regex=True), "pd.Series[str, DtypeObj]"
+        )
+    )
+    _check(assert_type(s.str.rjust(80), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(s.str.rstrip(), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(s.str.slice_replace(0, 2, "XX"), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(s.str.strip(), "pd.Series[str, DtypeObj]"))
     # pandas-dev/pandas-stubs#1868
-    _check(assert_type(s.str.split("a").explode().str.strip(), "pd.Series[str]"))
-    _check(assert_type(s.str.swapcase(), "pd.Series[str]"))
-    _check(assert_type(s.str.title(), "pd.Series[str]"))
     _check(
-        assert_type(s.str.translate({241: "n"}), "pd.Series[str]"),
+        assert_type(s.str.split("a").explode().str.strip(), "pd.Series[str, DtypeObj]")
+    )
+    _check(assert_type(s.str.swapcase(), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(s.str.title(), "pd.Series[str, DtypeObj]"))
+    _check(
+        assert_type(s.str.translate({241: "n"}), "pd.Series[str, DtypeObj]"),
     )
     _check(
-        assert_type(s.str.translate({241: 240}), "pd.Series[str]"),
+        assert_type(s.str.translate({241: 240}), "pd.Series[str, DtypeObj]"),
     )
     trans_table: dict[int, int] = {ord("a"): ord("b")}
     _check(  # tests covariance of table values (table is read-only)
-        assert_type(s.str.translate(trans_table), "pd.Series[str]"),
+        assert_type(s.str.translate(trans_table), "pd.Series[str, DtypeObj]"),
     )
-    _check(assert_type(s.str.upper(), "pd.Series[str]"))
-    _check(assert_type(s.str.wrap(80), "pd.Series[str]"))
-    _check(assert_type(s.str.zfill(10), "pd.Series[str]"))
+    _check(assert_type(s.str.upper(), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(s.str.wrap(80), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(s.str.zfill(10), "pd.Series[str, DtypeObj]"))
 
     s_bytes = pd.Series([b"a1", b"b2", b"c3"])
-    _check(assert_type(s_bytes.str.decode("utf-8"), "pd.Series[str]"))
+    _check(assert_type(s_bytes.str.decode("utf-8"), "pd.Series[str, DtypeObj]"))
     _check(
         assert_type(
-            s_bytes.str.decode("utf-8", dtype=pd.StringDtype()), "pd.Series[str]"
+            s_bytes.str.decode("utf-8", dtype=pd.StringDtype()),
+            "pd.Series[str, DtypeObj]",
         )
     )
     s_list = pd.Series([["apple", "banana"], ["cherry", "date"], ["one", "eggplant"]])
-    _check(assert_type(s_list.str.join("-"), "pd.Series[str]"))
-    _check(assert_type(s_list.str.get(0), "pd.Series[str]"))
-    _check(assert_type(s.str.split("p").str.get(0), "pd.Series[str]"))
+    _check(
+        assert_type(s_list.str.join("-"), "pd.Series[str, DtypeObj]"),
+        series_dtype=np.dtypes.ObjectDType,
+    )
+    _check(
+        assert_type(s_list.str.get(0), "pd.Series[str, DtypeObj]"),
+        series_dtype=np.dtypes.ObjectDType,
+    )
+    _check(
+        assert_type(s.str.split("p").str.get(0), "pd.Series[str, DtypeObj]"),
+        series_dtype=np.dtypes.ObjectDType,
+    )
 
     sr_a = pd.DataFrame({"a": DATA})["a"]
 
-    _check(assert_type(sr_a.str.capitalize(), "pd.Series[str]"))
-    _check(assert_type(sr_a.str.casefold(), "pd.Series[str]"))
+    _check(assert_type(sr_a.str.capitalize(), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(sr_a.str.casefold(), "pd.Series[str, DtypeObj]"))
     check(assert_type(sr_a.str.cat(sep="X"), str), str)
-    _check(assert_type(sr_a.str.center(10), "pd.Series[str]"))
-    _check(assert_type(sr_a.str.get(2), "pd.Series[str]"))
-    _check(assert_type(sr_a.str.ljust(80), "pd.Series[str]"))
-    _check(assert_type(sr_a.str.lower(), "pd.Series[str]"))
-    _check(assert_type(sr_a.str.lstrip("a"), "pd.Series[str]"))
-    _check(assert_type(sr_a.str.normalize("NFD"), "pd.Series[str]"))
-    _check(assert_type(sr_a.str.pad(80, "right"), "pd.Series[str]"))
-    _check(assert_type(sr_a.str.removeprefix("a"), "pd.Series[str]"))
-    _check(assert_type(sr_a.str.removesuffix("e"), "pd.Series[str]"))
-    _check(assert_type(sr_a.str.repeat(2), "pd.Series[str]"))
-    _check(assert_type(sr_a.str.replace("a", "X"), "pd.Series[str]"))
+    _check(assert_type(sr_a.str.center(10), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(sr_a.str.get(2), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(sr_a.str.ljust(80), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(sr_a.str.lower(), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(sr_a.str.lstrip("a"), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(sr_a.str.normalize("NFD"), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(sr_a.str.pad(80, "right"), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(sr_a.str.removeprefix("a"), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(sr_a.str.removesuffix("e"), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(sr_a.str.repeat(2), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(sr_a.str.replace("a", "X"), "pd.Series[str, DtypeObj]"))
     _check(
         assert_type(
-            sr_a.str.replace(re.compile(r"a"), "X", regex=True), "pd.Series[str]"
+            sr_a.str.replace(re.compile(r"a"), "X", regex=True),
+            "pd.Series[str, DtypeObj]",
         )
     )
-    _check(assert_type(sr_a.str.rjust(80), "pd.Series[str]"))
-    _check(assert_type(sr_a.str.rstrip(), "pd.Series[str]"))
-    _check(assert_type(sr_a.str.slice_replace(0, 2, "XX"), "pd.Series[str]"))
-    _check(assert_type(sr_a.str.strip(), "pd.Series[str]"))
-    _check(assert_type(sr_a.str.swapcase(), "pd.Series[str]"))
-    _check(assert_type(sr_a.str.title(), "pd.Series[str]"))
+    _check(assert_type(sr_a.str.rjust(80), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(sr_a.str.rstrip(), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(sr_a.str.slice_replace(0, 2, "XX"), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(sr_a.str.strip(), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(sr_a.str.swapcase(), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(sr_a.str.title(), "pd.Series[str, DtypeObj]"))
     _check(
-        assert_type(sr_a.str.translate({241: "n"}), "pd.Series[str]"),
+        assert_type(sr_a.str.translate({241: "n"}), "pd.Series[str, DtypeObj]"),
     )
     _check(
-        assert_type(sr_a.str.translate({241: 240}), "pd.Series[str]"),
+        assert_type(sr_a.str.translate({241: 240}), "pd.Series[str, DtypeObj]"),
     )
     _check(  # tests covariance of table values (table is read-only)
-        assert_type(sr_a.str.translate(trans_table), "pd.Series[str]"),
+        assert_type(sr_a.str.translate(trans_table), "pd.Series[str, DtypeObj]"),
     )
-    _check(assert_type(sr_a.str.upper(), "pd.Series[str]"))
-    _check(assert_type(sr_a.str.wrap(80), "pd.Series[str]"))
-    _check(assert_type(sr_a.str.zfill(10), "pd.Series[str]"))
+    _check(assert_type(sr_a.str.upper(), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(sr_a.str.wrap(80), "pd.Series[str, DtypeObj]"))
+    _check(assert_type(sr_a.str.zfill(10), "pd.Series[str, DtypeObj]"))
     s_bytes = pd.Series([b"a1", b"b2", b"c3"])
-    _check(assert_type(s_bytes.str.decode("utf-8"), "pd.Series[str]"))
+    _check(assert_type(s_bytes.str.decode("utf-8"), "pd.Series[str, DtypeObj]"))
     _check(
         assert_type(
-            s_bytes.str.decode("utf-8", dtype=pd.StringDtype()), "pd.Series[str]"
+            s_bytes.str.decode("utf-8", dtype=pd.StringDtype()),
+            "pd.Series[str, DtypeObj]",
         )
     )
     s_list = pd.Series([["apple", "banana"], ["cherry", "date"], ["one", "eggplant"]])
-    _check(assert_type(s_list.str.join("-"), "pd.Series[str]"))
+    _check(
+        assert_type(s_list.str.join("-"), "pd.Series[str, DtypeObj]"),
+        series_dtype=np.dtypes.ObjectDType,
+    )
 
     # wrap doesn't accept positional arguments other than width
     if TYPE_CHECKING_INVALID_USAGE:
@@ -525,7 +590,11 @@ def test_string_accessors_string_index() -> None:
 
 def test_string_accessors_bytes_series() -> None:
     s = pd.Series(["a1", "b2", "c3"])
-    check(assert_type(s.str.encode("latin-1"), "pd.Series[bytes]"), pd.Series, bytes)
+    check_series(
+        assert_type(s.str.encode("latin-1"), "pd.Series[bytes, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        bytes,
+    )
 
 
 def test_string_accessors_bytes_index() -> None:
@@ -535,27 +604,49 @@ def test_string_accessors_bytes_index() -> None:
 
 def test_string_accessors_list_series() -> None:
     s = pd.Series(DATA)
-    _check = functools.partial(check, klass=pd.Series, dtype=list)
+    _check = functools.partial(
+        check_series, series_dtype=np.dtypes.ObjectDType, scalar_type=list
+    )
 
-    _check(assert_type(s.str.findall("pp"), "pd.Series[list[str]]"))
-    _check(assert_type(s.str.findall(re.compile(r"pp")), "pd.Series[list[str]]"))
-    _check(assert_type(s.str.split("a"), "pd.Series[list[str]]"))
-    _check(assert_type(s.str.split(re.compile(r"a")), "pd.Series[list[str]]"))
+    _check(assert_type(s.str.findall("pp"), "pd.Series[list[str], DtypeObj]"))
+    _check(
+        assert_type(s.str.findall(re.compile(r"pp")), "pd.Series[list[str], DtypeObj]")
+    )
+    _check(assert_type(s.str.split("a"), "pd.Series[list[str], DtypeObj]"))
+    _check(assert_type(s.str.split(re.compile(r"a")), "pd.Series[list[str], DtypeObj]"))
     # GH 194
-    _check(assert_type(s.str.split("a", expand=False), "pd.Series[list[str]]"))
-    _check(assert_type(s.str.rsplit("a"), "pd.Series[list[str]]"))
-    _check(assert_type(s.str.rsplit("a", expand=False), "pd.Series[list[str]]"))
+    _check(
+        assert_type(s.str.split("a", expand=False), "pd.Series[list[str], DtypeObj]")
+    )
+    _check(assert_type(s.str.rsplit("a"), "pd.Series[list[str], DtypeObj]"))
+    _check(
+        assert_type(s.str.rsplit("a", expand=False), "pd.Series[list[str], DtypeObj]")
+    )
     # pandas-dev/pandas-stubs#1868
-    _check(assert_type(s.str.split("a").explode().str.split(), "pd.Series[list[str]]"))
+    _check(
+        assert_type(
+            s.str.split("a").explode().str.split(), "pd.Series[list[str], DtypeObj]"
+        )
+    )
 
     s_a = pd.DataFrame({"a": DATA})["a"]
-    _check(assert_type(s_a.str.findall("pp"), "pd.Series[list[str]]"))
-    _check(assert_type(s_a.str.findall(re.compile(r"pp")), "pd.Series[list[str]]"))
-    _check(assert_type(s_a.str.split("a"), "pd.Series[list[str]]"))
-    _check(assert_type(s_a.str.split(re.compile(r"a")), "pd.Series[list[str]]"))
-    _check(assert_type(s_a.str.split("a", expand=False), "pd.Series[list[str]]"))
-    _check(assert_type(s_a.str.rsplit("a"), "pd.Series[list[str]]"))
-    _check(assert_type(s_a.str.rsplit("a", expand=False), "pd.Series[list[str]]"))
+    _check(assert_type(s_a.str.findall("pp"), "pd.Series[list[str], DtypeObj]"))
+    _check(
+        assert_type(
+            s_a.str.findall(re.compile(r"pp")), "pd.Series[list[str], DtypeObj]"
+        )
+    )
+    _check(assert_type(s_a.str.split("a"), "pd.Series[list[str], DtypeObj]"))
+    _check(
+        assert_type(s_a.str.split(re.compile(r"a")), "pd.Series[list[str], DtypeObj]")
+    )
+    _check(
+        assert_type(s_a.str.split("a", expand=False), "pd.Series[list[str], DtypeObj]")
+    )
+    _check(assert_type(s_a.str.rsplit("a"), "pd.Series[list[str], DtypeObj]"))
+    _check(
+        assert_type(s_a.str.rsplit("a", expand=False), "pd.Series[list[str], DtypeObj]")
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         # rsplit doesn't accept compiled pattern
@@ -667,14 +758,14 @@ def test_series_overloads_partition() -> None:
     check(
         assert_type(s.str.partition(sep=";", expand=True), pd.DataFrame), pd.DataFrame
     )
-    check(
-        assert_type(s.str.partition(sep=";", expand=False), pd.Series),
-        pd.Series,
+    check_series(
+        assert_type(s.str.partition(sep=";", expand=False), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
         object,
     )
-    check(
-        assert_type(s.str.partition(expand=False), pd.Series),
-        pd.Series,
+    check_series(
+        assert_type(s.str.partition(expand=False), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
         object,
     )
 
@@ -682,12 +773,18 @@ def test_series_overloads_partition() -> None:
     check(
         assert_type(s.str.rpartition(sep=";", expand=True), pd.DataFrame), pd.DataFrame
     )
-    check(
-        assert_type(s.str.rpartition(sep=";", expand=False), pd.Series),
-        pd.Series,
+    check_series(
+        assert_type(
+            s.str.rpartition(sep=";", expand=False), "pd.Series[Any, DtypeObj]"
+        ),
+        np.dtypes.ObjectDType,
         object,
     )
-    check(assert_type(s.str.rpartition(expand=False), pd.Series), pd.Series, object)
+    check_series(
+        assert_type(s.str.rpartition(expand=False), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        object,
+    )
 
 
 def test_index_overloads_partition() -> None:
@@ -729,47 +826,62 @@ def test_series_overloads_cat() -> None:
     s = pd.Series(DATA)
     check(assert_type(s.str.cat(sep=";"), str), str)
     check(assert_type(s.str.cat(None, sep=";"), str), str)
-    check(
+    check_series(
         assert_type(
-            s.str.cat(["A", "B", "C", "D", "E", "F", "G"], sep=";"), "pd.Series[str]"
+            s.str.cat(["A", "B", "C", "D", "E", "F", "G"], sep=";"),
+            "pd.Series[str, DtypeObj]",
         ),
-        pd.Series,
+        pd.StringDtype,
         str,
     )
-    check(
+    check_series(
         assert_type(
             s.str.cat(pd.Series(["A", "B", "C", "D", "E", "F", "G"]), sep=";"),
-            "pd.Series[str]",
+            "pd.Series[str, DtypeObj]",
         ),
-        pd.Series,
+        pd.StringDtype,
         str,
     )
     unknown_s = pd.DataFrame({"a": list("abcdefg")})["a"]
-    check(assert_type(s.str.cat(unknown_s, sep=";"), "pd.Series[str]"), pd.Series, str)
-    check(assert_type(unknown_s.str.cat(s, sep=";"), "pd.Series[str]"), pd.Series, str)
-    check(
-        assert_type(unknown_s.str.cat(unknown_s, sep=";"), "pd.Series[str]"),
-        pd.Series,
+    check_series(
+        assert_type(s.str.cat(unknown_s, sep=";"), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+        str,
+    )
+    check_series(
+        assert_type(unknown_s.str.cat(s, sep=";"), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+        str,
+    )
+    check_series(
+        assert_type(unknown_s.str.cat(unknown_s, sep=";"), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
         str,
     )
 
     shorter_s = pd.Series(["a"])
-    check(
-        assert_type(shorter_s.str.cat(np.array(["b"])), "pd.Series[str]"),
-        pd.Series,
+    check_series(
+        assert_type(shorter_s.str.cat(np.array(["b"])), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
         str,
     )
-    check(
-        assert_type(shorter_s.str.cat(pd.Categorical(["b"])), "pd.Series[str]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            shorter_s.str.cat(pd.Categorical(["b"])), "pd.Series[str, DtypeObj]"
+        ),
+        pd.StringDtype,
         str,
     )
-    check(
-        assert_type(shorter_s.str.cat(pd.array(["b"])), "pd.Series[str]"),
-        pd.Series,
+    check_series(
+        assert_type(shorter_s.str.cat(pd.array(["b"])), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
         str,
     )
-    check(assert_type(shorter_s.str.cat(("b",)), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(shorter_s.str.cat(("b",)), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+        str,
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         shorter_s.str.cat("a")  # type: ignore[call-overload] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
@@ -835,14 +947,18 @@ def test_series_overloads_extract() -> None:
     check(
         assert_type(s.str.extract(r"[ab](\d)", expand=True), pd.DataFrame), pd.DataFrame
     )
-    check(
-        assert_type(s.str.extract(r"[ab](\d)", expand=False), pd.Series),
-        pd.Series,
+    check_series(
+        assert_type(
+            s.str.extract(r"[ab](\d)", expand=False), "pd.Series[Any, DtypeObj]"
+        ),
+        pd.StringDtype,
         object,
     )
-    check(
-        assert_type(s.str.extract(r"[ab](\d)", re.IGNORECASE, False), pd.Series),
-        pd.Series,
+    check_series(
+        assert_type(
+            s.str.extract(r"[ab](\d)", re.IGNORECASE, False), "pd.Series[Any, DtypeObj]"
+        ),
+        pd.StringDtype,
         object,
     )
 
@@ -870,17 +986,21 @@ def test_series_str_replace() -> None:
     """Test replace method for Series.str GH1654."""
     sr = pd.Series(data=["A", "B_junk", "C_gunk"], name="my_messy_col")
 
-    check(
-        assert_type(sr.str.replace(pat={"A": "a", "B": "b"}), "pd.Series[str]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            sr.str.replace(pat={"A": "a", "B": "b"}), "pd.Series[str, DtypeObj]"
+        ),
+        pd.StringDtype,
         str,
     )
 
     sr_a = pd.DataFrame({"my_messy_col": ["A", "B_junk", "C_gunk"]})["my_messy_col"]
 
-    check(
-        assert_type(sr_a.str.replace(pat={"A": "a", "B": "b"}), "pd.Series[str]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            sr_a.str.replace(pat={"A": "a", "B": "b"}), "pd.Series[str, DtypeObj]"
+        ),
+        pd.StringDtype,
         str,
     )
 

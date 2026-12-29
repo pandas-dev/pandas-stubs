@@ -5,13 +5,17 @@ from typing import assert_type
 import numpy as np
 import pandas as pd
 from pandas import Categorical
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 from pandas.api.typing.aliases import Ordered
 from pandas.core.arrays.categorical import CategoricalDtype
 from pandas.core.indexes.base import Index
 
 from pandas._libs.missing import NAType
 
-from tests import check
+from tests import (
+    check,
+    check_series,
+)
 from tests._typing import (
     np_1darray,
     np_1darray_bool,
@@ -428,13 +432,29 @@ def test_categorical_eq_ne() -> None:
     check(assert_type(cat != pd.NA, np_1darray_bool), np_1darray_bool, np.bool)
 
     # Categorical vs Series (any dtype) -> Series[bool]
-    check(assert_type(cat == pd.Series(["a", "b", "c"]), "pd.Series[bool]"), pd.Series)
-    check(assert_type(cat != pd.Series(["a", "b", "c"]), "pd.Series[bool]"), pd.Series)
-    check(assert_type(cat == pd.Series([1, 2, 3]), "pd.Series[bool]"), pd.Series)
-    check(assert_type(cat != pd.Series([1, 2, 3]), "pd.Series[bool]"), pd.Series)
+    check_series(
+        assert_type(cat == pd.Series(["a", "b", "c"]), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+    )
+    check_series(
+        assert_type(cat != pd.Series(["a", "b", "c"]), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+    )
+    check_series(
+        assert_type(cat == pd.Series([1, 2, 3]), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+    )
+    check_series(
+        assert_type(cat != pd.Series([1, 2, 3]), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+    )
     s_cat = pd.Series(["a", "b", "c"], dtype="category")
-    check(assert_type(cat == s_cat, "pd.Series[bool]"), pd.Series)
-    check(assert_type(cat != s_cat, "pd.Series[bool]"), pd.Series)
+    check_series(
+        assert_type(cat == s_cat, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType
+    )
+    check_series(
+        assert_type(cat != s_cat, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType
+    )
 
 
 def test_categorical_ordering_comparison() -> None:
@@ -457,24 +477,43 @@ def test_categorical_ordering_comparison() -> None:
     s_cat = pd.Series(
         Categorical(["a", "b", "c"], categories=["a", "b", "c"], ordered=True)
     )
-    check(assert_type(cat < s_cat, "pd.Series[bool]"), pd.Series)
-    check(assert_type(cat <= s_cat, "pd.Series[bool]"), pd.Series)
-    check(assert_type(cat > s_cat, "pd.Series[bool]"), pd.Series)
-    check(assert_type(cat >= s_cat, "pd.Series[bool]"), pd.Series)
+    check_series(
+        assert_type(cat < s_cat, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType
+    )
+    check_series(
+        assert_type(cat <= s_cat, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType
+    )
+    check_series(
+        assert_type(cat > s_cat, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType
+    )
+    check_series(
+        assert_type(cat >= s_cat, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType
+    )
 
     cat_int = Categorical([1, 2, 3], categories=[1, 2, 3], ordered=True)
     check(assert_type(cat_int < cat_int, np_1darray_bool), np_1darray_bool, np.bool)
     check(assert_type(cat_int < 2, np_1darray_bool), np_1darray_bool, np.bool)
     s_cat_int = pd.Series(Categorical([1, 2, 3], categories=[1, 2, 3], ordered=True))
-    check(assert_type(cat_int < s_cat_int, "pd.Series[bool]"), pd.Series)
+    check_series(
+        assert_type(cat_int < s_cat_int, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+    )
 
     # Categorical vs plain Series (non-categorical dtype, matching value type)
     # -> Series[bool], pandas-dev/pandas-stubs#1901
     s_plain = pd.Series(["a", "b", "c"])
-    check(assert_type(cat < s_plain, "pd.Series[bool]"), pd.Series)
-    check(assert_type(cat <= s_plain, "pd.Series[bool]"), pd.Series)
-    check(assert_type(cat > s_plain, "pd.Series[bool]"), pd.Series)
-    check(assert_type(cat >= s_plain, "pd.Series[bool]"), pd.Series)
+    check_series(
+        assert_type(cat < s_plain, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType
+    )
+    check_series(
+        assert_type(cat <= s_plain, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType
+    )
+    check_series(
+        assert_type(cat > s_plain, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType
+    )
+    check_series(
+        assert_type(cat >= s_plain, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType
+    )
 
 
 def test_categorical_array() -> None:

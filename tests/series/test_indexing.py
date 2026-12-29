@@ -7,19 +7,21 @@ from typing import (
 
 import numpy as np
 import pandas as pd
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    check_series,
 )
 
 
 def test_types_select() -> None:
     # TODO: https://github.com/facebook/pyrefly/issues/4913
     s = pd.Series(data={"row1": 1, "row2": 2})
-    check(
-        assert_type(s[1:], "pd.Series[int]"),  # pyrefly: ignore[assert-type]
-        pd.Series,
+    check_series(
+        assert_type(s[1:], "pd.Series[int, DtypeObj]"),  # pyrefly: ignore[assert-type]
+        np.dtypes.Int64DType,
         np.integer,
     )
 
@@ -109,7 +111,7 @@ def test_types_getitem() -> None:
     check(assert_type(s["key"], Any), list)
     s2 = pd.Series([0, 1, 2, 3])
     check(assert_type(s2[0], int), np.integer)
-    check(assert_type(s[:2], pd.Series), pd.Series)
+    check_series(assert_type(s[:2], "pd.Series[Any, DtypeObj]"), np.dtypes.ObjectDType)
 
     if TYPE_CHECKING_INVALID_USAGE:
         st = {"a"}
@@ -130,8 +132,16 @@ def test_multiindex_loc() -> None:
     s = pd.Series(
         [1, 2, 3, 4], index=pd.MultiIndex.from_product([[1, 2], ["a", "b"]]), dtype=int
     )
-    check(assert_type(s.loc[1, :], "pd.Series[int]"), pd.Series, np.int_)
-    check(assert_type(s.loc[pd.Index([1]), :], "pd.Series[int]"), pd.Series, np.int_)
+    check_series(
+        assert_type(s.loc[1, :], "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.int_,
+    )
+    check_series(
+        assert_type(s.loc[pd.Index([1]), :], "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.int_,
+    )
     check(assert_type(s.loc[1, "a"], int), np.int_)
 
 
@@ -142,9 +152,9 @@ def test_multiindex_loc_str_tuple() -> None:
         dtype=int,
     )
     check(assert_type(s.loc[("A", "c")], int), np.int_)
-    check(
-        assert_type(s.loc[[("A", "c"), ("B", "d")]], "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.loc[[("A", "c"), ("B", "d")]], "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.int_,
     )
 
@@ -169,13 +179,31 @@ def test_series_loc_setitem() -> None:
 
 def test_series_isin() -> None:
     s = pd.Series([1, 2, 3, 4, 5])
-    check(assert_type(s.isin([3, 4]), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(s.isin({3, 4}), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(
-        assert_type(s.isin(pd.Series([3, 4])), "pd.Series[bool]"), pd.Series, np.bool_
+    check_series(
+        assert_type(s.isin([3, 4]), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
     )
-    check(assert_type(s.isin(pd.Index([3, 4])), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(s.isin(iter([3, "4"])), "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(s.isin({3, 4}), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(s.isin(pd.Series([3, 4])), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(s.isin(pd.Index([3, 4])), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(s.isin(iter([3, "4"])), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
 
 def test_series_index_isin() -> None:
@@ -184,19 +212,37 @@ def test_series_index_isin() -> None:
     t2 = s.loc[~s.index.isin([1, 3])]
     t3 = s[s.index.isin([1, 3])]
     t4 = s[~s.index.isin([1, 3])]
-    check(assert_type(t1, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(t2, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(t3, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(t4, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(t1, "pd.Series[int, DtypeObj]"), np.dtypes.Int64DType, np.integer
+    )
+    check_series(
+        assert_type(t2, "pd.Series[int, DtypeObj]"), np.dtypes.Int64DType, np.integer
+    )
+    check_series(
+        assert_type(t3, "pd.Series[int, DtypeObj]"), np.dtypes.Int64DType, np.integer
+    )
+    check_series(
+        assert_type(t4, "pd.Series[int, DtypeObj]"), np.dtypes.Int64DType, np.integer
+    )
 
 
 def test_series_invert() -> None:
     s1 = pd.Series([True, False, True])
     s2 = ~s1
-    check(assert_type(s2, "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(s2, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType, np.bool_
+    )
     s3 = pd.Series([1, 2, 3])
-    check(assert_type(s3[s2], "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s3.loc[s2], "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s3[s2], "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s3.loc[s2], "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
 
 def test_series_multiindex_getitem() -> None:
@@ -212,7 +258,10 @@ def test_iloc_getitem_list() -> None:
 
     values_s = pd.Series(np.arange(10), name="a")
 
-    check(assert_type(values_s.iloc[indices], pd.Series), pd.Series)
+    check_series(
+        assert_type(values_s.iloc[indices], "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
 
 
 def test_iloc_setitem_list() -> None:
@@ -239,15 +288,39 @@ def test_iloc_getitem_ndarray() -> None:
 
     values_s = pd.Series(np.arange(10), name="a")
 
-    check(assert_type(values_s.iloc[indices_i8], pd.Series), pd.Series)
-    check(assert_type(values_s.iloc[indices_i16], pd.Series), pd.Series)
-    check(assert_type(values_s.iloc[indices_i32], pd.Series), pd.Series)
-    check(assert_type(values_s.iloc[indices_i64], pd.Series), pd.Series)
+    check_series(
+        assert_type(values_s.iloc[indices_i8], "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(values_s.iloc[indices_i16], "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(values_s.iloc[indices_i32], "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(values_s.iloc[indices_i64], "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
 
-    check(assert_type(values_s.iloc[indices_u8], pd.Series), pd.Series)
-    check(assert_type(values_s.iloc[indices_u16], pd.Series), pd.Series)
-    check(assert_type(values_s.iloc[indices_u32], pd.Series), pd.Series)
-    check(assert_type(values_s.iloc[indices_u64], pd.Series), pd.Series)
+    check_series(
+        assert_type(values_s.iloc[indices_u8], "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(values_s.iloc[indices_u16], "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(values_s.iloc[indices_u32], "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(values_s.iloc[indices_u64], "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
 
 
 def test_iloc_setitem_ndarray() -> None:
@@ -279,7 +352,11 @@ def test_iloc_setitem_ndarray() -> None:
 def test_loc_callable() -> None:
     # GH 586
     s = pd.Series([1, 2])
-    check(assert_type(s.loc[lambda x: x > 1], "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s.loc[lambda x: x > 1], "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
 
 def test_series_setitem_multiindex() -> None:
@@ -326,12 +403,12 @@ def test_slice_timestamp() -> None:
     # s1 = s.loc["2025-01-15":"2025-01-20"]
 
     # GH 397
-    check(
+    check_series(
         assert_type(
             s.loc[pd.Timestamp("2025-01-15") : pd.Timestamp("2025-01-20")],
-            "pd.Series[int]",
+            "pd.Series[int, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.Int64DType,
         np.integer,
     )
 
@@ -339,7 +416,11 @@ def test_slice_timestamp() -> None:
 def test_series_single_slice() -> None:
     # GH 572
     s = pd.Series([1, 2, 3])
-    check(assert_type(s.loc[:], "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s.loc[:], "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
     s.loc[:] = 1 + s
 
@@ -350,4 +431,8 @@ def test_series_index_timestamp() -> None:
     dt2 = pd.to_datetime("2023-05-02")
     s = pd.Series([1, 2], index=[dt1, dt2])
     check(assert_type(s[dt1], int), np.integer)
-    check(assert_type(s.loc[[dt1]], "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s.loc[[dt1]], "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )

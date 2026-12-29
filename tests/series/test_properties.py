@@ -7,6 +7,7 @@ from typing import (
 
 import numpy as np
 import pandas as pd
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 from pandas.api.typing.aliases import TimeUnit
 from pandas.core.indexes.accessors import (
     DatetimeProperties,
@@ -20,6 +21,7 @@ from pandas.errors import Pandas4Warning
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    check_series,
     pytest_warns_bounded,
     pytest_warns_dt_alias_pandas4,
 )
@@ -71,50 +73,182 @@ def test_series_dt_any_timestamp_period() -> None:
     )
 
     ts = df["ts"]
-    check(assert_type(ts, pd.Series), pd.Series, pd.Timestamp)
-    check(assert_type(ts.dt.year, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(ts.dt.month, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(ts.dt.day, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(ts.dt.hour, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(ts.dt.minute, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(ts.dt.second, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(ts, "pd.Series[Any, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
+    check_series(
+        assert_type(ts.dt.year, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(ts.dt.month, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(ts.dt.day, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(ts.dt.hour, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(ts.dt.minute, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(ts.dt.second, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
     with pytest_warns_dt_alias_pandas4():
-        check(assert_type(ts.dt.dayofweek, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(ts.dt.day_of_week, "pd.Series[int]"), pd.Series, np.integer)
+        check_series(
+            assert_type(ts.dt.dayofweek, "pd.Series[int, DtypeObj]"),
+            np.dtypes.Int32DType,
+            np.integer,
+        )
+    check_series(
+        assert_type(ts.dt.day_of_week, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
     with pytest_warns_dt_alias_pandas4():
-        check(assert_type(ts.dt.weekday, "pd.Series[int]"), pd.Series, np.integer)
+        check_series(
+            assert_type(ts.dt.weekday, "pd.Series[int, DtypeObj]"),
+            np.dtypes.Int32DType,
+            np.integer,
+        )
     with pytest_warns_dt_alias_pandas4():
-        check(assert_type(ts.dt.dayofyear, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(ts.dt.day_of_year, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(ts.dt.quarter, "pd.Series[int]"), pd.Series, np.integer)
+        check_series(
+            assert_type(ts.dt.dayofyear, "pd.Series[int, DtypeObj]"),
+            np.dtypes.Int32DType,
+            np.integer,
+        )
+    check_series(
+        assert_type(ts.dt.day_of_year, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(ts.dt.quarter, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
     with pytest_warns_dt_alias_pandas4():
-        check(assert_type(ts.dt.daysinmonth, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(ts.dt.days_in_month, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(ts.dt.is_leap_year, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(ts.dt.strftime("%Y"), "pd.Series[str]"), pd.Series, str)
+        check_series(
+            assert_type(ts.dt.daysinmonth, "pd.Series[int, DtypeObj]"),
+            np.dtypes.Int32DType,
+            np.integer,
+        )
+    check_series(
+        assert_type(ts.dt.days_in_month, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(ts.dt.is_leap_year, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(ts.dt.strftime("%Y"), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+        str,
+    )
 
     p = df["p"]
-    check(assert_type(p, pd.Series), pd.Series, pd.Period)
-    check(assert_type(p.dt.year, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(p.dt.month, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(p.dt.day, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(p.dt.hour, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(p.dt.minute, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(p.dt.second, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(assert_type(p, "pd.Series[Any, DtypeObj]"), pd.PeriodDtype, pd.Period)
+    check_series(
+        assert_type(p.dt.year, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(p.dt.month, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(p.dt.day, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(p.dt.hour, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(p.dt.minute, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(p.dt.second, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
     with pytest_warns_dt_alias_pandas4():
-        check(assert_type(p.dt.dayofweek, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(p.dt.day_of_week, "pd.Series[int]"), pd.Series, np.integer)
+        check_series(
+            assert_type(p.dt.dayofweek, "pd.Series[int, DtypeObj]"),
+            np.dtypes.Int64DType,
+            np.integer,
+        )
+    check_series(
+        assert_type(p.dt.day_of_week, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
     with pytest_warns_dt_alias_pandas4():
-        check(assert_type(p.dt.weekday, "pd.Series[int]"), pd.Series, np.integer)
+        check_series(
+            assert_type(p.dt.weekday, "pd.Series[int, DtypeObj]"),
+            np.dtypes.Int64DType,
+            np.integer,
+        )
     with pytest_warns_dt_alias_pandas4():
-        check(assert_type(p.dt.dayofyear, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(p.dt.day_of_year, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(p.dt.quarter, "pd.Series[int]"), pd.Series, np.integer)
+        check_series(
+            assert_type(p.dt.dayofyear, "pd.Series[int, DtypeObj]"),
+            np.dtypes.Int64DType,
+            np.integer,
+        )
+    check_series(
+        assert_type(p.dt.day_of_year, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(p.dt.quarter, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
     with pytest_warns_dt_alias_pandas4():
-        check(assert_type(p.dt.daysinmonth, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(p.dt.days_in_month, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(p.dt.is_leap_year, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(p.dt.strftime("%Y"), "pd.Series[str]"), pd.Series, str)
+        check_series(
+            assert_type(p.dt.daysinmonth, "pd.Series[int, DtypeObj]"),
+            np.dtypes.Int64DType,
+            np.integer,
+        )
+    check_series(
+        assert_type(p.dt.days_in_month, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(p.dt.is_leap_year, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(p.dt.strftime("%Y"), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+        str,
+    )
 
 
 def test_series_dt_any_timestamp_timedelta() -> None:
@@ -127,20 +261,60 @@ def test_series_dt_any_timestamp_timedelta() -> None:
     )
 
     ts = df["ts"]
-    check(assert_type(ts, pd.Series), pd.Series, pd.Timestamp)
-    check(assert_type(ts.dt.round("D"), "pd.Series[Any]"), pd.Series, pd.Timestamp)
-    check(assert_type(ts.dt.floor("D"), "pd.Series[Any]"), pd.Series, pd.Timestamp)
-    check(assert_type(ts.dt.ceil("D"), "pd.Series[Any]"), pd.Series, pd.Timestamp)
+    check_series(
+        assert_type(ts, "pd.Series[Any, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
+    check_series(
+        assert_type(ts.dt.round("D"), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
+    check_series(
+        assert_type(ts.dt.floor("D"), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
+    check_series(
+        assert_type(ts.dt.ceil("D"), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
     check(assert_type(ts.dt.unit, TimeUnit), str)
-    check(assert_type(ts.dt.as_unit("s"), "pd.Series[Any]"), pd.Series, pd.Timestamp)
+    check_series(
+        assert_type(ts.dt.as_unit("s"), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
 
     td = df["td"]
-    check(assert_type(td, pd.Series), pd.Series, pd.Timedelta)
-    check(assert_type(td.dt.round("D"), "pd.Series[Any]"), pd.Series, pd.Timedelta)
-    check(assert_type(td.dt.floor("D"), "pd.Series[Any]"), pd.Series, pd.Timedelta)
-    check(assert_type(td.dt.ceil("D"), "pd.Series[Any]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(td, "pd.Series[Any, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(td.dt.round("D"), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(td.dt.floor("D"), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(td.dt.ceil("D"), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     check(assert_type(td.dt.unit, TimeUnit), str)
-    check(assert_type(td.dt.as_unit("s"), "pd.Series[Any]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(td.dt.as_unit("s"), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
 
 
 def test_series_dt_any_timestamp() -> None:
@@ -153,43 +327,107 @@ def test_series_dt_any_timestamp() -> None:
     )
 
     ts = df["ts"]
-    check(assert_type(ts, pd.Series), pd.Series, pd.Timestamp)
-    check(assert_type(ts.dt.microsecond, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(ts.dt.nanosecond, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(ts.dt.is_month_start, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(ts.dt.is_month_end, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(ts.dt.is_quarter_start, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(ts.dt.is_quarter_end, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(ts.dt.is_year_start, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(ts.dt.is_year_end, "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(ts, "pd.Series[Any, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
+    check_series(
+        assert_type(ts.dt.microsecond, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(ts.dt.nanosecond, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(ts.dt.is_month_start, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(ts.dt.is_month_end, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(ts.dt.is_quarter_start, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(ts.dt.is_quarter_end, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(ts.dt.is_year_start, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(ts.dt.is_year_end, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
     check(assert_type(ts.dt.tz, dt.tzinfo | None), type(None))
-    check(assert_type(ts.dt.date, "pd.Series[dt.date]"), pd.Series, dt.date)
-    check(assert_type(ts.dt.time, "pd.Series[dt.time]"), pd.Series, dt.time)
-    check(assert_type(ts.dt.timetz, "pd.Series[dt.time]"), pd.Series, dt.time)
-    check(
-        assert_type(ts.dt.to_period("D"), "pd.Series[pd.Period]"), pd.Series, pd.Period
+    check_series(
+        assert_type(ts.dt.date, "pd.Series[dt.date, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        dt.date,
     )
-    check(
-        assert_type(ts.dt.tz_localize("UTC"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(ts.dt.time, "pd.Series[dt.time, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        dt.time,
+    )
+    check_series(
+        assert_type(ts.dt.timetz, "pd.Series[dt.time, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        dt.time,
+    )
+    check_series(
+        assert_type(ts.dt.to_period("D"), "pd.Series[pd.Period, DtypeObj]"),
+        pd.PeriodDtype,
+        pd.Period,
+    )
+    check_series(
+        assert_type(ts.dt.tz_localize("UTC"), "pd.Series[pd.Timestamp, DtypeObj]"),
+        pd.DatetimeTZDtype,
         pd.Timestamp,
     )
-    check(
-        assert_type(ts.dt.normalize(), "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(ts.dt.normalize(), "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(assert_type(ts.dt.month_name(), "pd.Series[str]"), pd.Series, str)
-    check(assert_type(ts.dt.day_name(), "pd.Series[str]"), pd.Series, str)
-    check(assert_type(ts.dt.to_pydatetime(), pd.Series), pd.Series, dt.datetime)
+    check_series(
+        assert_type(ts.dt.month_name(), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
+    check_series(
+        assert_type(ts.dt.day_name(), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
+    check_series(
+        assert_type(ts.dt.to_pydatetime(), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        dt.datetime,
+    )
     check(assert_type(ts.dt.isocalendar(), pd.DataFrame), pd.DataFrame)
 
     ts_utc = df["ts_utc"]
-    check(assert_type(ts_utc, pd.Series), pd.Series, pd.Timestamp)
+    check_series(
+        assert_type(ts_utc, "pd.Series[Any, DtypeObj]"),
+        pd.DatetimeTZDtype,
+        pd.Timestamp,
+    )
     check(assert_type(ts_utc.dt.tz, dt.tzinfo | None), dt.tzinfo)
-    check(
-        assert_type(ts_utc.dt.tz_convert("America/Panama"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            ts_utc.dt.tz_convert("America/Panama"), "pd.Series[pd.Timestamp, DtypeObj]"
+        ),
+        pd.DatetimeTZDtype,
         pd.Timestamp,
     )
 
@@ -199,11 +437,31 @@ def test_series_dt_any_timedelta() -> None:
     df = pd.DataFrame({"td": pd.timedelta_range(start="1 day", periods=10)})
 
     td = df["td"]
-    check(assert_type(td, pd.Series), pd.Series, pd.Timedelta)
-    check(assert_type(td.dt.days, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(td.dt.seconds, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(td.dt.microseconds, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(td.dt.nanoseconds, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(td, "pd.Series[Any, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(td.dt.days, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(td.dt.seconds, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(td.dt.microseconds, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(td.dt.nanoseconds, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
     check(assert_type(td.dt.components, pd.DataFrame), pd.DataFrame)
     with pytest_warns_bounded(
         Pandas4Warning,
@@ -216,7 +474,11 @@ def test_series_dt_any_timedelta() -> None:
             np_1darray_object,
             dt.timedelta,
         )
-    check(assert_type(td.dt.total_seconds(), "pd.Series[float]"), pd.Series, float)
+    check_series(
+        assert_type(td.dt.total_seconds(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
 
 
 def test_series_dt_any_period() -> None:
@@ -224,20 +486,32 @@ def test_series_dt_any_period() -> None:
     df = pd.DataFrame({"p": pd.period_range(start="2022-06-01", periods=10)})
 
     p = df["p"]
-    check(assert_type(p, pd.Series), pd.Series, pd.Period)
-    check(assert_type(p.dt.qyear, "pd.Series[int]"), pd.Series, np.integer)
-    check(
-        assert_type(p.dt.start_time, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp
+    check_series(assert_type(p, "pd.Series[Any, DtypeObj]"), pd.PeriodDtype, pd.Period)
+    check_series(
+        assert_type(p.dt.qyear, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
     )
-    check(
-        assert_type(p.dt.end_time, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp
-    )
-    check(
-        assert_type(p.dt.to_timestamp(), "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(p.dt.start_time, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(assert_type(p.dt.asfreq("D"), "pd.Series[pd.Period]"), pd.Series, pd.Period)
+    check_series(
+        assert_type(p.dt.end_time, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
+    check_series(
+        assert_type(p.dt.to_timestamp(), "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
+    check_series(
+        assert_type(p.dt.asfreq("D"), "pd.Series[pd.Period, DtypeObj]"),
+        pd.PeriodDtype,
+        pd.Period,
+    )
 
 
 def test_series_dt_any_freq() -> None:
@@ -269,10 +543,20 @@ def test_series_dt_any_freq() -> None:
 
 def test_property_list() -> None:
     series = pd.Series([[1, 2, 3], [4, 5]], dtype=pd.ArrowDtype(pa.list_(pa.int64())))
-    check(assert_type(series.list.len(), "pd.Series[int]"), pd.Series, int)
-    check(assert_type(series.list.flatten(), pd.Series), pd.Series)
-    check(assert_type(series.list[0], pd.Series), pd.Series)
-    check(assert_type(series.list[1:], pd.Series), pd.Series)
+    check_series(
+        assert_type(series.list.len(), "pd.Series[int, DtypeObj]"),
+        pd.ArrowDtype(pa.int32()),
+        int,
+    )
+    check_series(
+        assert_type(series.list.flatten(), "pd.Series[Any, DtypeObj]"),
+        pd.ArrowDtype(pa.int64()),
+    )
+    check_series(
+        assert_type(series.list[0], "pd.Series[Any, DtypeObj]"),
+        pd.ArrowDtype(pa.int64()),
+    )
+    check_series(assert_type(series.list[1:], "pd.Series[Any, DtypeObj]"), series.dtype)
 
     if TYPE_CHECKING_INVALID_USAGE:
         for _ in series.list:  # type: ignore[attr-defined,func-returns-value,unused-ignore] # pyright: ignore[reportGeneralTypeIssues,reportUnknownVariableType] # ty: ignore[not-iterable]

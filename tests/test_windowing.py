@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 import sys
+from typing import Any  # noqa: F401
 from typing import assert_type
 
 import numpy as np
@@ -13,6 +14,7 @@ from pandas import (
     Timedelta,
     date_range,
 )
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 from pandas.core.indexers.objects import (
     FixedForwardWindowIndexer,
     VariableOffsetWindowIndexer,
@@ -28,6 +30,7 @@ from pandas._libs.tslibs.offsets import BaseOffset
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    check_series,
 )
 from tests._typing import (
     np_1darray_intp,
@@ -112,20 +115,32 @@ def test_rolling_datetime_index() -> None:
     check(
         assert_type(DF_DTI.rolling(offset_1d), "Rolling[DataFrame]"), Rolling, DataFrame
     )
-    check(assert_type(S_DTI.rolling("1D"), "Rolling[Series]"), Rolling, Series)
     check(
-        assert_type(S_DTI.rolling(offset_1d), "Rolling[Series]"),
+        assert_type(S_DTI.rolling("1D"), "Rolling[Series[Any, DtypeObj]]"),
+        Rolling,
+        Series,
+    )
+    check(
+        assert_type(S_DTI.rolling(offset_1d), "Rolling[Series[Any, DtypeObj]]"),
         Rolling,
         Series,
     )
 
     td = Timedelta("1D")
     check(assert_type(DF_DTI.rolling(td), "Rolling[DataFrame]"), Rolling, DataFrame)
-    check(assert_type(S_DTI.rolling(td), "Rolling[Series]"), Rolling, Series)
+    check(
+        assert_type(S_DTI.rolling(td), "Rolling[Series[Any, DtypeObj]]"),
+        Rolling,
+        Series,
+    )
 
     dttd = dt.timedelta(days=1)
     check(assert_type(DF_DTI.rolling(dttd), "Rolling[DataFrame]"), Rolling, DataFrame)
-    check(assert_type(S_DTI.rolling(dttd), "Rolling[Series]"), Rolling, Series)
+    check(
+        assert_type(S_DTI.rolling(dttd), "Rolling[Series[Any, DtypeObj]]"),
+        Rolling,
+        Series,
+    )
 
 
 def test_rolling_apply() -> None:
@@ -203,37 +218,108 @@ def test_rolling_aggregate() -> None:
 
 
 def test_rolling_basic_math_series() -> None:
-    check(assert_type(S.rolling(10, min_periods=10).count(), Series), Series)
-    check(assert_type(S.rolling(10, min_periods=10).sum(), Series), Series)
-    check(assert_type(S.rolling(10, min_periods=10).mean(), Series), Series)
-    check(assert_type(S.rolling(10, min_periods=10).median(), Series), Series)
-    check(assert_type(S.rolling(10, min_periods=10).var(), Series), Series)
-    check(assert_type(S.rolling(10, min_periods=10).std(), Series), Series)
-    check(assert_type(S.rolling(10, min_periods=10).min(), Series), Series)
-    check(assert_type(S.rolling(10, min_periods=10).max(), Series), Series)
-    check(assert_type(S.rolling(10, min_periods=10).corr(), Series), Series)
-    check(assert_type(S.rolling(10, min_periods=10).cov(), Series), Series)
-    check(assert_type(S.rolling(10, min_periods=10).skew(), Series), Series)
-    check(assert_type(S.rolling(10, min_periods=10).kurt(), Series), Series)
-    check(assert_type(S.rolling(10, min_periods=10).sem(), Series), Series)
-    check(assert_type(S.rolling(10).quantile(0.5), Series), Series)
-    check(assert_type(S.rolling(10).rank("average"), Series), Series)
-    check(assert_type(S.rolling(10).rank("min"), Series), Series)
-    check(assert_type(S.rolling(10).rank("max"), Series), Series)
+    check_series(
+        assert_type(S.rolling(10, min_periods=10).count(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.rolling(10, min_periods=10).sum(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.rolling(10, min_periods=10).mean(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.rolling(10, min_periods=10).median(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.rolling(10, min_periods=10).var(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.rolling(10, min_periods=10).std(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.rolling(10, min_periods=10).min(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.rolling(10, min_periods=10).max(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.rolling(10, min_periods=10).corr(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.rolling(10, min_periods=10).cov(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.rolling(10, min_periods=10).skew(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.rolling(10, min_periods=10).kurt(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.rolling(10, min_periods=10).sem(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.rolling(10).quantile(0.5), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.rolling(10).rank("average"), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.rolling(10).rank("min"), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.rolling(10).rank("max"), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
 
 
 def test_rolling_apply_series() -> None:
-    check(assert_type(S.rolling(10).apply(np.mean), Series), Series)
-    check(assert_type(S.rolling(10).apply(_s_mean), Series), Series)
-    check(assert_type(S.rolling(10).apply(_np_mean_s_0, raw=True), Series), Series)
+    check_series(
+        assert_type(S.rolling(10).apply(np.mean), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.rolling(10).apply(_s_mean), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(
+            S.rolling(10).apply(_np_mean_s_0, raw=True), "Series[Any, DtypeObj]"
+        ),
+        np.dtypes.Float64DType,
+    )
 
 
 def test_rolling_aggregate_series() -> None:
-    check(assert_type(S.rolling(10).aggregate("mean"), Series), Series)
+    check_series(
+        assert_type(S.rolling(10).aggregate("mean"), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
 
-    check(assert_type(S.rolling(10).aggregate(_s_mean), Series), Series)
+    check_series(
+        assert_type(S.rolling(10).aggregate(_s_mean), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
 
-    check(assert_type(S.rolling(10).aggregate(np.mean), Series), Series)
+    check_series(
+        assert_type(S.rolling(10).aggregate(np.mean), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
 
     check(assert_type(S.rolling(10).aggregate([np.mean]), DataFrame), DataFrame)
     check(
@@ -247,12 +333,30 @@ def test_rolling_aggregate_series() -> None:
         ),
         DataFrame,
     )
-    check(assert_type(S.rolling(10).agg("sum"), Series), Series)
-    check(assert_type(S.rolling(10).agg("nunique"), Series), Series)
-    check(assert_type(S.rolling(10).agg("quantile", 0.5), Series), Series)
-    check(assert_type(S.rolling(10).agg(_s_add, 1), Series), Series)
-    check(assert_type(S.rolling(10).agg(_s_add, x=1), Series), Series)
-    check(assert_type(S.rolling(10).agg(lambda s: s.sum()), Series), Series)
+    check_series(
+        assert_type(S.rolling(10).agg("sum"), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.rolling(10).agg("nunique"), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.rolling(10).agg("quantile", 0.5), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.rolling(10).agg(_s_add, 1), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.rolling(10).agg(_s_add, x=1), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.rolling(10).agg(lambda s: s.sum()), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         S.rolling(10).agg(_s_add)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
@@ -316,37 +420,105 @@ def test_expanding_aggregate() -> None:
 
 
 def test_expanding_basic_math_series() -> None:
-    check(assert_type(S.expanding(10, "single").sum(), Series), Series)
-    check(assert_type(S.expanding(10).count(), Series), Series)
-    check(assert_type(S.expanding(10).sum(), Series), Series)
-    check(assert_type(S.expanding(10).mean(), Series), Series)
-    check(assert_type(S.expanding(10).median(), Series), Series)
-    check(assert_type(S.expanding(10).var(), Series), Series)
-    check(assert_type(S.expanding(10).std(), Series), Series)
-    check(assert_type(S.expanding(10).min(), Series), Series)
-    check(assert_type(S.expanding(10).max(), Series), Series)
-    check(assert_type(S.expanding(10).corr(), Series), Series)
-    check(assert_type(S.expanding(10).cov(), Series), Series)
-    check(assert_type(S.expanding(10).skew(), Series), Series)
-    check(assert_type(S.expanding(10).kurt(), Series), Series)
-    check(assert_type(S.expanding(10).sem(), Series), Series)
-    check(assert_type(S.expanding(10).quantile(0.5), Series), Series)
-    check(assert_type(S.expanding(10).rank("average"), Series), Series)
-    check(assert_type(S.expanding(10).rank("min"), Series), Series)
-    check(assert_type(S.expanding(10).rank("max"), Series), Series)
+    check_series(
+        assert_type(S.expanding(10, "single").sum(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.expanding(10).count(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.expanding(10).sum(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.expanding(10).mean(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.expanding(10).median(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.expanding(10).var(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.expanding(10).std(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.expanding(10).min(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.expanding(10).max(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.expanding(10).corr(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.expanding(10).cov(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.expanding(10).skew(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.expanding(10).kurt(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.expanding(10).sem(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.expanding(10).quantile(0.5), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.expanding(10).rank("average"), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.expanding(10).rank("min"), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.expanding(10).rank("max"), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         S.expanding(10, axis=0)  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[unexpected-keyword] # ty: ignore[unknown-argument]
 
 
 def test_expanding_apply_series() -> None:
-    check(assert_type(S.expanding(10).apply(np.mean), Series), Series)
-    check(assert_type(S.expanding(10).apply(_s_mean), Series), Series)
-    check(assert_type(S.expanding(10).apply(_np_mean_s_0, raw=True), Series), Series)
+    check_series(
+        assert_type(S.expanding(10).apply(np.mean), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.expanding(10).apply(_s_mean), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(
+            S.expanding(10).apply(_np_mean_s_0, raw=True), "Series[Any, DtypeObj]"
+        ),
+        np.dtypes.Float64DType,
+    )
 
 
 def test_expanding_aggregate_series() -> None:
-    check(assert_type(S.expanding(10).aggregate(np.mean), Series), Series)
+    check_series(
+        assert_type(S.expanding(10).aggregate(np.mean), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
     check(
         assert_type(S.expanding(10).aggregate(["mean", np.mean]), DataFrame),
         DataFrame,
@@ -357,9 +529,18 @@ def test_expanding_aggregate_series() -> None:
         ),
         DataFrame,
     )
-    check(assert_type(S.expanding(10).agg("sum"), Series), Series)
-    check(assert_type(S.expanding(10).agg(_s_add, 1), Series), Series)
-    check(assert_type(S.expanding(10).agg(_s_add, x=1), Series), Series)
+    check_series(
+        assert_type(S.expanding(10).agg("sum"), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.expanding(10).agg(_s_add, 1), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.expanding(10).agg(_s_add, x=1), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         S.expanding(10).agg(_s_add)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
@@ -434,18 +615,37 @@ def test_ewm_aggregate() -> None:
 
 
 def test_ewm_basic_math_series() -> None:
-    check(assert_type(S.ewm(span=10).sum(), Series), Series)
-    check(assert_type(S.ewm(span=10).mean(), Series), Series)
-    check(assert_type(S.ewm(span=10).var(), Series), Series)
-    check(assert_type(S.ewm(span=10).std(), Series), Series)
-    check(assert_type(S.ewm(span=10).corr(), Series), Series)
-    check(assert_type(S.ewm(span=10).cov(), Series), Series)
+    check_series(
+        assert_type(S.ewm(span=10).sum(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.ewm(span=10).mean(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.ewm(span=10).var(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.ewm(span=10).std(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.ewm(span=10).corr(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.ewm(span=10).cov(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
 
-    check(
+    check_series(
         assert_type(
-            S.ewm(10, None, None, None, 0, True, False, None, "single").mean(), Series
+            S.ewm(10, None, None, None, 0, True, False, None, "single").mean(),
+            "Series[Any, DtypeObj]",
         ),
-        Series,
+        np.dtypes.Float64DType,
     )
     if TYPE_CHECKING_INVALID_USAGE:
         S.ewm(span=10, axis=0)  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[unexpected-keyword] # ty: ignore[unknown-argument]
@@ -453,8 +653,14 @@ def test_ewm_basic_math_series() -> None:
 
 def test_ewm_aggregate_series() -> None:
     # TODO: pandas-dev/pandas#63855, only str function names are possible, not callable, add tests
-    check(assert_type(S.ewm(span=10).agg("sum"), Series), Series)
-    check(assert_type(S.ewm(span=10).aggregate("mean"), Series), Series)
+    check_series(
+        assert_type(S.ewm(span=10).agg("sum"), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.ewm(span=10).aggregate("mean"), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
     check(assert_type(S.ewm(span=10).aggregate(["mean", "std"]), DataFrame), DataFrame)
     check(
         assert_type(
@@ -498,9 +704,11 @@ def test_rolling_window() -> None:
         DataFrame,
     )
     s = df_time.iloc[:, 0]
-    check(
-        assert_type(s.rolling(window=indexer, min_periods=1).sum(), Series),
-        Series,
+    check_series(
+        assert_type(
+            s.rolling(window=indexer, min_periods=1).sum(), "Series[Any, DtypeObj]"
+        ),
+        np.dtypes.Float64DType,
     )
 
 
@@ -554,15 +762,15 @@ def test_groupby_kurt() -> None:
         assert_type(DF.groupby("col1").transform("kurt"), DataFrame),
         DataFrame,
     )
-    check(
-        assert_type(S.groupby(S).transform("kurt"), Series),
-        Series,
+    check_series(
+        assert_type(S.groupby(S).transform("kurt"), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
     )
     check(
         assert_type(DF.groupby("col1").agg("kurt"), DataFrame),
         DataFrame,
     )
-    check(
-        assert_type(S.groupby(S).agg("kurt"), Series),
-        Series,
+    check_series(
+        assert_type(S.groupby(S).agg("kurt"), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
     )

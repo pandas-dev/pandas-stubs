@@ -6,11 +6,12 @@ from typing import assert_type
 
 import numpy as np
 import pandas as pd
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 import pytest
 
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
-    check,
+    check_series,
 )
 from tests._typing import (
     np_ndarray_dt,
@@ -22,7 +23,11 @@ from tests._typing import (
 def left() -> "pd.Series[pd.Timestamp]":
     """Left operand"""
     lo = pd.Series([pd.Timestamp(2025, 8, 20)])
-    return check(assert_type(lo, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp)
+    return check_series(
+        assert_type(lo, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
 
 
 def test_sub_py_scalar(left: "pd.Series[pd.Timestamp]") -> None:
@@ -30,17 +35,41 @@ def test_sub_py_scalar(left: "pd.Series[pd.Timestamp]") -> None:
     s = datetime(2025, 8, 20)
     d = timedelta(seconds=1)
 
-    check(assert_type(left - s, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left - d, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp)
+    check_series(
+        assert_type(left - s, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left - d, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
 
-    check(assert_type(s - left, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(s - left, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         _ = d - left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
 
-    check(assert_type(left.sub(s), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left - d, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp)
+    check_series(
+        assert_type(left.sub(s), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left - d, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
 
-    check(assert_type(left.rsub(s), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(left.rsub(s), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.rsub(d)  # type: ignore[call-overload] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
@@ -50,17 +79,41 @@ def test_sub_numpy_scalar(left: "pd.Series[pd.Timestamp]") -> None:
     s = np.datetime64("2025-08-20")
     d = np.timedelta64(1, "s")
 
-    check(assert_type(left - s, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left - d, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp)
+    check_series(
+        assert_type(left - s, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left - d, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
 
-    check(assert_type(s - left, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(s - left, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         _ = d - left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
 
-    check(assert_type(left.sub(s), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left - d, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp)
+    check_series(
+        assert_type(left.sub(s), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left - d, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
 
-    check(assert_type(left.rsub(s), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(left.rsub(s), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.rsub(d)  # type: ignore[call-overload] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
@@ -70,17 +123,41 @@ def test_sub_pd_scalar(left: "pd.Series[pd.Timestamp]") -> None:
     s = pd.Timestamp("2025-08-20")
     d = pd.Timedelta(seconds=1)
 
-    check(assert_type(left - s, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left - d, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp)
+    check_series(
+        assert_type(left - s, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left - d, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
 
-    check(assert_type(s - left, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(s - left, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         _ = d - left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
 
-    check(assert_type(left.sub(s), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left - d, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp)
+    check_series(
+        assert_type(left.sub(s), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left - d, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
 
-    check(assert_type(left.rsub(s), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(left.rsub(s), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.rsub(d)  # type: ignore[call-overload] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
@@ -99,10 +176,22 @@ def test_sub_py_sequence(left: "pd.Series[pd.Timestamp]") -> None:
         _1 = s - left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
         _b = d - left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
 
-    check(assert_type(left.sub(s), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left.sub(d), "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp)
+    check_series(
+        assert_type(left.sub(s), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left.sub(d), "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
 
-    check(assert_type(left.rsub(s), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(left.rsub(s), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.rsub(d)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
@@ -112,20 +201,42 @@ def test_sub_numpy_array(left: "pd.Series[pd.Timestamp]") -> None:
     s = np.array([np.datetime64("2025-08-20")], np.datetime64)
     d = np.array([np.timedelta64(1, "s")], np.timedelta64)
 
-    check(assert_type(left - s, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left - d, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp)
+    check_series(
+        assert_type(left - s, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left - d, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
 
     # `numpy` typing gives the corresponding `ndarray`s in the static type
     # checking, where our `__rsub__` cannot override. At runtime, they return
     # `Series`.
-    check(assert_type(s - left, np_ndarray_dt), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(s - left, np_ndarray_dt), np.dtypes.TimeDelta64DType, pd.Timedelta
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         assert_type(d - left, np_ndarray_td)
 
-    check(assert_type(left.sub(s), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left - d, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp)
+    check_series(
+        assert_type(left.sub(s), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left - d, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
 
-    check(assert_type(left.rsub(s), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(left.rsub(s), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.rsub(d)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
@@ -135,17 +246,41 @@ def test_sub_pd_index(left: "pd.Series[pd.Timestamp]") -> None:
     s = pd.Index([pd.Timestamp("2025-08-20")])
     d = pd.Index([pd.Timedelta(seconds=1)])
 
-    check(assert_type(left - s, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left - d, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp)
+    check_series(
+        assert_type(left - s, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left - d, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
 
-    check(assert_type(s - left, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(s - left, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         _ = d - left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
 
-    check(assert_type(left.sub(s), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left - d, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp)
+    check_series(
+        assert_type(left.sub(s), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left - d, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
 
-    check(assert_type(left.rsub(s), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(left.rsub(s), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.rsub(d)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
@@ -155,16 +290,40 @@ def test_sub_pd_series(left: "pd.Series[pd.Timestamp]") -> None:
     s = pd.Series([pd.Timestamp("2025-08-20")])
     d = pd.Series([pd.Timedelta(seconds=1)])
 
-    check(assert_type(left - s, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left - d, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp)
+    check_series(
+        assert_type(left - s, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left - d, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
 
-    check(assert_type(s - left, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(s - left, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         _ = d - left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
 
-    check(assert_type(left.sub(s), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(assert_type(left - d, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp)
+    check_series(
+        assert_type(left.sub(s), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(left - d, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
 
-    check(assert_type(left.rsub(s), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(left.rsub(s), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.rsub(d)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]

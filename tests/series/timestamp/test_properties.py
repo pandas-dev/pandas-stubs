@@ -1,8 +1,10 @@
 import datetime as dt
+from typing import Any  # noqa: F401
 from typing import assert_type
 
 import numpy as np
 import pandas as pd
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 from pandas.api.typing.aliases import TimeUnit
 import pytz
 
@@ -11,6 +13,7 @@ from pandas.errors import Pandas4Warning
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    check_series,
     pytest_warns_bounded,
     pytest_warns_dt_alias_pandas4,
 )
@@ -23,43 +26,147 @@ def test_dt_accessors() -> None:
 
     s0 = pd.Series(i0)
 
-    check(assert_type(s0.dt.date, "pd.Series[dt.date]"), pd.Series, dt.date)
-    check(assert_type(s0.dt.time, "pd.Series[dt.time]"), pd.Series, dt.time)
-    check(assert_type(s0.dt.timetz, "pd.Series[dt.time]"), pd.Series, dt.time)
-    check(assert_type(s0.dt.year, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s0.dt.month, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s0.dt.day, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s0.dt.hour, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s0.dt.minute, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s0.dt.second, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s0.dt.microsecond, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s0.dt.nanosecond, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s0.dt.date, "pd.Series[dt.date, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        dt.date,
+    )
+    check_series(
+        assert_type(s0.dt.time, "pd.Series[dt.time, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        dt.time,
+    )
+    check_series(
+        assert_type(s0.dt.timetz, "pd.Series[dt.time, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        dt.time,
+    )
+    check_series(
+        assert_type(s0.dt.year, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s0.dt.month, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s0.dt.day, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s0.dt.hour, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s0.dt.minute, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s0.dt.second, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s0.dt.microsecond, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s0.dt.nanosecond, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
 
     with pytest_warns_dt_alias_pandas4():
-        check(assert_type(s0.dt.dayofweek, "pd.Series[int]"), pd.Series, np.integer)
+        check_series(
+            assert_type(s0.dt.dayofweek, "pd.Series[int, DtypeObj]"),
+            np.dtypes.Int32DType,
+            np.integer,
+        )
 
-    check(assert_type(s0.dt.day_of_week, "pd.Series[int]"), pd.Series, np.integer)
-
-    with pytest_warns_dt_alias_pandas4():
-        check(assert_type(s0.dt.weekday, "pd.Series[int]"), pd.Series, np.integer)
-
-    with pytest_warns_dt_alias_pandas4():
-        check(assert_type(s0.dt.dayofyear, "pd.Series[int]"), pd.Series, np.integer)
-
-    check(assert_type(s0.dt.day_of_year, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s0.dt.quarter, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s0.dt.is_month_start, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(s0.dt.is_month_end, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(s0.dt.is_quarter_start, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(s0.dt.is_quarter_end, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(s0.dt.is_year_start, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(s0.dt.is_year_end, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(s0.dt.is_leap_year, "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(s0.dt.day_of_week, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
 
     with pytest_warns_dt_alias_pandas4():
-        check(assert_type(s0.dt.daysinmonth, "pd.Series[int]"), pd.Series, np.integer)
+        check_series(
+            assert_type(s0.dt.weekday, "pd.Series[int, DtypeObj]"),
+            np.dtypes.Int32DType,
+            np.integer,
+        )
 
-    check(assert_type(s0.dt.days_in_month, "pd.Series[int]"), pd.Series, np.integer)
+    with pytest_warns_dt_alias_pandas4():
+        check_series(
+            assert_type(s0.dt.dayofyear, "pd.Series[int, DtypeObj]"),
+            np.dtypes.Int32DType,
+            np.integer,
+        )
+
+    check_series(
+        assert_type(s0.dt.day_of_year, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s0.dt.quarter, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s0.dt.is_month_start, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(s0.dt.is_month_end, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(s0.dt.is_quarter_start, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(s0.dt.is_quarter_end, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(s0.dt.is_year_start, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(s0.dt.is_year_end, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(s0.dt.is_leap_year, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+
+    with pytest_warns_dt_alias_pandas4():
+        check_series(
+            assert_type(s0.dt.daysinmonth, "pd.Series[int, DtypeObj]"),
+            np.dtypes.Int32DType,
+            np.integer,
+        )
+
+    check_series(
+        assert_type(s0.dt.days_in_month, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
     check(assert_type(s0.dt.tz, dt.tzinfo | None), type(None))
 
     with pytest_warns_bounded(
@@ -71,157 +178,195 @@ def test_dt_accessors() -> None:
         check(assert_type(s0.dt.freq, str | None), str)
 
     check(assert_type(s0.dt.isocalendar(), pd.DataFrame), pd.DataFrame)
-    check(
-        assert_type(s0.dt.to_period("D"), "pd.Series[pd.Period]"), pd.Series, pd.Period
+    check_series(
+        assert_type(s0.dt.to_period("D"), "pd.Series[pd.Period, DtypeObj]"),
+        pd.PeriodDtype,
+        pd.Period,
     )
 
-    check(assert_type(s0.dt.to_pydatetime(), "pd.Series"), pd.Series, dt.datetime)
+    check_series(
+        assert_type(s0.dt.to_pydatetime(), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        dt.datetime,
+    )
     s0_local = s0.dt.tz_localize("UTC")
-    check(assert_type(s0_local, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp)
-    check(
-        assert_type(s0.dt.tz_localize(None), "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(s0_local, "pd.Series[pd.Timestamp, DtypeObj]"),
+        pd.DatetimeTZDtype,
         pd.Timestamp,
     )
-    check(
+    check_series(
+        assert_type(s0.dt.tz_localize(None), "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
+    check_series(
         assert_type(
             s0.dt.tz_localize(pytz.UTC, nonexistent=dt.timedelta(0)),
-            "pd.Series[pd.Timestamp]",
+            "pd.Series[pd.Timestamp, DtypeObj]",
         ),
-        pd.Series,
+        pd.DatetimeTZDtype,
         pd.Timestamp,
     )
-    check(
+    check_series(
         assert_type(
             s0.dt.tz_localize(pytz.timezone("America/New_York")),
-            "pd.Series[pd.Timestamp]",
+            "pd.Series[pd.Timestamp, DtypeObj]",
         ),
-        pd.Series,
+        pd.DatetimeTZDtype,
         pd.Timestamp,
     )
-    check(
+    check_series(
         assert_type(
-            s0_local.dt.tz_convert("America/Panama"), "pd.Series[pd.Timestamp]"
+            s0_local.dt.tz_convert("America/Panama"),
+            "pd.Series[pd.Timestamp, DtypeObj]",
         ),
-        pd.Series,
+        pd.DatetimeTZDtype,
         pd.Timestamp,
     )
-    check(
-        assert_type(s0_local.dt.tz_convert(None), "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(s0_local.dt.tz_convert(None), "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(
-        assert_type(s0_local.dt.tz_convert(pytz.UTC), "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s0_local.dt.tz_convert(pytz.UTC), "pd.Series[pd.Timestamp, DtypeObj]"
+        ),
+        pd.DatetimeTZDtype,
         pd.Timestamp,
     )
-    check(
-        assert_type(s0_local.dt.tz_convert(1), "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(s0_local.dt.tz_convert(1), "pd.Series[pd.Timestamp, DtypeObj]"),
+        pd.DatetimeTZDtype,
         pd.Timestamp,
     )
-    check(
+    check_series(
         assert_type(
             s0_local.dt.tz_convert(pytz.timezone("America/New_York")),
-            "pd.Series[pd.Timestamp]",
+            "pd.Series[pd.Timestamp, DtypeObj]",
         ),
-        pd.Series,
+        pd.DatetimeTZDtype,
         pd.Timestamp,
     )
     check(assert_type(s0.dt.tz, dt.tzinfo | None), type(None))
     check(assert_type(s0_local.dt.tz, dt.tzinfo | None), dt.tzinfo)
-    check(
-        assert_type(s0.dt.normalize(), "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(s0.dt.normalize(), "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(assert_type(s0.dt.strftime("%Y"), "pd.Series[str]"), pd.Series, str)
-    check(
+    check_series(
+        assert_type(s0.dt.strftime("%Y"), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+        str,
+    )
+    check_series(
         assert_type(
-            s0.dt.round("D", nonexistent=dt.timedelta(1)), "pd.Series[pd.Timestamp]"
+            s0.dt.round("D", nonexistent=dt.timedelta(1)),
+            "pd.Series[pd.Timestamp, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(
-        assert_type(s0.dt.round(dt.timedelta(days=1)), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(s0.dt.round("D", ambiguous="infer"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
+    check_series(
         assert_type(
-            s0.dt.floor("D", nonexistent=dt.timedelta(1)), "pd.Series[pd.Timestamp]"
+            s0.dt.round(dt.timedelta(days=1)), "pd.Series[pd.Timestamp, DtypeObj]"
         ),
-        pd.Series,
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(
-        assert_type(s0.dt.floor(dt.timedelta(days=1)), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
-        assert_type(s0.dt.floor("D", ambiguous="raise"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
-        pd.Timestamp,
-    )
-    check(
+    check_series(
         assert_type(
-            s0.dt.ceil("D", nonexistent=dt.timedelta(1)), "pd.Series[pd.Timestamp]"
+            s0.dt.round("D", ambiguous="infer"), "pd.Series[pd.Timestamp, DtypeObj]"
         ),
-        pd.Series,
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(
-        assert_type(s0.dt.ceil(dt.timedelta(days=1)), "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s0.dt.floor("D", nonexistent=dt.timedelta(1)),
+            "pd.Series[pd.Timestamp, DtypeObj]",
+        ),
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(
-        assert_type(s0.dt.ceil("D", ambiguous="NaT"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s0.dt.floor(dt.timedelta(days=1)), "pd.Series[pd.Timestamp, DtypeObj]"
+        ),
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(
-        assert_type(s0.dt.ceil("D", ambiguous=True), "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s0.dt.floor("D", ambiguous="raise"), "pd.Series[pd.Timestamp, DtypeObj]"
+        ),
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(
+    check_series(
+        assert_type(
+            s0.dt.ceil("D", nonexistent=dt.timedelta(1)),
+            "pd.Series[pd.Timestamp, DtypeObj]",
+        ),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
+    check_series(
+        assert_type(
+            s0.dt.ceil(dt.timedelta(days=1)), "pd.Series[pd.Timestamp, DtypeObj]"
+        ),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
+    check_series(
+        assert_type(
+            s0.dt.ceil("D", ambiguous="NaT"), "pd.Series[pd.Timestamp, DtypeObj]"
+        ),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
+    check_series(
+        assert_type(
+            s0.dt.ceil("D", ambiguous=True), "pd.Series[pd.Timestamp, DtypeObj]"
+        ),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
+    check_series(
         assert_type(
             s0.dt.ceil("D", ambiguous=np.array([True, False])),
-            "pd.Series[pd.Timestamp]",
+            "pd.Series[pd.Timestamp, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(assert_type(s0.dt.month_name(), "pd.Series[str]"), pd.Series, str)
-    check(assert_type(s0.dt.day_name(), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(s0.dt.month_name(), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
+    check_series(
+        assert_type(s0.dt.day_name(), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
     check(assert_type(s0.dt.unit, TimeUnit), str)
-    check(
-        assert_type(s0.dt.as_unit("s"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(s0.dt.as_unit("s"), "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(
-        assert_type(s0.dt.as_unit("ms"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(s0.dt.as_unit("ms"), "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(
-        assert_type(s0.dt.as_unit("us"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(s0.dt.as_unit("us"), "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(
-        assert_type(s0.dt.as_unit("ns"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(s0.dt.as_unit("ns"), "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
 

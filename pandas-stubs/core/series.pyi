@@ -388,6 +388,17 @@ _ReplaceValueStr: TypeAlias = (
     | None
 )
 
+# NumPy int64 plus a nullable integer fits in Int64 unless the latter is UInt64.
+_NullableInt64Addend: TypeAlias = (
+    Int8Dtype
+    | Int16Dtype
+    | Int32Dtype
+    | Int64Dtype
+    | UInt8Dtype
+    | UInt16Dtype
+    | UInt32Dtype
+)
+_Int64Storage: TypeAlias = np.dtype[np.int64] | Int64Dtype
 _NullableSeriesData: TypeAlias = (
     ScalarOrNA
     | Sequence[ScalarOrNA]
@@ -651,8 +662,9 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame, Generic[S1, _Dtype
         name: Hashable = None,
         copy: bool | None = None,
     ) -> Series[_str]: ...
+    # An empty sequence gives no evidence for any concrete numeric dtype.
     @overload
-    def __new__(
+    def __new__(  # type: ignore[overload-overlap] # pyright: ignore[reportOverlappingOverload]
         cls,
         data: Sequence[Never],
         index: AxesData | None = None,
@@ -819,6 +831,15 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame, Generic[S1, _Dtype
         name: Hashable = None,
         copy: bool | None = None,
     ) -> Series[bool]: ...
+    @overload
+    def __new__(
+        cls,
+        data: Sequence[Just[int]],
+        index: AxesData | None = None,
+        dtype: None = None,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> Series[int, np.dtype[np.int64]]: ...
     @overload
     def __new__(
         cls,
@@ -2408,6 +2429,14 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame, Generic[S1, _Dtype
     @overload
     def __add__(self: Series[Never], other: complex | ListLike, /) -> Series: ...
     @overload
+    def __add__(
+        self: Series[int, _NullableInt64Addend], other: Series[int, _Int64Storage], /
+    ) -> Series[int, Int64Dtype]: ...
+    @overload
+    def __add__(
+        self: Series[int, _Int64Storage], other: Series[int, _NullableInt64Addend], /
+    ) -> Series[int, Int64Dtype]: ...
+    @overload
     def __add__(self, other: Index[Never] | Series[Never], /) -> Series: ...
     @overload
     def __add__(
@@ -2535,6 +2564,22 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame, Generic[S1, _Dtype
         fill_value: float | None = None,
         axis: int = 0,
     ) -> Series: ...
+    @overload
+    def add(
+        self: Series[int, _NullableInt64Addend],
+        other: Series[int, _Int64Storage],
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[int, Int64Dtype]: ...
+    @overload
+    def add(
+        self: Series[int, _Int64Storage],
+        other: Series[int, _NullableInt64Addend],
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[int, Int64Dtype]: ...
     @overload
     def add(
         self,
@@ -2840,6 +2885,22 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame, Generic[S1, _Dtype
         fill_value: float | None = None,
         axis: int = 0,
     ) -> Series: ...
+    @overload
+    def radd(
+        self: Series[int, _NullableInt64Addend],
+        other: Series[int, _Int64Storage],
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[int, Int64Dtype]: ...
+    @overload
+    def radd(
+        self: Series[int, _Int64Storage],
+        other: Series[int, _NullableInt64Addend],
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[int, Int64Dtype]: ...
     @overload
     def radd(
         self,

@@ -9,11 +9,15 @@ from pandas import (
     Interval,
     Series,
 )
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 from pandas.core.arrays import IntervalArray
 
 from pandas.core.dtypes.dtypes import IntervalDtype
 
-from tests import check
+from tests import (
+    check,
+    check_series,
+)
 from tests._typing import (
     np_1darray_bool,
     np_1darray_object,
@@ -347,7 +351,9 @@ def test_contains_series() -> None:
     arr = IntervalArray.from_breaks([0, 1, 2, 3])
     series = Series([0.5, 1.5, 2.5])
     result = arr.contains(series)
-    check(assert_type(result, "Series[bool]"), Series, np.bool_)
+    check_series(
+        assert_type(result, "Series[bool, DtypeObj]"), np.dtypes.BoolDType, np.bool_
+    )
 
 
 def test_overlaps() -> None:

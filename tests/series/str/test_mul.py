@@ -11,11 +11,12 @@ from typing import (
 import numpy as np
 from numpy import typing as npt  # noqa: F401
 import pandas as pd
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 import pytest
 
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
-    check,
+    check_series,
 )
 from tests._typing import (
     np_ndarray_bool,
@@ -28,7 +29,9 @@ from tests._typing import (
 def left() -> "pd.Series[str]":
     """Left operand"""
     lo = pd.Series(["1", "2", "3"])
-    return check(assert_type(lo, "pd.Series[str]"), pd.Series, str)
+    return check_series(
+        assert_type(lo, "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
 
 
 def test_mul_py_scalar(left: "pd.Series[str]") -> None:
@@ -38,7 +41,7 @@ def test_mul_py_scalar(left: "pd.Series[str]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         _00 = left * b  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-    check(assert_type(left * i, "pd.Series[str]"), pd.Series, str)
+    check_series(assert_type(left * i, "pd.Series[str, DtypeObj]"), pd.StringDtype, str)
     if TYPE_CHECKING_INVALID_USAGE:
         _02 = left * f  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
         _03 = left * c  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
@@ -47,7 +50,7 @@ def test_mul_py_scalar(left: "pd.Series[str]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         _10 = b * left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-    check(assert_type(i * left, "pd.Series[str]"), pd.Series, str)
+    check_series(assert_type(i * left, "pd.Series[str, DtypeObj]"), pd.StringDtype, str)
     if TYPE_CHECKING_INVALID_USAGE:
         _12 = f * left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
         _13 = c * left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
@@ -56,7 +59,9 @@ def test_mul_py_scalar(left: "pd.Series[str]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.mul(b)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-    check(assert_type(left.mul(i), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left.mul(i), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.mul(f)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         left.mul(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
@@ -65,7 +70,9 @@ def test_mul_py_scalar(left: "pd.Series[str]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.rmul(b)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-    check(assert_type(left.rmul(i), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left.rmul(i), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.rmul(f)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         left.rmul(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
@@ -81,7 +88,7 @@ def test_mul_py_sequence(left: "pd.Series[str]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         _00 = left * b  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-    check(assert_type(left * i, "pd.Series[str]"), pd.Series, str)
+    check_series(assert_type(left * i, "pd.Series[str, DtypeObj]"), pd.StringDtype, str)
     if TYPE_CHECKING_INVALID_USAGE:
         _02 = left * f  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
         _03 = left * c  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
@@ -90,7 +97,7 @@ def test_mul_py_sequence(left: "pd.Series[str]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         _10 = b * left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-    check(assert_type(i * left, "pd.Series[str]"), pd.Series, str)
+    check_series(assert_type(i * left, "pd.Series[str, DtypeObj]"), pd.StringDtype, str)
     if TYPE_CHECKING_INVALID_USAGE:
         _12 = f * left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
         _13 = c * left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
@@ -99,7 +106,9 @@ def test_mul_py_sequence(left: "pd.Series[str]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.mul(b)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-    check(assert_type(left.mul(i), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left.mul(i), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.mul(f)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         left.mul(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
@@ -108,7 +117,9 @@ def test_mul_py_sequence(left: "pd.Series[str]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.rmul(b)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-    check(assert_type(left.rmul(i), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left.rmul(i), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.rmul(f)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         left.rmul(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
@@ -127,7 +138,7 @@ def test_mul_numpy_array(left: "pd.Series[str]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         assert_type(left * b, Never)
-    check(assert_type(left * i, "pd.Series[str]"), pd.Series, str)
+    check_series(assert_type(left * i, "pd.Series[str, DtypeObj]"), pd.StringDtype, str)
     if TYPE_CHECKING_INVALID_USAGE:
         assert_type(left * f, Never)
         assert_type(left * c, Never)
@@ -139,7 +150,7 @@ def test_mul_numpy_array(left: "pd.Series[str]") -> None:
     # `Series` with the correct element type.
     if TYPE_CHECKING_INVALID_USAGE:
         assert_type(b * left, np_ndarray_bool)
-    check(assert_type(i * left, np_ndarray_int64), pd.Series, str)
+    check_series(assert_type(i * left, np_ndarray_int64), pd.StringDtype, str)
     if TYPE_CHECKING_INVALID_USAGE:
         assert_type(f * left, "npt.NDArray[np.float64]")
         assert_type(c * left, "npt.NDArray[np.complex128]")
@@ -148,7 +159,9 @@ def test_mul_numpy_array(left: "pd.Series[str]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.mul(b)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    check(assert_type(left.mul(i), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left.mul(i), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.mul(f)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
         left.mul(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
@@ -157,7 +170,9 @@ def test_mul_numpy_array(left: "pd.Series[str]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.rmul(b)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    check(assert_type(left.rmul(i), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left.rmul(i), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.rmul(f)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
         left.rmul(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
@@ -176,7 +191,7 @@ def test_mul_pd_index(left: "pd.Series[str]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         _00 = left * b  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-    check(assert_type(left * i, "pd.Series[str]"), pd.Series, str)
+    check_series(assert_type(left * i, "pd.Series[str, DtypeObj]"), pd.StringDtype, str)
     if TYPE_CHECKING_INVALID_USAGE:
         _02 = left * f  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
         _03 = left * c  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
@@ -185,7 +200,7 @@ def test_mul_pd_index(left: "pd.Series[str]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         _10 = b * left  # type: ignore[operator,type-var,unused-ignore] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # mypy gives different errors for mypy and test_dist  # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-    check(assert_type(i * left, "pd.Series[str]"), pd.Series, str)
+    check_series(assert_type(i * left, "pd.Series[str, DtypeObj]"), pd.StringDtype, str)
     if TYPE_CHECKING_INVALID_USAGE:
         _12 = f * left  # type: ignore[operator,type-var,unused-ignore] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # mypy gives different errors for mypy and test_dist  # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
         _13 = c * left  # type: ignore[operator,type-var,unused-ignore] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # mypy gives different errors for mypy and test_dist  # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
@@ -194,7 +209,9 @@ def test_mul_pd_index(left: "pd.Series[str]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.mul(b)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-    check(assert_type(left.mul(i), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left.mul(i), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.mul(f)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         left.mul(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
@@ -203,7 +220,9 @@ def test_mul_pd_index(left: "pd.Series[str]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.rmul(b)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-    check(assert_type(left.rmul(i), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left.rmul(i), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.rmul(f)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         left.rmul(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
@@ -222,7 +241,7 @@ def test_mul_pd_series(left: "pd.Series[str]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         _00 = left * b  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-    check(assert_type(left * i, "pd.Series[str]"), pd.Series, str)
+    check_series(assert_type(left * i, "pd.Series[str, DtypeObj]"), pd.StringDtype, str)
     if TYPE_CHECKING_INVALID_USAGE:
         _02 = left * f  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
         _03 = left * c  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
@@ -231,7 +250,7 @@ def test_mul_pd_series(left: "pd.Series[str]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         _10 = b * left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-    check(assert_type(i * left, "pd.Series[str]"), pd.Series, str)
+    check_series(assert_type(i * left, "pd.Series[str, DtypeObj]"), pd.StringDtype, str)
     if TYPE_CHECKING_INVALID_USAGE:
         _12 = f * left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
         _13 = c * left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
@@ -240,7 +259,9 @@ def test_mul_pd_series(left: "pd.Series[str]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.mul(b)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-    check(assert_type(left.mul(i), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left.mul(i), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.mul(f)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         left.mul(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
@@ -249,7 +270,9 @@ def test_mul_pd_series(left: "pd.Series[str]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.rmul(b)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-    check(assert_type(left.rmul(i), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left.rmul(i), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left.rmul(f)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         left.rmul(c)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]

@@ -3,6 +3,7 @@ from typing import assert_type
 
 import numpy as np
 import pandas as pd
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 from pandas.api.typing.aliases import TimeUnit
 
 from pandas.errors import Pandas4Warning
@@ -10,6 +11,7 @@ from pandas.errors import Pandas4Warning
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    check_series,
     pytest_warns_bounded,
 )
 from tests._typing import np_1darray_object
@@ -19,16 +21,34 @@ def test_dt_accessors() -> None:
     i2 = pd.timedelta_range(start="1 day", periods=10)
     check(assert_type(i2, pd.TimedeltaIndex), pd.TimedeltaIndex)
 
-    check(
-        assert_type(i2.to_series(), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta
+    check_series(
+        assert_type(i2.to_series(), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
     )
 
     s2 = pd.Series(i2)
 
-    check(assert_type(s2.dt.days, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s2.dt.seconds, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s2.dt.microseconds, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s2.dt.nanoseconds, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s2.dt.days, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s2.dt.seconds, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s2.dt.microseconds, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s2.dt.nanoseconds, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.integer,
+    )
     check(assert_type(s2.dt.components, pd.DataFrame), pd.DataFrame)
     with pytest_warns_bounded(
         Pandas4Warning,
@@ -41,41 +61,51 @@ def test_dt_accessors() -> None:
             np_1darray_object,
             dt.timedelta,
         )
-    check(assert_type(s2.dt.total_seconds(), "pd.Series[float]"), pd.Series, float)
-    check(
-        assert_type(s2.dt.round(dt.timedelta(days=1)), "pd.Series[pd.Timedelta]"),
-        pd.Series,
+    check_series(
+        assert_type(s2.dt.total_seconds(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    check_series(
+        assert_type(
+            s2.dt.round(dt.timedelta(days=1)), "pd.Series[pd.Timedelta, DtypeObj]"
+        ),
+        np.dtypes.TimeDelta64DType,
         pd.Timedelta,
     )
-    check(
-        assert_type(s2.dt.floor(dt.timedelta(days=1)), "pd.Series[pd.Timedelta]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s2.dt.floor(dt.timedelta(days=1)), "pd.Series[pd.Timedelta, DtypeObj]"
+        ),
+        np.dtypes.TimeDelta64DType,
         pd.Timedelta,
     )
-    check(
-        assert_type(s2.dt.ceil(dt.timedelta(days=1)), "pd.Series[pd.Timedelta]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s2.dt.ceil(dt.timedelta(days=1)), "pd.Series[pd.Timedelta, DtypeObj]"
+        ),
+        np.dtypes.TimeDelta64DType,
         pd.Timedelta,
     )
     check(assert_type(s2.dt.unit, TimeUnit), str)
-    check(
-        assert_type(s2.dt.as_unit("s"), "pd.Series[pd.Timedelta]"),
-        pd.Series,
+    check_series(
+        assert_type(s2.dt.as_unit("s"), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
         pd.Timedelta,
     )
-    check(
-        assert_type(s2.dt.as_unit("ms"), "pd.Series[pd.Timedelta]"),
-        pd.Series,
+    check_series(
+        assert_type(s2.dt.as_unit("ms"), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
         pd.Timedelta,
     )
-    check(
-        assert_type(s2.dt.as_unit("us"), "pd.Series[pd.Timedelta]"),
-        pd.Series,
+    check_series(
+        assert_type(s2.dt.as_unit("us"), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
         pd.Timedelta,
     )
-    check(
-        assert_type(s2.dt.as_unit("ns"), "pd.Series[pd.Timedelta]"),
-        pd.Series,
+    check_series(
+        assert_type(s2.dt.as_unit("ns"), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
         pd.Timedelta,
     )
 

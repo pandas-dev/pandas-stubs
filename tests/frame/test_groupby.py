@@ -14,6 +14,7 @@ from typing import Literal  # noqa: F401
 
 import numpy as np
 import pandas as pd
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 from pandas.api.typing.aliases import Scalar
 from pandas.core.groupby.generic import (
     AggScalar,
@@ -26,6 +27,7 @@ from pandas.errors import Pandas4Warning
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    check_series,
     pytest_warns_bounded,
 )
 
@@ -43,19 +45,19 @@ def test_types_groupby_as_index() -> None:
         ),
         pd.DataFrame,
     )
-    check(
+    check_series(
         assert_type(
             df.groupby("a", as_index=True).size(),
-            "pd.Series[int]",
+            "pd.Series[int, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.Int64DType,
     )
-    check(
+    check_series(
         assert_type(
             df.groupby("a").size(),
-            "pd.Series[int]",
+            "pd.Series[int, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.Int64DType,
     )
 
 
@@ -69,19 +71,19 @@ def test_types_groupby_as_index_list() -> None:
         ),
         pd.DataFrame,
     )
-    check(
+    check_series(
         assert_type(
             df.groupby(["a", "b"], as_index=True).size(),
-            "pd.Series[int]",
+            "pd.Series[int, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.Int64DType,
     )
-    check(
+    check_series(
         assert_type(
             df.groupby(["a", "b"]).size(),
-            "pd.Series[int]",
+            "pd.Series[int, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.Int64DType,
     )
 
 
@@ -95,12 +97,12 @@ def test_types_groupby_as_index_value_counts() -> None:
         ),
         pd.DataFrame,
     )
-    check(
+    check_series(
         assert_type(
             df.groupby("a", as_index=True).value_counts(),
-            "pd.Series[int]",
+            "pd.Series[int, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.Int64DType,
     )
 
 
@@ -260,8 +262,11 @@ def test_types_groupby() -> None:
     )
     check(assert_type(df.groupby("col1").transform("sum"), pd.DataFrame), pd.DataFrame)
     s1 = df.set_index("col1")["col2"]
-    check(assert_type(s1, pd.Series), pd.Series)
-    check(assert_type(s1.groupby("col1").transform("sum"), pd.Series), pd.Series)
+    check_series(assert_type(s1, "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType)
+    check_series(
+        assert_type(s1.groupby("col1").transform("sum"), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
 
 
 def test_types_groupby_methods() -> None:
@@ -270,17 +275,19 @@ def test_types_groupby_methods() -> None:
     check(assert_type(df.groupby("col1").prod(), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.groupby("col1").sample(), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.groupby("col1").count(), pd.DataFrame), pd.DataFrame)
-    check(
-        assert_type(df.groupby("col1").value_counts(normalize=False), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            df.groupby("col1").value_counts(normalize=False), "pd.Series[int, DtypeObj]"
+        ),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
+    check_series(
         assert_type(
             df.groupby("col1").value_counts(subset=None, normalize=True),
-            "pd.Series[float]",
+            "pd.Series[float, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.Float64DType,
         float,
     )
     check(assert_type(df.groupby("col1").idxmax(), pd.DataFrame), pd.DataFrame)
@@ -308,7 +315,10 @@ def test_types_groupby_agg() -> None:
     def wrapped_min(x: pd.Series[S1]) -> S1:
         return x.min()
 
-    check(assert_type(df.groupby("col1")["col3"].agg(min), pd.Series), pd.Series)
+    check_series(
+        assert_type(df.groupby("col1")["col3"].agg(min), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
     check(
         assert_type(df.groupby("col1")["col3"].agg([min, max]), pd.DataFrame),
         pd.DataFrame,
@@ -373,8 +383,16 @@ def test_types_groupby_agg() -> None:
     cols_mixed: list[str | int] = ["col1", 0]
     check(assert_type(df.groupby(by=cols_mixed).sum(), pd.DataFrame), pd.DataFrame)
     # GH 736
-    check(assert_type(df.groupby(by="col1").aggregate("size"), pd.Series), pd.Series)
-    check(assert_type(df.groupby(by="col1").agg("size"), pd.Series), pd.Series)
+    check_series(
+        assert_type(
+            df.groupby(by="col1").aggregate("size"), "pd.Series[Any, DtypeObj]"
+        ),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(df.groupby(by="col1").agg("size"), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
 
 
 # This was added in 1.1.0 https://pandas.pydata.org/docs/whatsnew/v1.1.0.html
@@ -403,14 +421,14 @@ def test_types_groupby_any() -> None:
     )
     check(assert_type(df.groupby("col1").any(), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.groupby("col1").all(), pd.DataFrame), pd.DataFrame)
-    check(
-        assert_type(df.groupby("col1")["col2"].any(), "pd.Series[bool]"),
-        pd.Series,
+    check_series(
+        assert_type(df.groupby("col1")["col2"].any(), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
         np.bool_,
     )
-    check(
-        assert_type(df.groupby("col1")["col2"].any(), "pd.Series[bool]"),
-        pd.Series,
+    check_series(
+        assert_type(df.groupby("col1")["col2"].any(), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
         np.bool_,
     )
 
@@ -451,28 +469,69 @@ def test_groupby_series_methods() -> None:
     check(assert_type(gb.describe([0.25, 0.5, 0.75]), pd.DataFrame), pd.DataFrame)
     check(assert_type(gb.describe(percentiles=[0.5]), pd.DataFrame), pd.DataFrame)
     check(assert_type(gb.count().loc[2], int), np.integer)
-    check(assert_type(gb.pct_change(), pd.Series), pd.Series)
-    check(assert_type(gb.bfill(), pd.Series), pd.Series)
-    check(assert_type(gb.cummax(), pd.Series), pd.Series)
-    check(assert_type(gb.cummin(), pd.Series), pd.Series)
-    check(assert_type(gb.cumprod(), pd.Series), pd.Series)
-    check(assert_type(gb.cumsum(), pd.Series), pd.Series)
-    check(assert_type(gb.ffill(), pd.Series), pd.Series)
-    check(assert_type(gb.first(), pd.Series), pd.Series)
-    check(assert_type(gb.head(), pd.Series), pd.Series)
-    check(assert_type(gb.last(), pd.Series), pd.Series)
-    check(assert_type(gb.max(), pd.Series), pd.Series)
-    check(assert_type(gb.mean(), pd.Series), pd.Series)
-    check(assert_type(gb.median(), pd.Series), pd.Series)
-    check(assert_type(gb.min(), pd.Series), pd.Series)
-    check(assert_type(gb.nlargest(), pd.Series), pd.Series)
-    check(assert_type(gb.nsmallest(), pd.Series), pd.Series)
-    check(assert_type(gb.nth(0), pd.DataFrame | pd.Series), pd.Series)
+    check_series(
+        assert_type(gb.pct_change(), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(gb.bfill(), "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
+    check_series(
+        assert_type(gb.cummax(), "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
+    check_series(
+        assert_type(gb.cummin(), "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
+    check_series(
+        assert_type(gb.cumprod(), "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
+    check_series(
+        assert_type(gb.cumsum(), "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
+    check_series(
+        assert_type(gb.ffill(), "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
+    check_series(
+        assert_type(gb.first(), "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
+    check_series(
+        assert_type(gb.head(), "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
+    check_series(
+        assert_type(gb.last(), "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
+    check_series(
+        assert_type(gb.max(), "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
+    check_series(
+        assert_type(gb.mean(), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(gb.median(), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(gb.min(), "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
+    check_series(
+        assert_type(gb.nlargest(), "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
+    check_series(
+        assert_type(gb.nsmallest(), "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
+    check_series(
+        assert_type(gb.nth(0), "pd.DataFrame | pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
     with pytest_warns_bounded(
         Pandas4Warning, "GroupBy.nth", lower="3.1.0", upper="4.0.0"
     ):
-        check(assert_type(gb.nth[0, 1, 2], pd.DataFrame | pd.Series), pd.Series)
-    check(assert_type(gb.nth((0, 1, 2)), pd.DataFrame | pd.Series), pd.Series)
+        check_series(
+            assert_type(gb.nth[0, 1, 2], "pd.DataFrame | pd.Series[Any, DtypeObj]"),
+            np.dtypes.Int64DType,
+        )
+    check_series(
+        assert_type(gb.nth((0, 1, 2)), "pd.DataFrame | pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         gb.pct_change(limit=3)  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[unexpected-keyword] # ty: ignore[unknown-argument]
@@ -674,38 +733,59 @@ def test_groupby_apply() -> None:
         # TODO: remove ty ignore astral-sh/ty#4360 astral-sh/ty#4135
         return x.sum().mean()  # ty: ignore[unsound-return]
 
-    check(assert_type(df_gb.apply(sum_mean), pd.Series), pd.Series)
-    check(
-        assert_type(df_gb.apply(sum_mean, include_groups=False), pd.Series), pd.Series
+    check_series(
+        assert_type(df_gb.apply(sum_mean), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(
+            df_gb.apply(sum_mean, include_groups=False), "pd.Series[Any, DtypeObj]"
+        ),
+        np.dtypes.Float64DType,
     )
 
     # TODO: revert to the original once astral-sh/ty#4135 are fixed
     lfunc: Callable[[pd.DataFrame], float] = lambda _: 1.0  # x: x.sum().mean()
-    check(assert_type(df_gb.apply(lfunc), pd.Series), pd.Series)
-    check(
-        assert_type(df_gb.apply(lambda _: 1, include_groups=False), pd.Series),
-        pd.Series,
+    check_series(
+        assert_type(df_gb.apply(lfunc), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(
+            df_gb.apply(lambda _: 1, include_groups=False), "pd.Series[Any, DtypeObj]"
+        ),
+        np.dtypes.Int64DType,
     )
 
     def sum_to_list(x: pd.DataFrame) -> list[Any]:
         return x.sum().tolist()
 
-    check(assert_type(df_gb.apply(sum_to_list), pd.Series), pd.Series)
+    check_series(
+        assert_type(df_gb.apply(sum_to_list), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+    )
 
     def to_range(x: pd.DataFrame) -> range:
         return range(len(x))
 
-    check(assert_type(df_gb.apply(to_range), pd.Series), pd.Series)
+    check_series(
+        assert_type(df_gb.apply(to_range), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+    )
 
     def sum_to_series(x: pd.DataFrame) -> pd.Series:
         return x.sum()
 
     check(
-        assert_type(df_gb.apply(sum_to_series), pd.Series | pd.DataFrame), pd.DataFrame
+        assert_type(
+            df_gb.apply(sum_to_series), "pd.Series[Any, DtypeObj] | pd.DataFrame"
+        ),
+        pd.DataFrame,
     )
     check(
         assert_type(
-            df_gb.apply(sum_to_series, include_groups=False), pd.Series | pd.DataFrame
+            df_gb.apply(sum_to_series, include_groups=False),
+            "pd.Series[Any, DtypeObj] | pd.DataFrame",
         ),
         pd.DataFrame,
     )
@@ -713,7 +793,10 @@ def test_groupby_apply() -> None:
     def same_len(x: pd.DataFrame) -> pd.Series:
         return x["col2"]
 
-    check(assert_type(df_gb.apply(same_len), pd.Series | pd.DataFrame), pd.Series)
+    check_series(
+        assert_type(df_gb.apply(same_len), "pd.Series[Any, DtypeObj] | pd.DataFrame"),
+        np.dtypes.Int64DType,
+    )
 
     def sample_to_df(x: pd.DataFrame) -> pd.DataFrame:
         return x.sample()
@@ -748,8 +831,12 @@ def test_series_groupby_and_value_counts() -> None:
     )
     c1 = df.groupby("Animal")["Max Speed"].value_counts()
     c2 = df.groupby("Animal")["Max Speed"].value_counts(normalize=True)
-    check(assert_type(c1, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(c2, "pd.Series[float]"), pd.Series, float)
+    check_series(
+        assert_type(c1, "pd.Series[int, DtypeObj]"), np.dtypes.Int64DType, np.integer
+    )
+    check_series(
+        assert_type(c2, "pd.Series[float, DtypeObj]"), np.dtypes.Float64DType, float
+    )
 
 
 def test_groupby_and_transform() -> None:
@@ -778,8 +865,8 @@ def test_groupby_and_transform() -> None:
     c4 = grouped1.transform(lambda x: x.max() - x.min())
     check(assert_type(c1, pd.DataFrame), pd.DataFrame)
     check(assert_type(c2, pd.DataFrame), pd.DataFrame)
-    check(assert_type(c3, pd.Series), pd.Series)
-    check(assert_type(c4, pd.Series), pd.Series)
+    check_series(assert_type(c3, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType)
+    check_series(assert_type(c4, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType)
 
     df2 = pd.DataFrame({"col": list("aab"), "val": range(3), "other": range(3)})
     grouped2 = df2.groupby("col")
@@ -813,7 +900,10 @@ def test_getattr_and_dataframe_groupby() -> None:
     df = pd.DataFrame(
         data={"col1": [1, 1, 2], "col2": [3, 4, 5], "col3": [0, 1, 0], 0: [-1, -1, -1]}
     )
-    check(assert_type(df.groupby("col1").col3.agg(min), pd.Series), pd.Series)
+    check_series(
+        assert_type(df.groupby("col1").col3.agg(min), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
     check(
         assert_type(df.groupby("col1").col3.agg([min, max]), pd.DataFrame), pd.DataFrame
     )
@@ -902,22 +992,85 @@ def test_groupby_skipna_series() -> None:
     """Test skipna parameter for SeriesGroupBy aggregation methods."""
     df = pd.DataFrame({"x": [1, 2, 2, 3, 3], "y": [10.0, 20.0, 30.0, 40.0, 50.0]})
     gb = df.groupby("x")["y"]
-    check(assert_type(gb.sum(skipna=True), pd.Series), pd.Series)
-    check(assert_type(gb.sum(skipna=False), pd.Series), pd.Series)
-    check(assert_type(gb.mean(skipna=True), pd.Series), pd.Series)
-    check(assert_type(gb.mean(skipna=False), pd.Series), pd.Series)
-    check(assert_type(gb.mean(False, False), pd.Series), pd.Series)
-    check(assert_type(gb.median(skipna=True), pd.Series), pd.Series)
-    check(assert_type(gb.median(skipna=False), pd.Series), pd.Series)
-    check(assert_type(gb.prod(skipna=True), pd.Series), pd.Series)
-    check(assert_type(gb.prod(skipna=False), pd.Series), pd.Series)
-    check(assert_type(gb.min(skipna=True), pd.Series), pd.Series)
-    check(assert_type(gb.min(skipna=False), pd.Series), pd.Series)
-    check(assert_type(gb.max(skipna=True), pd.Series), pd.Series)
-    check(assert_type(gb.max(skipna=False), pd.Series), pd.Series)
-    check(assert_type(gb.std(skipna=True), "pd.Series[float]"), pd.Series, float)
-    check(assert_type(gb.std(skipna=False), "pd.Series[float]"), pd.Series, float)
-    check(assert_type(gb.var(skipna=True), "pd.Series[float]"), pd.Series, float)
-    check(assert_type(gb.var(skipna=False), "pd.Series[float]"), pd.Series, float)
-    check(assert_type(gb.sem(skipna=True), "pd.Series[float]"), pd.Series, float)
-    check(assert_type(gb.sem(skipna=False), "pd.Series[float]"), pd.Series, float)
+    check_series(
+        assert_type(gb.sum(skipna=True), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(gb.sum(skipna=False), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(gb.mean(skipna=True), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(gb.mean(skipna=False), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(gb.mean(False, False), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(gb.median(skipna=True), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(gb.median(skipna=False), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(gb.prod(skipna=True), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(gb.prod(skipna=False), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(gb.min(skipna=True), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(gb.min(skipna=False), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(gb.max(skipna=True), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(gb.max(skipna=False), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(gb.std(skipna=True), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    check_series(
+        assert_type(gb.std(skipna=False), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    check_series(
+        assert_type(gb.var(skipna=True), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    check_series(
+        assert_type(gb.var(skipna=False), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    check_series(
+        assert_type(gb.sem(skipna=True), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    check_series(
+        assert_type(gb.sem(skipna=False), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )

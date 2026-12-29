@@ -9,6 +9,7 @@ from typing import (
 
 import numpy as np
 import pandas as pd
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 from pandas.api.typing.aliases import Scalar
 from pandas.core.arrays.sparse import SparseArray
 
@@ -19,6 +20,7 @@ from pandas.core.dtypes.dtypes import SparseDtype
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    check_series,
 )
 from tests._typing import (
     np_1darray,
@@ -160,15 +162,19 @@ def test_sparse_unique() -> None:
 def test_sparse_value_counts() -> None:
     """Test value_counts method for SparseArray."""
     arr = SparseArray([1, 0, 0, 2, 3, 1])
-    check(assert_type(arr.value_counts(), "pd.Series[int]"), pd.Series, np.integer)
-    check(
-        assert_type(arr.value_counts(dropna=True), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(arr.value_counts(), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
-        assert_type(arr.value_counts(dropna=False), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(arr.value_counts(dropna=True), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(arr.value_counts(dropna=False), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
 

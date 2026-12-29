@@ -35,6 +35,8 @@ from pandas.errors import Pandas4Warning
 from pandas.core.dtypes.base import ExtensionDtype
 
 if TYPE_CHECKING:
+    from pandas.api.typing.aliases import DtypeObj
+
     from pandas._typing import S1
 
     T = TypeVar("T")
@@ -47,10 +49,36 @@ PD_LT_32 = Version(Version(pd.__version__).base_version) < Version("3.2.0")
 NP_GTE_25 = Version(np.__version__) >= Version("2.5.0")
 
 
-def check_series(actual: pd.Series[S1], dtype: type | None = None) -> pd.Series[S1]:
+def check_series_elements(
+    actual: pd.Series[S1, DtypeObj], series_dtype: type, scalar_type: type | None = None
+) -> pd.Series[S1, DtypeObj]:
     # For ambiguous overloads mypy erases both Series parameters to Any.
     # Keep the inferred element type while normalizing the unspecified dtype.
-    return check(actual, pd.Series, dtype)
+    return check_series(actual, series_dtype, scalar_type)
+
+
+def check_series(
+    actual: T,
+    series_dtype: type | tuple[type, ...] | DtypeObj,
+    scalar_type: type | None = None,
+    *,
+    index_to_check_for_type: Literal[0, -1] = 0,
+) -> T:
+    """Check the Series dtype and optionally the scalar at the selected position."""
+    __tracebackhide__ = True
+    check(
+        actual, pd.Series, scalar_type, index_to_check_for_type=index_to_check_for_type
+    )
+    actual_dtype = cast(pd.Series, actual).dtype
+    if isinstance(series_dtype, (type, tuple)):
+        matches = isinstance(actual_dtype, series_dtype)
+    else:
+        matches = actual_dtype == series_dtype
+    if not matches:
+        raise RuntimeError(
+            f"Expected Series dtype {series_dtype!r} but got {actual_dtype!r}"
+        )
+    return actual
 
 
 def check(

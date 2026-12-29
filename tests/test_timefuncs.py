@@ -16,6 +16,7 @@ from dateutil.relativedelta import (
 import numpy as np
 import pandas as pd
 from pandas.api.typing import NaTType
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 from pandas.core.tools.datetimes import FulldatetimeDict
 
 from pandas.errors import Pandas4Warning
@@ -23,6 +24,7 @@ from pandas.errors import Pandas4Warning
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    check_series,
     pytest_warns_bounded,
 )
 from tests._typing import (
@@ -130,18 +132,40 @@ def test_types_timestamp_series_comparisons() -> None:
     tssr = tss <= ts
     tssr2 = tss >= ts
     tssr3 = tss == ts
-    check(assert_type(tssr, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(tssr2, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(tssr3, "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(tssr, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType, np.bool_
+    )
+    check_series(
+        assert_type(tssr2, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType, np.bool_
+    )
+    check_series(
+        assert_type(tssr3, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType, np.bool_
+    )
     # GH 265
     data = pd.date_range("2022-01-01", "2022-01-31", freq="D")
     s = pd.Series(data)
     ts2 = pd.Timestamp("2022-01-15")
-    check(assert_type(s, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp)
-    check(assert_type(ts2 <= s, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(ts2 >= s, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(ts2 < s, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(ts2 > s, "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(s, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
+    check_series(
+        assert_type(ts2 <= s, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(ts2 >= s, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(ts2 < s, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType, np.bool_
+    )
+    check_series(
+        assert_type(ts2 > s, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType, np.bool_
+    )
 
 
 def test_types_pydatetime() -> None:
@@ -194,7 +218,9 @@ def test_timestamp_timedelta_series_arithmetic() -> None:
     ts1 = pd.to_datetime(pd.Series(["2022-03-05", "2022-03-06"]))
     check(assert_type(ts1.iloc[0], pd.Timestamp), pd.Timestamp)
     sb = pd.Series([1, 2]) == pd.Series([1, 3])
-    check(assert_type(sb, "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(sb, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType, np.bool_
+    )
 
 
 def test_timestamp_dateoffset_arithmetic() -> None:
@@ -204,12 +230,12 @@ def test_timestamp_dateoffset_arithmetic() -> None:
 
 
 def test_datetimeindex_plus_timedelta() -> None:
-    check(
+    check_series(
         assert_type(
             pd.Series([pd.Timestamp("2022-03-05"), pd.Timestamp("2022-03-06")]),
-            "pd.Series[pd.Timestamp]",
+            "pd.Series[pd.Timestamp, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
     dti = pd.to_datetime(["2022-03-08", "2022-03-15"])
@@ -226,12 +252,12 @@ def test_datetimeindex_plus_timedelta() -> None:
 
 def test_datetimeindex_minus_timedelta() -> None:
     # GH 280
-    check(
+    check_series(
         assert_type(
             pd.Series([pd.Timestamp("2022-03-05"), pd.Timestamp("2022-03-06")]),
-            "pd.Series[pd.Timestamp]",
+            "pd.Series[pd.Timestamp, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
     dti = pd.to_datetime(["2022-03-08", "2022-03-15"])
@@ -245,12 +271,12 @@ def test_datetimeindex_minus_timedelta() -> None:
 
 
 def test_timestamp_series_construction() -> None:
-    check(
+    check_series(
         assert_type(
             pd.Series([pd.Timestamp("2022-03-05"), pd.Timestamp("2022-03-06")]),
-            "pd.Series[pd.Timestamp]",
+            "pd.Series[pd.Timestamp, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
 
@@ -648,8 +674,14 @@ def test_to_timedelta_scalar() -> None:
 def test_to_timedelta_series() -> None:
     s = pd.Series([10, 20, 30, 40])
     s2 = pd.Series(["10ms", "20ms", "30ms"])
-    check(assert_type(pd.to_timedelta(s, "ms"), "pd.Series[pd.Timedelta]"), pd.Series)
-    check(assert_type(pd.to_timedelta(s2), "pd.Series[pd.Timedelta]"), pd.Series)
+    check_series(
+        assert_type(pd.to_timedelta(s, "ms"), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+    )
+    check_series(
+        assert_type(pd.to_timedelta(s2), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+    )
 
 
 def test_to_timedelta_index() -> None:
@@ -836,7 +868,10 @@ def test_to_datetime_scalar_extended() -> None:
 
 def test_to_datetime_series() -> None:
     s = pd.Series(["2000-01-01", "2000-01-02"])
-    check(assert_type(pd.to_datetime(s), "pd.Series[pd.Timestamp]"), pd.Series)
+    check_series(
+        assert_type(pd.to_datetime(s), "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+    )
     d: FulldatetimeDict = {
         "year": [2000, 2000, 2000],
         "month": [1, 1, 1],
@@ -857,13 +892,22 @@ def test_to_datetime_series() -> None:
         "us": [1, 1, 1],
         "ns": [1, 1, 1],
     }
-    check(assert_type(pd.to_datetime(df), "pd.Series[pd.Timestamp]"), pd.Series)
-    check(assert_type(pd.to_datetime(d), "pd.Series[pd.Timestamp]"), pd.Series)
-    check(assert_type(pd.to_datetime(d_ex), "pd.Series[pd.Timestamp]"), pd.Series)
+    check_series(
+        assert_type(pd.to_datetime(df), "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+    )
+    check_series(
+        assert_type(pd.to_datetime(d), "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+    )
+    check_series(
+        assert_type(pd.to_datetime(d_ex), "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+    )
 
     # GH1352
     ts = pd.date_range("2023-10-01", "2024-05-01", freq="1h")
-    check(
+    check_series(
         assert_type(
             pd.to_datetime(
                 {
@@ -872,12 +916,12 @@ def test_to_datetime_series() -> None:
                     "day": "1",
                 }
             ),
-            "pd.Series[pd.Timestamp]",
+            "pd.Series[pd.Timestamp, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(
+    check_series(
         assert_type(
             pd.to_datetime(
                 {
@@ -886,9 +930,9 @@ def test_to_datetime_series() -> None:
                     "day": 1,
                 }
             ),
-            "pd.Series[pd.Timestamp]",
+            "pd.Series[pd.Timestamp, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
 
@@ -1149,16 +1193,20 @@ def test_timedelta64_and_arithmatic_operator() -> None:
     # GH 758
     s4 = s1.astype(object)
     # TODO: pandas-dev/pandas-stubs#1799 investigate and report to ty
-    check(
+    check_series(
         assert_type(  # ty: ignore[type-assertion-failure]
-            s4 - td1, "pd.Series[pd.Timestamp]"
+            s4 - td1, "pd.Series[pd.Timestamp, DtypeObj]"
         ),
-        pd.Series,
+        np.dtypes.ObjectDType,
         pd.Timestamp,
     )
 
     td = np.timedelta64(1, "D")
-    check(assert_type((s3 / td), "pd.Series[float]"), pd.Series, float)
+    check_series(
+        assert_type((s3 / td), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         _1 = s1 * td  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
         _2 = s1 / td  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
@@ -1169,7 +1217,11 @@ def test_timedeltaseries_add_timestampseries() -> None:
     tds = pd.Series(pd.timedelta_range(start="1 day", periods=10))
     tss = pd.Series(pd.date_range(start="2012-01-01", periods=10, freq="W-MON"))
     plus = tds + tss
-    check(assert_type(plus, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp)
+    check_series(
+        assert_type(plus, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
 
 
 def test_timestamp_strptime_fails() -> None:
@@ -1368,7 +1420,11 @@ def test_timestamp_sub_series() -> None:
     ts1 = pd.to_datetime(pd.Series(["2022-03-05", "2022-03-06"]))
     one_ts = ts1.iloc[0]
     check(assert_type(ts1.iloc[0], pd.Timestamp), pd.Timestamp)
-    check(assert_type(one_ts - ts1, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(one_ts - ts1, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
 
 
 def test_creating_date_range() -> None:
@@ -1385,15 +1441,19 @@ def test_timestamp_to_list_add() -> None:
     with pytest_warns_bounded(
         Pandas4Warning, "'d' is deprecated", lower="3.0.0", upper="4.0.0"
     ):
-        check(
-            assert_type(sseries + pd.Timedelta(1, "d"), "pd.Series[pd.Timestamp]"),
-            pd.Series,
+        check_series(
+            assert_type(
+                sseries + pd.Timedelta(1, "d"), "pd.Series[pd.Timestamp, DtypeObj]"
+            ),
+            np.dtypes.DateTime64DType,
             pd.Timestamp,
         )
 
-    check(
-        assert_type(sseries + pd.Timedelta(1, "D"), "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            sseries + pd.Timedelta(1, "D"), "pd.Series[pd.Timestamp, DtypeObj]"
+        ),
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
 

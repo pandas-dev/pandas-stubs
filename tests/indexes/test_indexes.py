@@ -21,6 +21,7 @@ from typing import (
 
 import numpy as np
 import pandas as pd
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 from pandas.core.arrays.base import ExtensionArray
 from pandas.core.arrays.categorical import Categorical
 from pandas.core.arrays.datetimes import DatetimeArray
@@ -38,6 +39,7 @@ from pandas.errors import Pandas4Warning
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    check_series,
     pytest_warns_bounded,
 )
 from tests._typing import (
@@ -318,7 +320,11 @@ def test_column_getitem() -> None:
 
     column = df.columns[0]
     check(assert_type(column, str), str)
-    check(assert_type(df[column], pd.Series), pd.Series, np.integer)
+    check_series(
+        assert_type(df[column], "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
 
 def test_column_contains() -> None:
@@ -1338,7 +1344,9 @@ def test_range_index_range() -> None:
 def test_multiindex_dtypes() -> None:
     # GH-597
     mi = pd.MultiIndex.from_tuples([(1, 2.0), (2, 3.0)], names=["foo", "bar"])
-    check(assert_type(mi.dtypes, "pd.Series[Dtype]"), pd.Series)
+    check_series(
+        assert_type(mi.dtypes, "pd.Series[Dtype, DtypeObj]"), np.dtypes.ObjectDType
+    )
 
 
 def test_index_constructors() -> None:
@@ -1507,10 +1515,14 @@ def test_get_loc() -> None:
 
 def test_value_counts() -> None:
     nmi = pd.Index(list("abcb"))
-    check(assert_type(nmi.value_counts(), "pd.Series[int]"), pd.Series, np.integer)
-    check(
-        assert_type(nmi.value_counts(normalize=True), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(nmi.value_counts(), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(nmi.value_counts(normalize=True), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
         float,
     )
 
@@ -1710,52 +1722,64 @@ def test_array_property() -> None:
 
 def test_to_series() -> None:
     """Test that Index.to_series return typed Series"""
-    check(
-        assert_type(pd.interval_range(0, 1).to_series(), "pd.Series[pd.Interval[int]]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            pd.interval_range(0, 1).to_series(), "pd.Series[pd.Interval[int], DtypeObj]"
+        ),
+        pd.IntervalDtype,
         pd.Interval,
     )
-    check(
+    check_series(
         assert_type(
             pd.date_range(start="2022-06-01", periods=10).to_series(),
-            "pd.Series[pd.Timestamp]",
+            "pd.Series[pd.Timestamp, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
 
-    check(
+    check_series(
         assert_type(
             pd.timedelta_range(start="1 day", periods=10).to_series(),
-            "pd.Series[pd.Timedelta]",
+            "pd.Series[pd.Timedelta, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.TimeDelta64DType,
         pd.Timedelta,
     )
-    check(
+    check_series(
         assert_type(
             pd.period_range(start="2022-06-01", periods=10).to_series(),
-            "pd.Series[pd.Period]",
+            "pd.Series[pd.Period, DtypeObj]",
         ),
-        pd.Series,
+        pd.PeriodDtype,
         pd.Period,
     )
 
-    check(
-        assert_type(Index([True]).to_series(), "pd.Series[bool]"), pd.Series, np.bool_
+    check_series(
+        assert_type(Index([True]).to_series(), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
     )
-    check(assert_type(Index([1]).to_series(), "pd.Series[int]"), pd.Series, np.integer)
-    check(
-        assert_type(Index([1.0]).to_series(), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(Index([1]).to_series(), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(Index([1.0]).to_series(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
         np.floating,
     )
-    check(
-        assert_type(Index([1j]).to_series(), "pd.Series[complex]"),
-        pd.Series,
+    check_series(
+        assert_type(Index([1j]).to_series(), "pd.Series[complex, DtypeObj]"),
+        np.dtypes.Complex128DType,
         np.complexfloating,
     )
-    check(assert_type(Index(["1"]).to_series(), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(Index(["1"]).to_series(), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+        str,
+    )
 
 
 def test_multiindex_union() -> None:
