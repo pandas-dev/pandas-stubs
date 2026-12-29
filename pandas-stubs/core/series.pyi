@@ -5107,6 +5107,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def prod(
         self,
         *,
+        # TODO: restore the default of 0 once pandas 3.2 is released (pandas-dev/pandas#73014)
         axis: AxisIndex | None = None,
         skipna: _bool | None = True,
         numeric_only: _bool = False,
@@ -5164,6 +5165,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def sem(
         self,
         *,
+        # TODO: restore the default of 0 once pandas 3.2 is released (pandas-dev/pandas#73014)
         axis: AxisIndex | None = None,
         skipna: _bool | None = True,
         ddof: int = 1,
