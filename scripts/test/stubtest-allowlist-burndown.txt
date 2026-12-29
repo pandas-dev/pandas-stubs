@@ -322,7 +322,6 @@ pandas.core.series.Series.interpolate
 pandas.core.series.Series.map
 pandas.core.series.Series.mask
 pandas.core.series.Series.prod
-pandas.core.series.Series.product
 pandas.core.series.Series.reindex
 pandas.core.series.Series.reindex_like
 pandas.core.series.Series.rename
