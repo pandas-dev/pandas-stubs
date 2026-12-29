@@ -1318,6 +1318,32 @@ def test_types_groupby_agg() -> None:
     check(assert_type(s.groupby(level=0).agg([min, sum]), pd.DataFrame), pd.DataFrame)
 
 
+def test_types_groupby_quantile() -> None:
+    i = pd.Series([4, 2, 1, 8]).groupby([1, 1, 2, 2])
+    check(assert_type(i.quantile(), "pd.Series[float]"), pd.Series, float)
+    check(assert_type(i.quantile([0.1, 0.5]), "pd.Series[float]"), pd.Series, float)
+    check(
+        assert_type(i.quantile([0.1, 0.5], "lower"), "pd.Series[int]"),
+        pd.Series,
+        np.integer,
+    )
+    check(
+        assert_type(i.quantile(0.5, interpolation="nearest"), "pd.Series[int]"),
+        pd.Series,
+        np.integer,
+    )
+
+    f = pd.Series([4.0, 2, 1, 8]).groupby([1, 1, 2, 2])
+    check(assert_type(f.quantile([0.1, 0.5]), "pd.Series[float]"), pd.Series, float)
+
+    ts = pd.Series(pd.to_datetime(["2024-01-01", "2024-01-03"])).groupby([1, 1])
+    check(
+        assert_type(ts.quantile([0.1, 0.5]), "pd.Series[pd.Timestamp]"),
+        pd.Series,
+        pd.Timestamp,
+    )
+
+
 def test_types_groupby_transform() -> None:
     s: pd.Series[int] = pd.Series([4, 2, 1, 8], index=["a", "b", "a", "b"])
 

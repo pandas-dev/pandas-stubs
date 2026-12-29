@@ -11,6 +11,7 @@ from typing import (
     Concatenate,
     Generic,
     Literal,
+    Never,
     Self,
     TypeAlias,
     TypeVar,
@@ -54,6 +55,8 @@ from pandas._typing import (
     MaskType,
     NDFrameT,
     P,
+    QuantileFloatInterpolation,
+    QuantileInterpolation,
     RandomState,
     Scalar,
     T,
@@ -286,10 +289,25 @@ class GroupBy(BaseGroupBy[NDFrameT]):
         self,
     ) -> GroupByNthSelector[Self]: ...
     @final
+    @overload
+    def quantile(
+        self: GroupBy[Series[Never]],
+        q: float | Sequence[float] | AnyArrayLike = 0.5,
+        interpolation: QuantileInterpolation = "linear",
+        numeric_only: bool = False,
+    ) -> Series: ...
+    @overload
+    def quantile(
+        self: GroupBy[Series[int]],
+        q: float | Sequence[float] | AnyArrayLike = 0.5,
+        interpolation: QuantileFloatInterpolation = "linear",
+        numeric_only: bool = False,
+    ) -> Series[float]: ...
+    @overload
     def quantile(
         self,
-        q: float | AnyArrayLike = 0.5,
-        interpolation: str = "linear",
+        q: float | Sequence[float] | AnyArrayLike = 0.5,
+        interpolation: QuantileInterpolation = "linear",
         numeric_only: bool = False,
     ) -> NDFrameT: ...
     @final

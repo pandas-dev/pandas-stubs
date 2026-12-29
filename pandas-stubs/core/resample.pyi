@@ -1,6 +1,7 @@
 from collections.abc import (
     Callable,
     Mapping,
+    Sequence,
 )
 from typing import (
     Any,
@@ -22,14 +23,15 @@ from typing_extensions import override
 from pandas._libs.tslibs.timedeltas import Timedelta
 from pandas._typing import (
     S1,
+    AnyArrayLike,
     Axis,
     HashableT,
     InterpolateOptions,
     NDFrameT,
+    QuantileFloatInterpolation,
     Scalar,
     TimeGrouperOrigin,
     TimestampConvention,
-    np_ndarray_float,
 )
 
 _FrameGroupByFunc: TypeAlias = Callable[[DataFrame], Scalar | Series | DataFrame]
@@ -159,9 +161,24 @@ class Resampler(BaseGroupBy[NDFrameT]):
     @overload
     def count(self: Resampler[DataFrame]) -> DataFrame: ...
     @final
+    @overload
+    def quantile(
+        self: Resampler[Series[Never]],
+        q: float | Sequence[float] | AnyArrayLike = 0.5,
+        **kwargs: Any,
+    ) -> Series: ...
+    @overload
+    def quantile(
+        self: Resampler[Series[int]],
+        q: float | Sequence[float] | AnyArrayLike = 0.5,
+        *,
+        interpolation: QuantileFloatInterpolation = "linear",
+        **kwargs: Any,
+    ) -> Series[float]: ...
+    @overload
     def quantile(
         self,
-        q: float | list[float] | np_ndarray_float | Series[float] = 0.5,
+        q: float | Sequence[float] | AnyArrayLike = 0.5,
         **kwargs: Any,
     ) -> NDFrameT: ...
 

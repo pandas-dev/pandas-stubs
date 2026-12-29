@@ -373,6 +373,22 @@ def test_types_groupby_agg() -> None:
     check(assert_type(df.groupby(by="col1").agg("size"), pd.Series), pd.Series)
 
 
+def test_types_groupby_quantile() -> None:
+    df = pd.DataFrame({"col1": ["a", "a", "b"], "col2": [1, 2, 3], "col3": [1.0, 2, 3]})
+    gb = df.groupby("col1")
+    check(assert_type(gb.quantile(), pd.DataFrame), pd.DataFrame)
+    check(assert_type(gb.quantile([0.1, 0.5]), pd.DataFrame), pd.DataFrame)
+    check(assert_type(gb.quantile((0.1, 0.5)), pd.DataFrame), pd.DataFrame)
+    check(assert_type(gb.quantile(np.array([0.1, 0.5])), pd.DataFrame), pd.DataFrame)
+    check(assert_type(gb["col2"].quantile(0.5), pd.Series), pd.Series)
+    check(assert_type(gb["col2"].quantile([0.1, 0.5]), pd.Series), pd.Series)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        gb.quantile("0.5")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        gb.quantile(["0.1", "0.5"])  # type: ignore[list-item] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        gb.quantile([0.1, 0.5], interpolation="cubic")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+
+
 # This was added in 1.1.0 https://pandas.pydata.org/docs/whatsnew/v1.1.0.html
 def test_types_group_by_with_dropna_keyword() -> None:
     df = pd.DataFrame(
