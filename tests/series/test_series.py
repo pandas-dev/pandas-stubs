@@ -3292,6 +3292,15 @@ def test_to_json_storage_options(tmp_path: Path) -> None:
     check(assert_type(s.to_json(storage_options=None), str), str)
 
 
+def test_to_json_index_none(tmp_path: Path) -> None:
+    s = pd.Series([1, 2], index=["a", "b"], name="x")
+    path = tmp_path / "series.json"
+    check(assert_type(s.to_json(index=None), str), str)
+    check(assert_type(s.to_json(orient="split", index=None), str), str)
+    check(assert_type(s.to_json(path, index=None), None), type(None))
+    check(assert_type(s.to_json(orient="records", lines=True, index=None), str), str)
+
+
 def test_interpolate() -> None:
     s = pd.Series(range(3))
     check(
