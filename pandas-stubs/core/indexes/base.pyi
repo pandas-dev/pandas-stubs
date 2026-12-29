@@ -175,7 +175,7 @@ FloatNotNumpy16DtypeArg: TypeAlias = (
 )
 
 _BoolIndexOrderingOperand: TypeAlias = (
-    np.bool_ | list[bool] | Sequence[np.bool_] | np_1darray_bool
+    np.bool_ | Sequence[bool | np.bool_] | np_1darray_bool
 )
 _FloatIndexOrderingOperand: TypeAlias = (
     float

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import assert_type
 
 import numpy as np
@@ -9,6 +10,7 @@ import pytest
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    pytest_warns_listlike_pandas4,
 )
 from tests._typing import (
     np_1darray_bool,
@@ -35,6 +37,18 @@ def test_relops_numpy_scalar_bool(left: pd.Index[bool]) -> None:
         assert_type(other < left, np_ndarray_bool),  # zuban: ignore[assert-type]
         np_ndarray_bool,
     )
+    check(
+        assert_type(other <= left, np_ndarray_bool),  # zuban: ignore[assert-type]
+        np_ndarray_bool,
+    )
+    check(
+        assert_type(other > left, np_ndarray_bool),  # zuban: ignore[assert-type]
+        np_ndarray_bool,
+    )
+    check(
+        assert_type(other >= left, np_ndarray_bool),  # zuban: ignore[assert-type]
+        np_ndarray_bool,
+    )
 
 
 def test_relops_numpy_sequence_bool(left: pd.Index[bool]) -> None:
@@ -43,6 +57,23 @@ def test_relops_numpy_sequence_bool(left: pd.Index[bool]) -> None:
     check(assert_type(left <= other, np_1darray_bool), np_1darray_bool)
     check(assert_type(left > other, np_1darray_bool), np_1darray_bool)
     check(assert_type(left >= other, np_1darray_bool), np_1darray_bool)
+    check(assert_type(other < left, np_1darray_bool), np_1darray_bool)
+    check(assert_type(other <= left, np_1darray_bool), np_1darray_bool)
+    check(assert_type(other > left, np_1darray_bool), np_1darray_bool)
+    check(assert_type(other >= left, np_1darray_bool), np_1darray_bool)
+
+
+def test_relops_bool_sequences(left: pd.Index[bool]) -> None:
+    values = (True, False, True)
+    sequence: Sequence[bool] = list(values)
+    mixed: list[bool | np.bool_] = [True, np.bool_(False), True]
+    with pytest_warns_listlike_pandas4("tuple"):
+        check(assert_type(left < values, np_1darray_bool), np_1darray_bool)
+        check(assert_type(values < left, np_1darray_bool), np_1darray_bool)
+    check(assert_type(left < sequence, np_1darray_bool), np_1darray_bool)
+    check(assert_type(sequence < left, np_1darray_bool), np_1darray_bool)
+    check(assert_type(left < mixed, np_1darray_bool), np_1darray_bool)
+    check(assert_type(mixed < left, np_1darray_bool), np_1darray_bool)
 
 
 def test_relops_py_scalar_bool(left: pd.Index[bool]) -> None:
