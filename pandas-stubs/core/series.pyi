@@ -4880,13 +4880,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         numeric_only: _bool = False,
         **kwargs: Any,
     ) -> Scalar: ...
-    def kurtosis(
-        self,
-        axis: AxisIndex | None = 0,
-        skipna: _bool = True,
-        numeric_only: _bool = False,
-        **kwargs: Any,
-    ) -> Scalar: ...
+    kurtosis = kurt
     @overload
     def le(
         self: Iterable[float],
@@ -5119,14 +5113,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         min_count: int = 0,
         **kwargs: Any,
     ) -> Scalar: ...
-    def product(
-        self,
-        axis: AxisIndex | None = 0,
-        skipna: _bool | None = True,
-        numeric_only: _bool = False,
-        min_count: int = 0,
-        **kwargs: Any,
-    ) -> Scalar: ...
+    product = prod
     def rdivmod(
         self,
         other: Series[S1] | Scalar,
