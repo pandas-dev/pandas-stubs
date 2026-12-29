@@ -47,27 +47,29 @@ def test_add_numpy_scalar(left: pd.DatetimeIndex) -> None:
     s = np.datetime64("2025-08-20")
     d = np.timedelta64(1, "s")
 
-    if TYPE_CHECKING_INVALID_USAGE:
-        _0 = left + s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
     check(assert_type(left + d, pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
+    check(assert_type(d + left, pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
 
     if TYPE_CHECKING_INVALID_USAGE:
+        _0 = left + s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
         _1 = s + left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-    check(assert_type(d + left, pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
 
 
 def test_add_pd_scalar(left: pd.DatetimeIndex) -> None:
     """Test pd.DatetimeIndex + pandas scalars"""
     s = pd.Timestamp("2025-08-20")
     d = pd.Timedelta(seconds=1)
+    offset = pd.DateOffset(days=1)
+
+    check(assert_type(left + d, pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
+    check(assert_type(d + left, pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
+
+    check(assert_type(left + offset, pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
+    check(assert_type(offset + left, pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
 
     if TYPE_CHECKING_INVALID_USAGE:
         _0 = left + s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-    check(assert_type(left + d, pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
-
-    if TYPE_CHECKING_INVALID_USAGE:
         _1 = s + left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-    check(assert_type(d + left, pd.DatetimeIndex), pd.DatetimeIndex, pd.Timestamp)
 
 
 def test_add_py_sequence(left: pd.DatetimeIndex) -> None:
