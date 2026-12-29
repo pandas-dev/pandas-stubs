@@ -1536,6 +1536,45 @@ def test_types_describe() -> None:
         s.describe(exclude=np.number)
 
 
+def test_at_time() -> None:
+    s = pd.Series([1, 2, 3], index=pd.date_range("2020", periods=3, freq="12h"))
+    check(assert_type(s.at_time("12:00"), "pd.Series[int]"), pd.Series, np.integer)
+    check(
+        assert_type(s.at_time(datetime.time(12), axis=0), "pd.Series[int]"),
+        pd.Series,
+        np.integer,
+    )
+    check(
+        assert_type(s.at_time("12:00", asof=False, axis=None), "pd.Series[int]"),
+        pd.Series,
+        np.integer,
+    )
+
+
+def test_between_time() -> None:
+    s = pd.Series([1, 2, 3], index=pd.date_range("2020", periods=3, freq="12h"))
+    check(
+        assert_type(s.between_time("00:00", "01:00"), "pd.Series[int]"),
+        pd.Series,
+        np.integer,
+    )
+    check(
+        assert_type(
+            s.between_time(
+                datetime.time(0), datetime.time(1), inclusive="left", axis="index"
+            ),
+            "pd.Series[int]",
+        ),
+        pd.Series,
+        np.integer,
+    )
+    check(
+        assert_type(s.between_time("00:00", "01:00", axis=None), "pd.Series[int]"),
+        pd.Series,
+        np.integer,
+    )
+
+
 def test_types_resample() -> None:
     s = pd.Series(range(9), index=pd.date_range("1/1/2000", periods=9, freq="min"))
     check(

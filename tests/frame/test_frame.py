@@ -3148,6 +3148,38 @@ def test_types_to_html() -> None:
     check(assert_type(df.to_html(col_space={"col1": 1, "col2": 3}), str), str)
 
 
+def test_at_time() -> None:
+    df = pd.DataFrame(
+        {"a": [1, 2, 3]}, index=pd.date_range("2020", periods=3, freq="12h")
+    )
+    check(assert_type(df.at_time("12:00"), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(df.at_time(datetime.time(12), axis=None), pd.DataFrame),
+        pd.DataFrame,
+    )
+    check(assert_type(df.T.at_time("12:00", axis=1), pd.DataFrame), pd.DataFrame)
+
+
+def test_between_time() -> None:
+    df = pd.DataFrame(
+        {"a": [1, 2, 3]}, index=pd.date_range("2020", periods=3, freq="12h")
+    )
+    check(assert_type(df.between_time("00:00", "01:00"), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(
+            df.between_time(
+                datetime.time(0), datetime.time(1), inclusive="left", axis=None
+            ),
+            pd.DataFrame,
+        ),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(df.T.between_time("00:00", "01:00", axis="columns"), pd.DataFrame),
+        pd.DataFrame,
+    )
+
+
 def test_types_resample() -> None:
     df = pd.DataFrame({"values": [2, 11, 3, 13, 14, 18, 17, 19]})
     df["date"] = pd.date_range("01/01/2018", periods=8, freq="W")
