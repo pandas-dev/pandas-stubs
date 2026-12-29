@@ -1317,6 +1317,18 @@ def test_types_groupby_agg() -> None:
     )
     check(assert_type(s.groupby(level=0).agg([min, sum]), pd.DataFrame), pd.DataFrame)
 
+    gb = s.groupby(level=0)
+    check(assert_type(gb.agg(lo="min", hi=max), pd.DataFrame), pd.DataFrame)
+    check(assert_type(gb.agg(total=sum_sr), pd.DataFrame), pd.DataFrame)
+    check(assert_type(gb.agg(lo="min", one=lambda _: 1), pd.DataFrame), pd.DataFrame)
+    check(assert_type(gb.aggregate(None, lo="min"), pd.DataFrame), pd.DataFrame)
+    check(assert_type(gb.agg(lo="min", engine="cython"), pd.DataFrame), pd.DataFrame)
+    check(assert_type(gb.agg("quantile", q=0.3), pd.Series), pd.Series)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        gb.agg(lo=("a", "min"))  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[invalid-argument-type]
+        gb.agg(lo=["min", "max"])  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[invalid-argument-type]
+
 
 def test_types_groupby_transform() -> None:
     s: pd.Series[int] = pd.Series([4, 2, 1, 8], index=["a", "b", "a", "b"])
