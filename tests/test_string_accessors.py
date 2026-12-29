@@ -212,10 +212,15 @@ def test_string_accessors_integer_series() -> None:
     _check(assert_type(s.str.rindex("p"), "pd.Series[int]"))
     _check(assert_type(s.str.count("pp"), "pd.Series[int]"))
     _check(assert_type(s.str.len(), "pd.Series[int]"))
+    _check(assert_type(s.str.encode("utf-8").str.len(), "pd.Series[int]"))
+    _check(assert_type(s.str.split("p").str.len(), "pd.Series[int]"))
 
     # unlike findall, find doesn't accept a compiled pattern
     with pytest.raises(TypeError):
         s.str.find(re.compile(r"p"))  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        pd.Series([1]).str.len()  # type: ignore[misc] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
 
 def test_string_accessors_integer_index() -> None:
@@ -227,10 +232,15 @@ def test_string_accessors_integer_index() -> None:
     _check(assert_type(idx.str.rindex("p"), "pd.Index[int]"))
     _check(assert_type(idx.str.count("pp"), "pd.Index[int]"))
     _check(assert_type(idx.str.len(), "pd.Index[int]"))
+    _check(assert_type(idx.str.encode("utf-8").str.len(), "pd.Index[int]"))
+    _check(assert_type(idx.str.split("p").str.len(), "pd.Index[int]"))
 
     # unlike findall, find doesn't accept a compiled pattern
     with pytest.raises(TypeError):
         idx.str.find(re.compile(r"p"))  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        pd.Index([1]).str.len()  # type: ignore[misc] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
 
 def test_string_accessors_string_series() -> None:
@@ -289,6 +299,8 @@ def test_string_accessors_string_series() -> None:
     )
     s_list = pd.Series([["apple", "banana"], ["cherry", "date"], ["one", "eggplant"]])
     _check(assert_type(s_list.str.join("-"), "pd.Series[str]"))
+    _check(assert_type(s_list.str.get(0), "pd.Series[str]"))
+    _check(assert_type(s.str.split("p").str.get(0), "pd.Series[str]"))
 
     sr_a = pd.DataFrame({"a": DATA})["a"]
 
@@ -342,6 +354,7 @@ def test_string_accessors_string_series() -> None:
     # wrap doesn't accept positional arguments other than width
     if TYPE_CHECKING_INVALID_USAGE:
         s.str.wrap(80, False)  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[bad-argument-count] # ty: ignore[too-many-positional-arguments]
+        s_list.str.upper()  # type: ignore[misc] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
         sr_i = pd.Series([1])
 
@@ -432,6 +445,8 @@ def test_string_accessors_string_index() -> None:
 
     idx_list = pd.Index([["apple", "banana"], ["cherry", "date"], ["one", "eggplant"]])
     _check(assert_type(idx_list.str.join("-"), "pd.Index[str]"))
+    _check(assert_type(idx_list.str.get(0), "pd.Index[str]"))
+    _check(assert_type(idx.str.split("p").str.get(0), "pd.Index[str]"))
 
     idx_a = pd.MultiIndex(levels=[DATA], codes=[[0]]).levels[0]
     _check(assert_type(idx_a.str.capitalize(), "pd.Index[str]"))
@@ -473,6 +488,7 @@ def test_string_accessors_string_index() -> None:
     # wrap doesn't accept positional arguments other than width
     if TYPE_CHECKING_INVALID_USAGE:
         idx.str.wrap(80, False)  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[bad-argument-count] # ty: ignore[too-many-positional-arguments]
+        idx_list.str.upper()  # type: ignore[misc] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
         idx_i = pd.Index([1])
 
