@@ -1073,7 +1073,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     def shift(
         self,
         periods: int = 1,
-        freq: Frequency | dt.timedelta | None = None,
+        freq: Frequency | dt.timedelta | np.timedelta64 | None = None,
         axis: Axis = 0,
         fill_value: NoDefault = ...,
         suffix: None = None,
@@ -1084,14 +1084,14 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         periods: int = 1,
         freq: None = None,
         axis: Axis = 0,
-        fill_value: ScalarOrNA | NoDefault = ...,
+        fill_value: ExtScalarOrNA | NoDefault = ...,
         suffix: None = None,
     ) -> Self: ...
     @overload
     def shift(
         self,
         periods: Sequence[int] | np_1darray_anyint,
-        freq: Frequency | dt.timedelta | None = None,
+        freq: Frequency | dt.timedelta | np.timedelta64 | None = None,
         axis: AxisIndex = 0,
         fill_value: NoDefault = ...,
         suffix: _str | None = None,
@@ -1102,7 +1102,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         periods: Sequence[int] | np_1darray_anyint,
         freq: None = None,
         axis: AxisIndex = 0,
-        fill_value: ScalarOrNA | NoDefault = ...,
+        fill_value: ExtScalarOrNA | NoDefault = ...,
         suffix: _str | None = None,
     ) -> Self: ...
     @overload
