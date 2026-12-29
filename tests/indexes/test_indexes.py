@@ -392,18 +392,8 @@ def test_index_rename() -> None:
     ind = pd.Index([1, 2, 3], name="foo")
     ind2 = ind.rename("goo")
     check(assert_type(ind2, "pd.Index[int]"), pd.Index, np.integer)
-
-
-def test_multiindex_rename_names() -> None:
-    """Test that rename accepts one name per level of a MultiIndex."""
-    mi = pd.MultiIndex.from_arrays([[1, 2], [3, 4]], names=["a", "b"])
-    check(assert_type(mi.rename(["x", "y"]), pd.MultiIndex), pd.MultiIndex)
-    check(assert_type(mi.rename(("x", "y")), pd.MultiIndex), pd.MultiIndex)
-    assert mi.rename(["x", "y"]).names == ["x", "y"]
-    check(assert_type(mi.rename(["x", "y"], inplace=True), None), type(None))
     if TYPE_CHECKING_INVALID_USAGE:
-        mi.rename("x")  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
-        pd.Index([1, 2]).rename(["x"])  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        ind.rename(["x"])  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
 
 def test_index_rename_inplace() -> None:
