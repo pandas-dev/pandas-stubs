@@ -15,6 +15,15 @@ from tests._typing import FloatDtypeArg
 from tests.dtypes import ASTYPE_FLOAT_ARGS
 
 
+def test_nullable_float_scalar_arithmetic() -> None:
+    s = pd.Series([2.0, None], dtype="Float32")
+    check(assert_type((s + 0.5).dtype, pd.Float32Dtype), pd.Float32Dtype)
+    check(assert_type((1 - s).dtype, pd.Float32Dtype), pd.Float32Dtype)
+    check(assert_type(s.mul(2).dtype, pd.Float32Dtype), pd.Float32Dtype)
+    check(assert_type((s / 2).dtype, pd.Float32Dtype), pd.Float32Dtype)
+    check(assert_type((0.5 / s).dtype, pd.Float32Dtype), pd.Float32Dtype)
+
+
 def test_constructor() -> None:
     check(assert_type(pd.Series([1.0]), "pd.Series[float]"), pd.Series, np.floating)
     check(

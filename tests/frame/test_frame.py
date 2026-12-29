@@ -53,6 +53,7 @@ from pandas.errors import Pandas4Warning
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    check_series,
     pytest_warns_bounded,
     pytest_warns_complex_pandas4,
     pytest_warns_excel_pandas4,
@@ -808,8 +809,7 @@ def test_assign() -> None:
     )
 
     def my_named_func_1(df: pd.DataFrame) -> pd.Series[str]:
-        # ty thinks Series[str] is not a subtype of Series[Any]
-        return df["a"]  # ty: ignore[unsound-return]
+        return df["a"]
 
     def my_named_func_2(df: pd.DataFrame) -> pd.Series:
         return df["a"]
@@ -3818,9 +3818,9 @@ def test_sum_get_add() -> None:
     summer = df.sum(axis=1)
     check(assert_type(summer, pd.Series), pd.Series)
 
-    check(assert_type(s + summer, pd.Series), pd.Series)
-    check(assert_type(s + df["y"], pd.Series), pd.Series)
-    check(assert_type(summer + summer, pd.Series), pd.Series)
+    assert_type(check_series(s + summer), pd.Series)
+    assert_type(check_series(s + df["y"]), pd.Series)
+    assert_type(check_series(summer + summer), pd.Series)
 
 
 def test_to_excel(tmp_path: Path) -> None:

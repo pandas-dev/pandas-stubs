@@ -63,13 +63,17 @@ The type `Series[Timestamp]` is the result of creating a series from `pd.to_date
 the type `Series[Timedelta]` is the result of subtracting two `Series[Timestamp]` as well as
 the result of `pd.to_timedelta()`.
 
-For pandas nullable integer, floating-point and boolean dtypes, the stubs track
-the dtype separately from the element type when it is specified in `Series`
-or `Series.astype` (with `errors="raise"`, the default).
-For example, `pd.Series([1], dtype="Int64")` can be passed
-to a function expecting `Series[int]`, and its `.dtype` is `pd.Int64Dtype`.
-Its `.diff()` preserves that dtype.  An annotation of `Series[int]` alone does
-not retain this extra information.
+The optional second type parameter of `Series` records an explicit nullable
+integer, floating-point or boolean dtype. For example,
+`s = pd.Series([1, 2], dtype="Int64")` is typed as `Series[int, pd.Int64Dtype]`.
+It can still be passed to a function expecting `Series[int]`. The one-argument
+annotation leaves the dtype unspecified.
+
+Both `Series` and `astype` (with the default `errors="raise"`) recognize
+nullable dtype names and instances. For the example above, `s.diff()` and `s + 1`
+keep the nullable integer dtype, while `s / 2` has dtype `pd.Float64Dtype`.
+When the result depends on the other operand's storage, such as addition with
+a Series of unknown integer width, the stubs leave the result dtype unspecified.
 
 ### Progressive arithmetic typing for generic Series
 

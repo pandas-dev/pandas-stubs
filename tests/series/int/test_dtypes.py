@@ -32,7 +32,9 @@ def test_nullable_int_with_plain_series() -> None:
 
 def test_nullable_int() -> None:
     nullable = pd.Series([1, pd.NA], dtype="Int64")
+    check(assert_type(nullable, "pd.Series[int, pd.Int64Dtype]"), pd.Series, np.int64)
     check(assert_type(nullable.dtype, pd.Int64Dtype), pd.Int64Dtype)
+    check(assert_type((nullable / 2).dtype, pd.Float64Dtype), pd.Float64Dtype)
     check(assert_type(nullable.iloc[0], int), np.int64)
     plain = pd.Series([1, 2], dtype="int64")
     check(assert_type(plain, "pd.Series[int]"), pd.Series, np.int64)
@@ -59,6 +61,26 @@ def test_nullable_int() -> None:
         assert_type(pd.Series([1], None, pd.UInt32Dtype()).dtype, pd.UInt32Dtype)
         assert_type(pd.Series([1], dtype="UInt64").dtype, pd.UInt64Dtype)
         assert_type(pd.Series([1], None, pd.UInt64Dtype()).dtype, pd.UInt64Dtype)
+
+
+def test_nullable_int_scalar_arithmetic() -> None:
+    signed = pd.Series([2, None], dtype="Int8")
+    check(assert_type((signed + 1).dtype, pd.Int8Dtype), pd.Int8Dtype)
+    check(assert_type((4 - signed).dtype, pd.Int8Dtype), pd.Int8Dtype)
+    check(assert_type(signed.sub(1).dtype, pd.Int8Dtype), pd.Int8Dtype)
+    check(assert_type((signed * 2).dtype, pd.Int8Dtype), pd.Int8Dtype)
+
+    check(assert_type((signed & 1).dtype, pd.Int8Dtype), pd.Int8Dtype)
+    check(assert_type((~signed).dtype, pd.Int8Dtype), pd.Int8Dtype)
+    check(assert_type((signed + 0.5).dtype, pd.Float64Dtype), pd.Float64Dtype)
+    check(assert_type((signed % 1.5).dtype, pd.Float64Dtype), pd.Float64Dtype)
+    check(assert_type((2.5**signed).dtype, pd.Float64Dtype), pd.Float64Dtype)
+    check(assert_type(signed.floordiv(1.5).dtype, pd.Float64Dtype), pd.Float64Dtype)
+
+    unsigned = signed.astype("UInt16")
+    check(assert_type((2 * unsigned).dtype, pd.UInt16Dtype), pd.UInt16Dtype)
+    check(assert_type((unsigned // 2).dtype, pd.UInt16Dtype), pd.UInt16Dtype)
+    check(assert_type((4 // unsigned).dtype, pd.UInt16Dtype), pd.UInt16Dtype)
 
 
 @pytest.mark.parametrize("cast_arg, target_type", ASTYPE_INT_ARGS.items(), ids=repr)

@@ -30,6 +30,15 @@ def test_nullable_bool() -> None:
     check(assert_type(pd.Series([1, 2])[mask], "pd.Series[int]"), pd.Series, np.integer)
 
 
+def test_nullable_bool_operators() -> None:
+    s = pd.Series([True, None], dtype="boolean")
+    check(assert_type((s + True).dtype, pd.BooleanDtype), pd.BooleanDtype)
+    check(assert_type((s & True).dtype, pd.BooleanDtype), pd.BooleanDtype)
+    check(assert_type((False | s).dtype, pd.BooleanDtype), pd.BooleanDtype)
+    check(assert_type((s ^ True).dtype, pd.BooleanDtype), pd.BooleanDtype)
+    check(assert_type((~s).dtype, pd.BooleanDtype), pd.BooleanDtype)
+
+
 @pytest.mark.parametrize("cast_arg, target_type", ASTYPE_BOOL_ARGS.items(), ids=repr)
 def test_astype_bool(cast_arg: BooleanDtypeArg, target_type: type) -> None:
     s = pd.Series([0, 1])

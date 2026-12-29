@@ -35,6 +35,8 @@ from pandas.errors import Pandas4Warning
 from pandas.core.dtypes.base import ExtensionDtype
 
 if TYPE_CHECKING:
+    from pandas._typing import S1
+
     T = TypeVar("T")
 
 TYPE_CHECKING_INVALID_USAGE: Final = TYPE_CHECKING
@@ -43,6 +45,12 @@ WINDOWS = sys.platform in {"win32", "cygwin"}
 MAC = sys.platform == "darwin"
 PD_LT_32 = Version(Version(pd.__version__).base_version) < Version("3.2.0")
 NP_GTE_25 = Version(np.__version__) >= Version("2.5.0")
+
+
+def check_series(actual: pd.Series[S1], dtype: type | None = None) -> pd.Series[S1]:
+    # For ambiguous overloads mypy erases both Series parameters to Any.
+    # Keep the inferred element type while normalizing the unspecified dtype.
+    return check(actual, pd.Series, dtype)
 
 
 def check(
