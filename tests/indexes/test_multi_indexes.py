@@ -7,7 +7,10 @@ import numpy as np
 import pandas as pd
 from pandas.api.typing import FrozenList
 
-from tests import check
+from tests import (
+    TYPE_CHECKING_INVALID_USAGE,
+    check,
+)
 from tests._typing import (
     np_1darray,
     np_1darray_bool,
@@ -110,3 +113,19 @@ def test_multiindex_get_loc_level() -> None:
 def test_multiindex_to_list() -> None:
     mi = pd.MultiIndex.from_arrays([[1, 2, 3], [4, 5, 6]])
     check(assert_type(mi.to_list(), list[tuple[Hashable, ...]]), list, tuple)
+
+
+def test_multiindex_rename_names() -> None:
+    """Test that rename accepts one name per level of a MultiIndex."""
+    mi = pd.MultiIndex.from_arrays([[1, 2], [3, 4]], names=["a", "b"])
+    check(assert_type(mi.rename(["x", "y"]), pd.MultiIndex), pd.MultiIndex)
+    check(assert_type(mi.rename(("x", "y")), pd.MultiIndex), pd.MultiIndex)
+    check(
+        assert_type(
+            mi.rename(["x", "y"], inplace=True),  # zuban: ignore[func-returns-value]
+            None,
+        ),
+        type(None),
+    )
+    if TYPE_CHECKING_INVALID_USAGE:
+        mi.rename("x")  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]

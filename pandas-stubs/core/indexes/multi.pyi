@@ -242,3 +242,13 @@ class MultiIndex(Index):
         level: Level | Sequence[Level] | None = None,
         inplace: bool = False,
     ) -> Self: ...
+    @override  # type: ignore[override]
+    @overload
+    # pyrefly: ignore[bad-override]
+    def rename(
+        self, names: SequenceNotStr[Hashable], *, inplace: Literal[False] = False
+    ) -> Self: ...
+    @overload
+    def rename(  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
+        self, names: SequenceNotStr[Hashable], *, inplace: Literal[True]
+    ) -> None: ...
