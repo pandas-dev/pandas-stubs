@@ -90,12 +90,21 @@ class SeriesGroupBy(GroupBy[Series[S2]], Generic[S2, ByT]):
     @overload
     def aggregate(
         self,
-        func: AggFuncTypeBase[...] | None = ...,
+        func: AggFuncTypeBase[...],
         *args: Any,
         engine: WindowingEngine = None,
         engine_kwargs: WindowingEngineKwargs = None,
         **kwargs: Any,
     ) -> Series: ...
+    @overload
+    def aggregate(
+        self,
+        func: None = None,
+        *,
+        engine: WindowingEngine = None,
+        engine_kwargs: WindowingEngineKwargs = None,
+        **kwargs: AggScalar,
+    ) -> DataFrame: ...
     agg = aggregate
     @overload
     def transform(

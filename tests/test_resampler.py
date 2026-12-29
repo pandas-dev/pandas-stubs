@@ -292,6 +292,15 @@ def test_aggregate_series() -> None:
     )
 
     check(assert_type(S.resample("ME").aggregate(s2scalar), Series), Series)
+    check(
+        assert_type(S.resample("ME").aggregate(lo="min", mean=s2scalar), DataFrame),
+        DataFrame,
+    )
+    check(assert_type(S.resample("ME").agg(lo="min", hi=np.max), DataFrame), DataFrame)
+    check(assert_type(S.resample("ME").apply(lo="min", hi="max"), DataFrame), DataFrame)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        S.resample("ME").agg(lo=("col1", "min"))  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
 
 def test_asfreq_series() -> None:

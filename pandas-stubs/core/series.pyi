@@ -1011,9 +1011,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame, Generic[S1, _Dtype
     def get(self, key: Hashable, default: S1) -> S1: ...
     @overload
     def get(self, key: Hashable, default: _T) -> S1 | _T: ...
-    def repeat(
-        self, repeats: int | _list[int], axis: AxisIndex | None = 0
-    ) -> Series[S1]: ...
+    def repeat(self, repeats: int | _list[int], axis: None = None) -> Series[S1]: ...
     @property
     def index(self) -> Index: ...
     @index.setter
@@ -1093,7 +1091,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame, Generic[S1, _Dtype
         default_handler: Callable[[Any], JSONSerializable] | None = ...,
         lines: Literal[True],
         compression: CompressionOptions = ...,
-        index: _bool = ...,
+        index: _bool | None = None,
         indent: int | None = ...,
         storage_options: StorageOptions = None,
         mode: Literal["a"],
@@ -1111,7 +1109,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame, Generic[S1, _Dtype
         default_handler: Callable[[Any], JSONSerializable] | None = ...,
         lines: Literal[True],
         compression: CompressionOptions = ...,
-        index: _bool = ...,
+        index: _bool | None = None,
         indent: int | None = ...,
         storage_options: StorageOptions = None,
         mode: Literal["a"],
@@ -1129,7 +1127,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame, Generic[S1, _Dtype
         default_handler: Callable[[Any], JSONSerializable] | None = ...,
         lines: _bool = ...,
         compression: CompressionOptions = ...,
-        index: _bool = ...,
+        index: _bool | None = None,
         indent: int | None = ...,
         storage_options: StorageOptions = None,
         mode: Literal["w"] = ...,
@@ -1147,7 +1145,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame, Generic[S1, _Dtype
         default_handler: Callable[[Any], JSONSerializable] | None = ...,
         lines: _bool = ...,
         compression: CompressionOptions = ...,
-        index: _bool = ...,
+        index: _bool | None = None,
         indent: int | None = ...,
         storage_options: StorageOptions = None,
         mode: Literal["w"] = ...,
@@ -2206,7 +2204,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame, Generic[S1, _Dtype
         self,
         time: _str | time,
         asof: _bool = False,
-        axis: AxisIndex | None = 0,
+        axis: AxisIndex | None = None,
     ) -> Series[S1]: ...
     @final
     def between_time(
@@ -2214,7 +2212,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame, Generic[S1, _Dtype
         start_time: _str | time,
         end_time: _str | time,
         inclusive: IntervalClosedType = "both",
-        axis: AxisIndex | None = 0,
+        axis: AxisIndex | None = None,
     ) -> Series[S1]: ...
     @final
     def rank(
@@ -5652,13 +5650,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame, Generic[S1, _Dtype
         numeric_only: _bool = False,
         **kwargs: Any,
     ) -> Scalar: ...
-    def kurtosis(
-        self,
-        axis: AxisIndex | None = 0,
-        skipna: _bool = True,
-        numeric_only: _bool = False,
-        **kwargs: Any,
-    ) -> Scalar: ...
+    kurtosis = kurt
     @overload
     def le(
         self: Iterable[float],
@@ -5909,14 +5901,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame, Generic[S1, _Dtype
         min_count: int = 0,
         **kwargs: Any,
     ) -> Scalar: ...
-    def product(
-        self,
-        axis: AxisIndex | None = 0,
-        skipna: _bool | None = True,
-        numeric_only: _bool = False,
-        min_count: int = 0,
-        **kwargs: Any,
-    ) -> Scalar: ...
+    product = prod
     def rdivmod(
         self,
         other: Series[S1] | Scalar,
