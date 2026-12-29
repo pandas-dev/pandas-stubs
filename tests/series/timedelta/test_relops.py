@@ -7,7 +7,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from tests import check
+from tests import (
+    TYPE_CHECKING_INVALID_USAGE,
+    check,
+)
 
 
 @pytest.fixture
@@ -72,6 +75,25 @@ def test_relops_timedelta_sequence(left: pd.Series[pd.Timedelta]) -> None:
     check(assert_type(left.ge(values), "pd.Series[bool]"), pd.Series, np.bool_)
 
 
+def test_relops_numpy_scalar(left: pd.Series[pd.Timedelta]) -> None:
+    scalar = np.timedelta64(1, "D")
+
+    check(assert_type(left < scalar, "pd.Series[bool]"), pd.Series, np.bool_)
+    check(assert_type(left <= scalar, "pd.Series[bool]"), pd.Series, np.bool_)
+    check(assert_type(left > scalar, "pd.Series[bool]"), pd.Series, np.bool_)
+    check(assert_type(left >= scalar, "pd.Series[bool]"), pd.Series, np.bool_)
+
+    check(assert_type(left.__lt__(scalar), "pd.Series[bool]"), pd.Series, np.bool_)
+    check(assert_type(left.__le__(scalar), "pd.Series[bool]"), pd.Series, np.bool_)
+    check(assert_type(left.__gt__(scalar), "pd.Series[bool]"), pd.Series, np.bool_)
+    check(assert_type(left.__ge__(scalar), "pd.Series[bool]"), pd.Series, np.bool_)
+
+    check(assert_type(left.lt(scalar), "pd.Series[bool]"), pd.Series, np.bool_)
+    check(assert_type(left.le(scalar), "pd.Series[bool]"), pd.Series, np.bool_)
+    check(assert_type(left.gt(scalar), "pd.Series[bool]"), pd.Series, np.bool_)
+    check(assert_type(left.ge(scalar), "pd.Series[bool]"), pd.Series, np.bool_)
+
+
 def test_relops_numpy_array(left: pd.Series[pd.Timedelta]) -> None:
     array = np.array([np.timedelta64(1, "D")], dtype=np.timedelta64)
 
@@ -89,6 +111,10 @@ def test_relops_numpy_array(left: pd.Series[pd.Timedelta]) -> None:
     check(assert_type(left.le(array), "pd.Series[bool]"), pd.Series, np.bool_)
     check(assert_type(left.gt(array), "pd.Series[bool]"), pd.Series, np.bool_)
     check(assert_type(left.ge(array), "pd.Series[bool]"), pd.Series, np.bool_)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        timestamps = np.array([np.datetime64("2022-08-01", "ns")], dtype=np.datetime64)
+        left.__lt__(timestamps)  # type: ignore[operator] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload] # zuban: ignore[arg-type]
 
 
 def test_relops_pd_index(left: pd.Series[pd.Timedelta]) -> None:
