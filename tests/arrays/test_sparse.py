@@ -1,5 +1,6 @@
 """Test module for methods in pandas.core.arrays.sparse.array."""
 
+from collections.abc import Sequence
 from typing import (
     Any,
     Literal,
@@ -52,8 +53,15 @@ def test_construction_dtype() -> None:
     )
 
 
+def _int_sequence() -> Sequence[int]:
+    return [1, 2]
+
+
 def test_constructor() -> None:
-    """Test construction of SparseArray."""
+    """Test __init__ method for SparseArray."""
+    arr = SparseArray(_int_sequence())
+    check(assert_type(arr, SparseArray), SparseArray)
+
     arr = SparseArray([1, 0, 0, 2, 3])
     check(assert_type(arr, SparseArray), SparseArray)
 
@@ -64,6 +72,9 @@ def test_constructor() -> None:
     check(assert_type(arr, SparseArray), SparseArray)
 
     arr = SparseArray([1, 0, 0, 2, 3], fill_value=0)
+    check(assert_type(arr, SparseArray), SparseArray)
+
+    arr = SparseArray([1], fill_value=pd.NA)
     check(assert_type(arr, SparseArray), SparseArray)
 
     arr = SparseArray([1, 0, 0, 2, 3], kind="integer")
@@ -100,8 +111,6 @@ def test_constructor() -> None:
     arr = SparseArray(range(24))
     check(assert_type(arr, SparseArray), SparseArray)
 
-
-def test_sparse_index() -> None:
     arr = SparseArray([1, 0, 2], sparse_index=no_default)
     check(assert_type(arr, SparseArray), SparseArray)
     with pytest_warns_bounded(
@@ -113,9 +122,25 @@ def test_sparse_index() -> None:
         result = SparseArray(arr.sp_values, sparse_index=arr.sp_index)
     check(assert_type(result, SparseArray), SparseArray)
 
+    if TYPE_CHECKING_INVALID_USAGE:
+        SparseArray("abc")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        SparseArray({"a", "b"})  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+
 
 def test_from_indices() -> None:
     arr = SparseArray.from_indices([1, 2], [0, 2], 3)
+    check(assert_type(arr, SparseArray), SparseArray)
+
+    arr = SparseArray.from_indices(_int_sequence(), pd.Index([0, 2]), 3)
+    check(assert_type(arr, SparseArray), SparseArray)
+
+    arr = SparseArray.from_indices([1, 2], pd.Series([0, 2]), 3)
+    check(assert_type(arr, SparseArray), SparseArray)
+
+    arr = SparseArray.from_indices([1, 2], pd.array([0, 2]), 3)
+    check(assert_type(arr, SparseArray), SparseArray)
+
+    arr = SparseArray.from_indices([1], [0], 2, fill_value=pd.NA)
     check(assert_type(arr, SparseArray), SparseArray)
 
     result = pd.arrays.SparseArray.from_indices(
@@ -128,11 +153,9 @@ def test_from_indices() -> None:
     )
     check(assert_type(result, SparseArray), SparseArray)
 
-
-def test_constructor_invalid_data() -> None:
     if TYPE_CHECKING_INVALID_USAGE:
-        SparseArray("abc")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
-        SparseArray({"a", "b"})  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        SparseArray.from_indices("abc", [0, 1, 2], 3)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        SparseArray.from_indices({"a", "b"}, [0, 1], 2)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
 
 def test_sparse_dtype() -> None:

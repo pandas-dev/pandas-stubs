@@ -20,6 +20,7 @@ from pandas.core.series import Series
 from typing_extensions import override
 
 from pandas._libs.lib import NoDefault
+from pandas._libs.missing import NAType
 from pandas._libs.sparse import SparseIndex
 from pandas._typing import (
     AnyArrayLikeInt,
@@ -38,6 +39,7 @@ from pandas._typing import (
 from pandas.core.dtypes.dtypes import SparseDtype
 
 SparseIndexKind: TypeAlias = Literal["integer", "block"]
+_SparseData: TypeAlias = ListLike | Sequence[float | complex] | Iterator[Scalar]
 
 @type_check_only
 class _SparseMatrixLike(Protocol):
@@ -51,9 +53,9 @@ class ellipsis(Enum):
 class SparseArray(OpsMixin, ExtensionArray):
     def __init__(
         self,
-        data: ListLike | Iterator[Scalar],
+        data: _SparseData,
         sparse_index: SparseIndex | NoDefault | None = ...,
-        fill_value: Scalar | None = None,
+        fill_value: Scalar | NAType | None = None,
         kind: SparseIndexKind = "integer",
         dtype: NpDtypeNoStr | SparseDtype | None = None,
         copy: bool = False,
@@ -61,10 +63,10 @@ class SparseArray(OpsMixin, ExtensionArray):
     @classmethod
     def from_indices(
         cls,
-        data: ListLike | Iterator[Scalar],
+        data: _SparseData,
         indices: AnyArrayLikeInt | Sequence[int],
         length: int,
-        fill_value: Scalar | None = None,
+        fill_value: Scalar | NAType | None = None,
         kind: SparseIndexKind = "integer",
         dtype: NpDtype | None = None,
     ) -> Self: ...
