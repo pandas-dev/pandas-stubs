@@ -1893,7 +1893,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self,
         time: _str | time,
         asof: _bool = False,
-        axis: AxisIndex | None = 0,
+        axis: AxisIndex | None = None,
     ) -> Series[S1]: ...
     @final
     def between_time(
@@ -1901,7 +1901,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         start_time: _str | time,
         end_time: _str | time,
         inclusive: IntervalClosedType = "both",
-        axis: AxisIndex | None = 0,
+        axis: AxisIndex | None = None,
     ) -> Series[S1]: ...
     @final
     def rank(

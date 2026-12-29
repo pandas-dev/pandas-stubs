@@ -178,8 +178,6 @@ pandas.core.frame.DataFrame.aggregate
 pandas.core.frame.DataFrame.align
 pandas.core.frame.DataFrame.apply
 pandas.core.frame.DataFrame.astype
-pandas.core.frame.DataFrame.at_time
-pandas.core.frame.DataFrame.between_time
 pandas.core.frame.DataFrame.bfill
 pandas.core.frame.DataFrame.boxplot
 pandas.core.frame.DataFrame.cummax
@@ -310,8 +308,6 @@ pandas.core.series.Series.align
 pandas.core.series.Series.apply
 pandas.core.series.Series.array
 pandas.core.series.Series.astype
-pandas.core.series.Series.at_time
-pandas.core.series.Series.between_time
 pandas.core.series.Series.bfill
 pandas.core.series.Series.drop
 pandas.core.series.Series.drop_duplicates
