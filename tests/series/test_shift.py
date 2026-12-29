@@ -41,16 +41,8 @@ def test_types_shift() -> None:
     check(assert_type(s.shift((1, 2), freq="1D"), pd.DataFrame), pd.DataFrame)
     check(assert_type(s.shift([1, 2], suffix="_x"), pd.DataFrame), pd.DataFrame)
     periods = np.array([1, 2], dtype=np.int64)
-    check(
-        assert_type(s.shift(periods), pd.DataFrame),  # zuban: ignore[assert-type]
-        pd.DataFrame,
-    )
-    check(
-        assert_type(
-            s.shift(periods, fill_value=0), pd.DataFrame
-        ),  # zuban: ignore[assert-type]
-        pd.DataFrame,
-    )
+    check(assert_type(s.shift(periods), pd.DataFrame), pd.DataFrame)
+    check(assert_type(s.shift(periods, fill_value=0), pd.DataFrame), pd.DataFrame)
 
     if TYPE_CHECKING_INVALID_USAGE:
         s.shift(freq="1D", fill_value=4)  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[invalid-argument-type]
@@ -66,9 +58,7 @@ def test_types_shift_timestamp() -> None:
     ts = pd.Timestamp("2020")
     check(assert_type(s.shift(1, fill_value=ts), pd.Series), pd.Series, pd.Timestamp)
     check(
-        assert_type(
-            s.shift(1, fill_value=np.datetime64("2020-01-02")), pd.Series
-        ),  # zuban: ignore[assert-type]
+        assert_type(s.shift(1, fill_value=np.datetime64("2020-01-02")), pd.Series),
         pd.Series,
         pd.Timestamp,
     )
@@ -89,9 +79,7 @@ def test_types_shift_timedelta() -> None:
     td = pd.Timedelta(1, "D")
     check(assert_type(s.shift(1, fill_value=td), pd.Series), pd.Series, pd.Timedelta)
     check(
-        assert_type(
-            s.shift(1, fill_value=np.timedelta64(1, "D")), pd.Series
-        ),  # zuban: ignore[assert-type]
+        assert_type(s.shift(1, fill_value=np.timedelta64(1, "D")), pd.Series),
         pd.Series,
         pd.Timedelta,
     )
