@@ -7,7 +7,10 @@ from typing import (
     type_check_only,
 )
 
-from pandas._stubs_only import OrderableT
+from pandas._stubs_only import (
+    Orderables,
+    OrderableT,
+)
 from pandas.core.arrays.base import ExtensionArray as ExtensionArray
 from pandas.core.arrays.boolean import BooleanArray
 from pandas.core.arrays.datetimes import DatetimeArray
@@ -29,7 +32,6 @@ from pandas._typing import (
     DtypeArg,
     IntervalClosedType,
     NpDtype,
-    Scalar,
     ScalarIndexer,
     SequenceIndexer,
     TakeIndexer,
@@ -54,25 +56,6 @@ class IntervalArrayIndexMixin(IntervalMixin):
     @override
     def is_empty(self) -> np_1darray_bool: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-property-override]
     def set_closed(self, closed: IntervalClosedType) -> Self: ...
-    @overload
-    def contains(self, other: Series) -> Series[bool]: ...
-    @overload
-    def contains(
-        self, other: BooleanArray | IntegerArray | FloatingArray
-    ) -> BooleanArray: ...
-    @overload
-    def contains(
-        self,
-        other: (
-            Scalar
-            | NaTType
-            | Sequence[Scalar]
-            | DatetimeArray
-            | TimedeltaArray
-            | Index
-            | np_ndarray
-        ),
-    ) -> np_1darray_bool: ...
     def overlaps(self, other: Interval) -> np_1darray_bool: ...
 
 class IntervalArray(IntervalArrayIndexMixin, ExtensionArray):
@@ -168,4 +151,23 @@ class IntervalArray(IntervalArrayIndexMixin, ExtensionArray):
     def __arrow_array__(
         self, type: DtypeArg | None = None
     ) -> pa.ExtensionArray[Any]: ...
+    @overload
+    def contains(self, other: Series) -> Series[bool]: ...
+    @overload
+    def contains(
+        self, other: BooleanArray | IntegerArray | FloatingArray
+    ) -> BooleanArray: ...
+    @overload
+    def contains(
+        self,
+        other: (
+            Orderables
+            | NaTType
+            | Sequence[Orderables]
+            | DatetimeArray
+            | TimedeltaArray
+            | Index
+            | np_ndarray
+        ),
+    ) -> np_1darray_bool: ...
     def to_tuples(self, na_tuple: bool = True) -> np_1darray_object: ...

@@ -1,11 +1,6 @@
 """Test module for methods in pandas.core.arrays.interval."""
 
-from __future__ import annotations
-
-from typing import (
-    TYPE_CHECKING,
-    assert_type,
-)
+from typing import assert_type
 
 import numpy as np
 import pandas as pd
@@ -14,6 +9,7 @@ from pandas import (
     Interval,
     Series,
 )
+from pandas.api.typing.aliases import IntervalClosedType
 from pandas.core.arrays import (
     BooleanArray,
     IntervalArray,
@@ -29,9 +25,6 @@ from tests._typing import (
     np_1darray_bool,
     np_1darray_object,
 )
-
-if TYPE_CHECKING:
-    from pandas.api.typing.aliases import IntervalClosedType  # noqa: F401
 
 
 def test_construction_sequence() -> None:
@@ -259,7 +252,7 @@ def test_left_right() -> None:
 def test_closed() -> None:
     """Test closed property for IntervalArray."""
     arr = IntervalArray.from_breaks([0, 1, 2, 3])
-    check(assert_type(arr.closed, "IntervalClosedType"), str)
+    check(assert_type(arr.closed, IntervalClosedType), str)
 
 
 def test_set_closed() -> None:
@@ -361,6 +354,7 @@ def test_contains_extension_array() -> None:
     if TYPE_CHECKING_INVALID_USAGE:
         # TypeError: unsupported operand type(s) for &
         arr.contains(pd.Series([1, 2, 3]).array)  # type: ignore[call-overload] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        arr.contains("a")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
 
 def test_contains_datetimelike() -> None:
@@ -379,6 +373,7 @@ def test_contains_datetimelike() -> None:
 
     deltas = pd.to_timedelta(["1 days", "2 days", "3 days"])
     arr_td = IntervalArray.from_breaks(deltas)
+    check(assert_type(arr_td.contains(deltas[0]), np_1darray_bool), np_1darray_bool)
     check(assert_type(arr_td.contains(pd.NaT), np_1darray_bool), np_1darray_bool)
     check(
         assert_type(arr_td.contains(deltas[:2].array), np_1darray_bool), np_1darray_bool

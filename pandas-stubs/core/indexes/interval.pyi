@@ -21,7 +21,12 @@ from pandas._stubs_only import (
     OrderableT,
     OrderableTimesT,
 )
+from pandas.core.arrays.boolean import BooleanArray
+from pandas.core.arrays.datetimes import DatetimeArray
+from pandas.core.arrays.floating import FloatingArray
+from pandas.core.arrays.integer import IntegerArray
 from pandas.core.arrays.interval import IntervalArrayIndexMixin
+from pandas.core.arrays.timedeltas import TimedeltaArray
 from pandas.core.base import T_INTERVAL_NP
 from pandas.core.indexes.extension import ExtensionIndex
 from typing_extensions import override
@@ -30,6 +35,7 @@ from pandas._libs.interval import (
     Interval as Interval,
 )
 from pandas._libs.lib import NoDefault
+from pandas._libs.tslibs.nattype import NaTType
 from pandas._libs.tslibs.timedeltas import Timedelta
 from pandas._typing import (
     DatetimeLike,
@@ -43,6 +49,7 @@ from pandas._typing import (
     Scalar,
     SupportsDType,
     np_1darray,
+    np_1darray_anyint,
     np_1darray_bool,
     np_1darray_dt,
     np_1darray_float,
@@ -270,6 +277,62 @@ class IntervalIndex(ExtensionIndex[IntervalT, np.object_], IntervalArrayIndexMix
     ) -> Literal[False]: ...
     @override
     def astype(self, dtype: DtypeArg, copy: bool = True) -> IntervalIndex: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-method-override]
+    @overload
+    def contains(
+        self: IntervalIndex[Interval[int]] | IntervalIndex[Interval[float]],
+        other: pd.Series[int] | pd.Series[float],
+    ) -> pd.Series[bool]: ...
+    @overload
+    def contains(
+        self: IntervalIndex[Interval[int]] | IntervalIndex[Interval[float]],
+        other: BooleanArray | IntegerArray | FloatingArray,
+    ) -> BooleanArray: ...
+    @overload
+    def contains(
+        self: IntervalIndex[Interval[int]] | IntervalIndex[Interval[float]],
+        other: (
+            float
+            | Sequence[float]
+            | Index[int]
+            | Index[float]
+            | np_1darray_anyint
+            | np_1darray_float
+        ),
+    ) -> np_1darray_bool: ...
+    @overload
+    def contains(
+        self: IntervalIndex[Interval[pd.Timestamp]],
+        other: pd.Series[pd.Timestamp],
+    ) -> pd.Series[bool]: ...
+    @overload
+    def contains(
+        self: IntervalIndex[Interval[pd.Timestamp]],
+        other: (
+            _TimestampLike
+            | NaTType
+            | Sequence[_TimestampLike]
+            | DatetimeArray
+            | pd.DatetimeIndex
+            | np_1darray_dt
+        ),
+    ) -> np_1darray_bool: ...
+    @overload
+    def contains(
+        self: IntervalIndex[Interval[pd.Timedelta]],
+        other: pd.Series[pd.Timedelta],
+    ) -> pd.Series[bool]: ...
+    @overload
+    def contains(
+        self: IntervalIndex[Interval[pd.Timedelta]],
+        other: (
+            _TimedeltaLike
+            | NaTType
+            | Sequence[_TimedeltaLike]
+            | TimedeltaArray
+            | pd.TimedeltaIndex
+            | np_1darray_td
+        ),
+    ) -> np_1darray_bool: ...
     @property
     def is_overlapping(self) -> bool: ...
     @property
