@@ -7,7 +7,6 @@ from typing import (
     Any,
     Literal,
     Never,
-    Self,
     TypeAlias,
     TypeVar,
     overload,
@@ -22,18 +21,13 @@ from pandas._stubs_only import (
     OrderableT,
     OrderableTimesT,
 )
-from pandas.core.arrays.boolean import BooleanArray
-from pandas.core.arrays.datetimes import DatetimeArray
-from pandas.core.arrays.floating import FloatingArray
-from pandas.core.arrays.integer import IntegerArray
-from pandas.core.arrays.timedeltas import TimedeltaArray
+from pandas.core.arrays.interval import IntervalArrayIndexMixin
 from pandas.core.base import T_INTERVAL_NP
 from pandas.core.indexes.extension import ExtensionIndex
 from typing_extensions import override
 
 from pandas._libs.interval import (
     Interval as Interval,
-    IntervalMixin,
 )
 from pandas._libs.lib import NoDefault
 from pandas._libs.tslibs.timedeltas import Timedelta
@@ -57,7 +51,6 @@ from pandas._typing import (
     np_1darray_intp,
     np_1darray_object,
     np_1darray_td,
-    np_ndarray,
     np_ndarray_anyint,
     np_ndarray_bool,
 )
@@ -116,9 +109,7 @@ class _MidDescriptor:
         /,
     ) -> Index[OrderableT]: ...
 
-class IntervalIndex(ExtensionIndex[IntervalT, np.object_], IntervalMixin):
-    closed: IntervalClosedType
-
+class IntervalIndex(ExtensionIndex[IntervalT, np.object_], IntervalArrayIndexMixin):
     @override
     def any(
         self, axis: None = None, out: None = None, keepdims: Literal[False] = False
@@ -281,29 +272,6 @@ class IntervalIndex(ExtensionIndex[IntervalT, np.object_], IntervalMixin):
     def astype(self, dtype: DtypeArg, copy: bool = True) -> IntervalIndex: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-method-override]
     @property
     def is_overlapping(self) -> bool: ...
-    @property
-    def is_non_overlapping_monotonic(self) -> bool: ...
-    @property
-    @override
-    def is_empty(self) -> np_1darray_bool: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-property-override]
-    def set_closed(self, closed: IntervalClosedType) -> Self: ...
-    @overload
-    def contains(self, other: pd.Series) -> pd.Series[bool]: ...
-    @overload
-    def contains(self, other: IntegerArray | FloatingArray) -> BooleanArray: ...
-    @overload
-    def contains(
-        self,
-        other: (
-            Scalar
-            | Sequence[Scalar]
-            | DatetimeArray
-            | TimedeltaArray
-            | Index
-            | np_ndarray
-        ),
-    ) -> np_1darray_bool: ...
-    def overlaps(self, other: Interval) -> np_1darray_bool: ...
     @property
     def left(self: IntervalIndex[Interval[OrderableT]]) -> Index[OrderableT]: ...
     @property
