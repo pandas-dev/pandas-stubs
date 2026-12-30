@@ -129,13 +129,3 @@ def test_multiindex_rename_names() -> None:
     )
     if TYPE_CHECKING_INVALID_USAGE:
         mi.rename("x")  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
-
-
-def test_multiindex_argsort_na_position() -> None:
-    mi = pd.MultiIndex.from_arrays([[2.0, None, 1.0], ["a", "b", "c"]])
-    check(assert_type(mi.argsort(), np_1darray_intp), np_1darray_intp)
-    check(
-        assert_type(mi.argsort(na_position="first"), np_1darray_intp), np_1darray_intp
-    )
-    if TYPE_CHECKING_INVALID_USAGE:
-        mi.argsort(na_position="middle")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]

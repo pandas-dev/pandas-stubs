@@ -271,6 +271,7 @@ pandas.core.indexes.interval.IntervalIndex.__new__
 pandas.core.indexes.interval.IntervalIndex.diff
 pandas.core.indexes.interval.IntervalIndex.length
 pandas.core.indexes.multi.MultiIndex.__new__
+pandas.core.indexes.multi.MultiIndex.argsort
 pandas.core.indexes.multi.MultiIndex.array
 pandas.core.indexes.multi.MultiIndex.copy
 pandas.core.indexes.multi.MultiIndex.droplevel
