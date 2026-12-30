@@ -2363,6 +2363,30 @@ def test_pivot_table() -> None:
         assert_type(
             pd.pivot_table(
                 df,
+                values=["D", "E"],
+                index=["A", "C"],
+                aggfunc={"D": "mean", "E": ["min", "max", "mean"]},
+            ),
+            pd.DataFrame,
+        ),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(
+            pd.pivot_table(
+                df,
+                values=["D", "E"],
+                index=["A", "C"],
+                aggfunc={"D": [np.sum, "max"], "E": [f, g]},
+            ),
+            pd.DataFrame,
+        ),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(
+            pd.pivot_table(
+                df,
                 values="D",
                 index=["A", "B"],
                 columns=["C"],

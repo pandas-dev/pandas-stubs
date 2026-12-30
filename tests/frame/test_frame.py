@@ -1389,6 +1389,7 @@ def test_types_cumsum() -> None:
     df = pd.DataFrame(data={"col1": [2, 1], "col2": [3, 4]})
     check(assert_type(df.cumsum(), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.cumsum(axis=0), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.cumsum(axis=None), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.cumsum(numeric_only=True), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.cumsum(numeric_only=False), pd.DataFrame), pd.DataFrame)
 
@@ -1397,6 +1398,7 @@ def test_types_cummin() -> None:
     df = pd.DataFrame(data={"col1": [2, 1], "col2": [3, 4]})
     check(assert_type(df.cummin(), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.cummin(axis=0), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.cummin(axis=None), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.cummin(numeric_only=True), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.cummin(numeric_only=False), pd.DataFrame), pd.DataFrame)
 
@@ -1405,6 +1407,7 @@ def test_types_cummax() -> None:
     df = pd.DataFrame(data={"col1": [2, 1], "col2": [3, 4]})
     check(assert_type(df.cummax(), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.cummax(axis=0), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.cummax(axis=None), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.cummax(numeric_only=True), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.cummax(numeric_only=False), pd.DataFrame), pd.DataFrame)
 
@@ -1413,6 +1416,7 @@ def test_types_cumprod() -> None:
     df = pd.DataFrame(data={"col1": [2, 1], "col2": [3, 4]})
     check(assert_type(df.cumprod(), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.cumprod(axis=0), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.cumprod(axis=None), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.cumprod(numeric_only=True), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.cumprod(numeric_only=False), pd.DataFrame), pd.DataFrame)
 
@@ -2586,6 +2590,15 @@ def test_types_pivot_table() -> None:
     check(
         assert_type(
             df.pivot_table(
+                index="col1", aggfunc={"col2": "mean", "col4": ["min", "max"]}
+            ),
+            pd.DataFrame,
+        ),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(
+            df.pivot_table(
                 index="col1", columns="col3", values=["col2", "col4"], aggfunc="nunique"
             ),
             pd.DataFrame,
@@ -2632,6 +2645,9 @@ def test_types_pivot_table() -> None:
         ),
         pd.DataFrame,
     )
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        df.pivot_table(index="col1", aggfunc={"col2": ["not_a_function"]})  # type: ignore[list-item] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-assignment] # ty: ignore[invalid-argument-type]
 
 
 def test_pivot_table_aggfunc_string_reduction(sample_df: pd.DataFrame) -> None:

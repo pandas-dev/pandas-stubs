@@ -38,7 +38,6 @@ pandas._libs.tslibs.offsets.DateOffset
 pandas._libs.tslibs.offsets.DateOffset.__init__
 pandas._libs.tslibs.offsets.YearEnd.__new__
 pandas._libs.tslibs.timestamps.Timestamp.__index__
-pandas._libs.tslibs.timestamps.Timestamp.astimezone
 pandas._libs.tslibs.timestamps.Timestamp.replace
 pandas._libs.tslibs.timestamps.Timestamp.utcfromtimestamp
 pandas._testing.assert_categorical_equal
@@ -83,11 +82,9 @@ pandas._typing.XMLParsers
 pandas._version
 pandas.core.algorithms.value_counts
 pandas.core.arrays._mixins.NDArrayBackedExtensionArray.take
-pandas.core.arrays.arrow.array.ArrowExtensionArray.argsort
 pandas.core.arrays.arrow.array.ArrowExtensionArray.take
 pandas.core.arrays.arrow.array.ArrowExtensionArray.to_numpy
 pandas.core.arrays.arrow.dtype
-pandas.core.arrays.base.ExtensionArray.argsort
 pandas.core.arrays.base.ExtensionArray.take
 pandas.core.arrays.base.ExtensionArray.to_numpy
 pandas.core.arrays.boolean.BooleanDtype.type
@@ -99,7 +96,6 @@ pandas.core.arrays.datetimelike.DatetimeLikeArrayMixin.resolution
 pandas.core.arrays.datetimelike.TimelikeOps.as_unit
 pandas.core.arrays.datetimelike.TimelikeOps.factorize
 pandas.core.arrays.datetimes.DatetimeArray.__init__
-pandas.core.arrays.interval.IntervalArray.argsort
 pandas.core.arrays.interval.IntervalOrNA
 pandas.core.arrays.masked.BaseMaskedArray.__init__
 pandas.core.arrays.masked.BaseMaskedArray.take
@@ -180,10 +176,6 @@ pandas.core.frame.DataFrame.apply
 pandas.core.frame.DataFrame.astype
 pandas.core.frame.DataFrame.bfill
 pandas.core.frame.DataFrame.boxplot
-pandas.core.frame.DataFrame.cummax
-pandas.core.frame.DataFrame.cummin
-pandas.core.frame.DataFrame.cumprod
-pandas.core.frame.DataFrame.cumsum
 pandas.core.frame.DataFrame.drop
 pandas.core.frame.DataFrame.drop_duplicates
 pandas.core.frame.DataFrame.dropna
@@ -224,7 +216,6 @@ pandas.core.generic.NDFrame.__nonzero__
 pandas.core.generic.NDFrame.equals
 pandas.core.generic.NDFrame.resample
 pandas.core.generic.NDFrame.set_flags
-pandas.core.generic.NDFrame.to_csv
 pandas.core.generic.NDFrame.to_markdown
 pandas.core.generic.NDFrame.xs
 pandas.core.groupby.generic.DataFrameGroupBy.agg
@@ -317,14 +308,12 @@ pandas.core.series.Series.infer_objects
 pandas.core.series.Series.interpolate
 pandas.core.series.Series.map
 pandas.core.series.Series.mask
-pandas.core.series.Series.prod
 pandas.core.series.Series.reindex
 pandas.core.series.Series.reindex_like
 pandas.core.series.Series.rename
 pandas.core.series.Series.rename_axis
 pandas.core.series.Series.reset_index
 pandas.core.series.Series.rolling
-pandas.core.series.Series.sem
 pandas.core.series.Series.set_axis
 pandas.core.series.Series.sort_index
 pandas.core.series.Series.sort_values

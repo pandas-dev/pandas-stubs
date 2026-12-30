@@ -105,3 +105,12 @@ def test_ea_common() -> None:
         arr.copy().sort(False)  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[bad-argument-count] # ty: ignore[too-many-positional-arguments]
         arr.copy().sort(kind="foo")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
         arr.copy().sort(na_position="middle")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+
+
+def test_ea_argsort_na_position() -> None:
+    arr = array([3, None, 1])
+    check(assert_type(arr.argsort(na_position="first"), np_1darray), np_1darray)
+    check(assert_type(arr.argsort(na_position="last"), np_1darray), np_1darray)
+    if TYPE_CHECKING_INVALID_USAGE:
+        # pandas raises ValueError for anything but "first" or "last"
+        arr.argsort(na_position="middle")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]

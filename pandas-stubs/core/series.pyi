@@ -4238,7 +4238,9 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame, Generic[S1, _Dtype
         self, other: Just[int] | np_ndarray_anyint | Series[int], /
     ) -> Series[int]: ...
     @override
-    def __rdivmod__(self, other: float | ListLike | Series[S1], /) -> Series[S1]: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-method-override]
+    def __rdivmod__(
+        self, other: float | ListLike | Series[S1], /
+    ) -> tuple[Self, Self]: ...
     @overload
     @override
     def __rmod__(
@@ -5561,7 +5563,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame, Generic[S1, _Dtype
         level: Level | None = ...,
         fill_value: float | None = None,
         axis: AxisIndex = ...,
-    ) -> Series[S1]: ...
+    ) -> tuple[Series[S1], Series[S1]]: ...
     def eq(
         self,
         other: Scalar | Series[S1],
@@ -5956,7 +5958,8 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame, Generic[S1, _Dtype
     def prod(
         self,
         *,
-        axis: AxisIndex | None = 0,
+        # TODO: restore the default of 0 once pandas 3.2 is released (pandas-dev/pandas#73014)
+        axis: AxisIndex | None = None,
         skipna: _bool | None = True,
         numeric_only: _bool = False,
         min_count: int = 0,
@@ -5969,7 +5972,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame, Generic[S1, _Dtype
         level: Level | None = ...,
         fill_value: float | None = None,
         axis: AxisIndex = ...,
-    ) -> Series[S1]: ...
+    ) -> tuple[Series[S1], Series[S1]]: ...
     @overload
     def rmod(
         self: Series[int, BaseMaskedDtype],
@@ -6031,7 +6034,8 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame, Generic[S1, _Dtype
     def sem(
         self,
         *,
-        axis: AxisIndex | None = 0,
+        # TODO: restore the default of 0 once pandas 3.2 is released (pandas-dev/pandas#73014)
+        axis: AxisIndex | None = None,
         skipna: _bool | None = True,
         ddof: int = 1,
         numeric_only: _bool = False,

@@ -89,7 +89,7 @@ PivotAggFunc: TypeAlias = (
 PivotAggFuncTypes: TypeAlias = (
     PivotAggFunc[ScalarT]
     | Sequence[PivotAggFunc[ScalarT]]
-    | Mapping[Any, PivotAggFunc[ScalarT]]
+    | Mapping[Any, PivotAggFunc[ScalarT] | Sequence[PivotAggFunc[ScalarT]]]
 )
 
 PivotTableIndexTypes: TypeAlias = Label | Sequence[Hashable] | Series | Grouper | None

@@ -1893,6 +1893,9 @@ def test_csv_quoting(tmp_path: Path) -> None:
         assert_type(DF.to_csv(path_str, quoting=csv.QUOTE_NONNUMERIC), None), type(None)
     )
     check(assert_type(DF.to_csv(path_str, quoting=csv.QUOTE_MINIMAL), None), type(None))
+    check(assert_type(DF.to_csv(path_str, quoting=None), None), type(None))
+    check(assert_type(DF.to_csv(quoting=None), str), str)
+    check(assert_type(DF["a"].to_csv(quoting=None), str), str)
 
 
 def test_sqlalchemy_selectable(tmp_path: Path) -> None:
