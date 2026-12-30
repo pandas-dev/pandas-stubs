@@ -1826,22 +1826,25 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def copy(self, deep: _bool = True) -> Self: ...
     @final
     def infer_objects(self) -> Series[S1]: ...
+    @final
     def ffill(
         self,
         *,
-        axis: AxisIndex | None = 0,
+        axis: AxisIndex | None = None,
         inplace: _bool = False,
         limit: int | None = ...,
         limit_area: Literal["inside", "outside"] | None = ...,
     ) -> Series[S1]: ...
+    @final
     def bfill(
         self,
         *,
-        axis: AxisIndex | None = 0,
+        axis: AxisIndex | None = None,
         inplace: _bool = False,
         limit: int | None = ...,
         limit_area: Literal["inside", "outside"] | None = ...,
     ) -> Series[S1]: ...
+    @final
     def interpolate(
         self,
         method: InterpolateOptions = ...,

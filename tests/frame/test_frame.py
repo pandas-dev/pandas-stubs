@@ -5019,6 +5019,7 @@ def test_interpolate() -> None:
         assert_type(df.interpolate(method="linear", inplace=True), pd.DataFrame),
         pd.DataFrame,
     )
+    check(assert_type(df.interpolate(limit_direction=None), pd.DataFrame), pd.DataFrame)
 
 
 def test_itertuples() -> None:
