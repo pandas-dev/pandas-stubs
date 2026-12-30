@@ -1015,7 +1015,8 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         join: AlignJoin = "outer",
         axis: Axis | None = None,
         level: Level | None = None,
-        fill_value: Scalar | NAType | None = ...,
+        *,
+        fill_value: Scalar | NAType | None = None,
     ) -> tuple[Self, NDFrameT]: ...
     def reindex(
         self,

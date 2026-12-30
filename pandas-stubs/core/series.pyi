@@ -1417,8 +1417,9 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self,
         other: DataFrame | Series,
         join: JoinHow = "outer",
-        axis: Axis | None = 0,
+        axis: Axis | None = None,
         level: Level | None = None,
+        *,
         fill_value: Scalar | NAType | None = None,
     ) -> tuple[Series, Series]: ...
     @overload

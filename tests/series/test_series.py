@@ -4096,6 +4096,8 @@ def test_align() -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         _0 = s0.align(s1, fill_value=0, axis=0, level=0, copy=False)  # type: ignore[call-arg] # pyright: ignore[reportCallIssue,reportUnknownVariableType] # pyrefly: ignore[unexpected-keyword] # ty: ignore[unknown-argument]
+        # fill_value is keyword-only: the fifth positional argument is the deprecated copy
+        _1 = s0.align(s1, "outer", None, None, 0)  # type: ignore[call-arg] # pyright: ignore[reportCallIssue,reportUnknownVariableType] # pyrefly: ignore[bad-argument-count] # ty: ignore[too-many-positional-arguments]
 
 
 def test_unknown() -> None:

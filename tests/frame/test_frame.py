@@ -4805,6 +4805,8 @@ def test_align() -> None:
     if TYPE_CHECKING_INVALID_USAGE:
         # copy argument is deprecated from 3.0
         df0.align(df1, copy=True)  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[unexpected-keyword] # ty: ignore[unknown-argument]
+        # fill_value is keyword-only: the fifth positional argument is the deprecated copy
+        df0.align(df1, "outer", None, None, 0)  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[bad-argument-count] # ty: ignore[too-many-positional-arguments]
 
 
 def test_to_dict_index() -> None:
