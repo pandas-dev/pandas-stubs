@@ -4,10 +4,19 @@ from typing import (
     Self,
     TypeAlias,
     overload,
+    type_check_only,
 )
 
-from pandas._stubs_only import OrderableT
+from pandas._stubs_only import (
+    Orderables,
+    OrderableT,
+)
 from pandas.core.arrays.base import ExtensionArray as ExtensionArray
+from pandas.core.arrays.boolean import BooleanArray
+from pandas.core.arrays.datetimes import DatetimeArray
+from pandas.core.arrays.floating import FloatingArray
+from pandas.core.arrays.integer import IntegerArray
+from pandas.core.arrays.timedeltas import TimedeltaArray
 from pandas.core.indexes.base import Index
 from pandas.core.series import Series
 import pyarrow as pa
@@ -17,12 +26,12 @@ from pandas._libs.interval import (
     Interval as Interval,
     IntervalMixin as IntervalMixin,
 )
+from pandas._libs.tslibs.nattype import NaTType
 from pandas._typing import (
     AnyArrayLike,
     DtypeArg,
     IntervalClosedType,
     NpDtype,
-    Scalar,
     ScalarIndexer,
     SequenceIndexer,
     TakeIndexer,
@@ -35,7 +44,21 @@ from pandas.core.dtypes.dtypes import IntervalDtype
 
 IntervalOrNA: TypeAlias = Interval | float
 
-class IntervalArray(IntervalMixin, ExtensionArray):
+# Members with the same signature in IntervalArray and IntervalIndex, which passes
+# them through to its IntervalArray.
+@type_check_only
+class IntervalArrayIndexMixin(IntervalMixin):
+    @property
+    def closed(self) -> IntervalClosedType: ...
+    @property
+    def is_non_overlapping_monotonic(self) -> bool: ...
+    @property
+    @override
+    def is_empty(self) -> np_1darray_bool: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-property-override]
+    def set_closed(self, closed: IntervalClosedType) -> Self: ...
+    def overlaps(self, other: Interval) -> np_1darray_bool: ...
+
+class IntervalArray(IntervalArrayIndexMixin, ExtensionArray):
     can_hold_na: bool = True
     def __new__(
         cls,
@@ -122,25 +145,29 @@ class IntervalArray(IntervalMixin, ExtensionArray):
     @property
     def right(self) -> Index: ...
     @property
-    def closed(self) -> bool: ...
-    def set_closed(self, closed: IntervalClosedType) -> Self: ...
-    @property
     def length(self) -> Index: ...
     @property
     def mid(self) -> Index: ...
-    @property
-    def is_non_overlapping_monotonic(self) -> bool: ...
     def __arrow_array__(
         self, type: DtypeArg | None = None
     ) -> pa.ExtensionArray[Any]: ...
-    def to_tuples(self, na_tuple: bool = True) -> np_1darray_object: ...
     @overload
     def contains(self, other: Series) -> Series[bool]: ...
     @overload
     def contains(
-        self, other: Scalar | ExtensionArray | Index | np_ndarray
+        self, other: BooleanArray | IntegerArray | FloatingArray
+    ) -> BooleanArray: ...
+    @overload
+    def contains(
+        self,
+        other: (
+            Orderables
+            | NaTType
+            | Sequence[Orderables]
+            | DatetimeArray
+            | TimedeltaArray
+            | Index
+            | np_ndarray
+        ),
     ) -> np_1darray_bool: ...
-    def overlaps(self, other: Interval) -> np_1darray_bool: ...
-    @property
-    @override
-    def is_empty(self) -> np_1darray_bool: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-property-override]
+    def to_tuples(self, na_tuple: bool = True) -> np_1darray_object: ...
