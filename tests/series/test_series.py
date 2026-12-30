@@ -718,11 +718,26 @@ def test_types_quantile() -> None:
     check(assert_type(f.quantile(interpolation="nearest"), np.floating), np.floating)
 
     a = pd.DataFrame({0: f})[0]
+    # TODO: remove the ignore astral-sh/ty#4055
     check(
-        assert_type(a.quantile([0.25, 0.5]), "pd.Series[float]"), pd.Series, np.floating
+        assert_type(  # ty: ignore[type-assertion-failure]
+            a.quantile([0.25, 0.5]), "pd.Series[float]"
+        ),
+        pd.Series,
+        np.floating,
     )
-    check(assert_type(a.quantile(0.75), np.floating), np.floating)
-    check(assert_type(a.quantile(), np.floating), np.floating)
+    # TODO: remove the ignore astral-sh/ty#4055
+    check(
+        assert_type(  # ty: ignore[type-assertion-failure]
+            a.quantile(0.75), np.floating
+        ),
+        np.floating,
+    )
+    # TODO: remove the ignore astral-sh/ty#4055
+    check(
+        assert_type(a.quantile(), np.floating),  # ty: ignore[type-assertion-failure]
+        np.floating,
+    )
     # TODO: remove the ignore astral-sh/ty#4055
     check(
         assert_type(  # ty: ignore[type-assertion-failure]

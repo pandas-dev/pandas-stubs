@@ -1131,6 +1131,42 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         q: ListLike,
         interpolation: QuantileInterpolation = "linear",
     ) -> Series[float]: ...
+    @overload
+    def quantile(
+        self: Series[Timestamp],
+        q: float = 0.5,
+        interpolation: QuantileInterpolation = "linear",
+    ) -> Timestamp: ...
+    @overload
+    def quantile(
+        self: Series[Timestamp],
+        q: ListLike,
+        interpolation: QuantileInterpolation = "linear",
+    ) -> Series[Timestamp]: ...
+    @overload
+    def quantile(
+        self: Series[Timedelta],
+        q: float = 0.5,
+        interpolation: QuantileInterpolation = "linear",
+    ) -> Timedelta: ...
+    @overload
+    def quantile(
+        self: Series[Timedelta],
+        q: ListLike,
+        interpolation: QuantileInterpolation = "linear",
+    ) -> Series[Timedelta]: ...
+    @overload
+    def quantile(
+        self: Series[Period],
+        q: float = 0.5,
+        interpolation: QuantileInterpolation = "linear",
+    ) -> Period: ...
+    @overload
+    def quantile(
+        self: Series[Period],
+        q: ListLike,
+        interpolation: QuantileInterpolation = "linear",
+    ) -> Series[Period]: ...
     def corr(
         self,
         other: Series[S1],
