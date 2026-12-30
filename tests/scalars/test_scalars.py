@@ -1570,6 +1570,17 @@ def test_timestamp_misc_methods() -> None:
     check(assert_type(ts2.as_unit("ns", round_ok=False), pd.Timestamp), pd.Timestamp)
 
 
+def test_timestamp_astimezone() -> None:
+    ts = pd.Timestamp("2024-01-01T12", tz="UTC")
+    plus_seven = dt.timezone(dt.timedelta(hours=7))
+    check(assert_type(ts.astimezone(plus_seven), pd.Timestamp), pd.Timestamp)
+    check(assert_type(ts.astimezone(tz=dt.UTC), pd.Timestamp), pd.Timestamp)
+    check(assert_type(ts.astimezone(None), pd.Timestamp), pd.Timestamp)
+    if TYPE_CHECKING_INVALID_USAGE:
+        # unlike datetime.astimezone, pandas requires tz
+        ts.astimezone()  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[missing-argument] # ty: ignore[missing-argument]
+
+
 def test_timestamp_types_arithmetic() -> None:
     ts: pd.Timestamp = pd.to_datetime("2021-03-01")
     ts2: pd.Timestamp = pd.to_datetime("2021-01-01")
