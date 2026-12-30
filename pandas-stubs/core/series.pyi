@@ -3557,7 +3557,9 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self, other: int | np_ndarray_anyint | Series[int], /
     ) -> Series[int]: ...
     @override
-    def __rdivmod__(self, other: float | ListLike | Series[S1], /) -> Series[S1]: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-method-override]
+    def __rdivmod__(
+        self, other: float | ListLike | Series[S1], /
+    ) -> tuple[Series[S1], Series[S1]]: ...
     @override
     def __rmod__(self, other: float | ListLike | Series[S1], /) -> Series[S1]: ...
     @override
@@ -4728,7 +4730,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         level: Level | None = ...,
         fill_value: float | None = None,
         axis: AxisIndex = ...,
-    ) -> Series[S1]: ...
+    ) -> tuple[Series[S1], Series[S1]]: ...
     def eq(
         self,
         other: Scalar | Series[S1],
@@ -5118,7 +5120,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         level: Level | None = ...,
         fill_value: float | None = None,
         axis: AxisIndex = ...,
-    ) -> Series[S1]: ...
+    ) -> tuple[Series[S1], Series[S1]]: ...
     def rmod(
         self,
         other: Series[S1] | Scalar,
