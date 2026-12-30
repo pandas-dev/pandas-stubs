@@ -543,33 +543,33 @@ def test_floordiv_td_scalar(left_td: pd.Series) -> None:
 
     check_series(
         assert_type(left_td // d, "pd.Series[int, DtypeObj]"),
-        np.dtypes.Int64DType,
+        np.dtype(np.int64),
         np.integer,
     )
     check_series(
         assert_type(left_td // d64, "pd.Series[int, DtypeObj]"),
-        np.dtypes.Int64DType,
+        np.dtype(np.int64),
         np.integer,
     )
     check_series(
         assert_type(left_td // td, "pd.Series[int, DtypeObj]"),
-        np.dtypes.Int64DType,
+        np.dtype(np.int64),
         np.integer,
     )
 
     check_series(
         assert_type(left_td.floordiv(d), "pd.Series[int, DtypeObj]"),
-        np.dtypes.Int64DType,
+        np.dtype(np.int64),
         np.integer,
     )
     check_series(
         assert_type(left_td.floordiv(d64), "pd.Series[int, DtypeObj]"),
-        np.dtypes.Int64DType,
+        np.dtype(np.int64),
         np.integer,
     )
     check_series(
         assert_type(left_td.floordiv(td), "pd.Series[int, DtypeObj]"),
-        np.dtypes.Int64DType,
+        np.dtype(np.int64),
         np.integer,
     )
 
@@ -582,32 +582,32 @@ def test_floordiv_td_sequence(left_td: pd.Series) -> None:
 
     check_series(
         assert_type(left_td // d, "pd.Series[int, DtypeObj]"),
-        np.dtypes.Int64DType,
+        np.dtype(np.int64),
         np.integer,
     )
     check_series(
         assert_type(left_td // d64, "pd.Series[int, DtypeObj]"),
-        np.dtypes.Int64DType,
+        np.dtype(np.int64),
         np.integer,
     )
     check_series(
         assert_type(left_td // td, "pd.Series[int, DtypeObj]"),
-        np.dtypes.Int64DType,
+        np.dtype(np.int64),
         np.integer,
     )
 
     check_series(
         assert_type(left_td.floordiv(d), "pd.Series[int, DtypeObj]"),
-        np.dtypes.Int64DType,
+        np.dtype(np.int64),
         np.integer,
     )
     check_series(
         assert_type(left_td.floordiv(d64), "pd.Series[int, DtypeObj]"),
-        np.dtypes.Int64DType,
+        np.dtype(np.int64),
         np.integer,
     )
     check_series(
         assert_type(left_td.floordiv(td), "pd.Series[int, DtypeObj]"),
-        np.dtypes.Int64DType,
+        np.dtype(np.int64),
         np.integer,
     )
