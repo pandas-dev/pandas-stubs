@@ -17,13 +17,13 @@ from pandas.core.frame import DataFrame
 from pandas.core.groupby.generic import SeriesGroupBy
 from pandas.core.groupby.groupby import BaseGroupBy
 from pandas.core.groupby.grouper import Grouper
+from pandas.core.indexes.api import Index
 from pandas.core.series import Series
 from typing_extensions import override
 
 from pandas._libs.tslibs.timedeltas import Timedelta
 from pandas._typing import (
     S1,
-    AnyArrayLike,
     Axis,
     HashableT,
     InterpolateOptions,
@@ -32,6 +32,7 @@ from pandas._typing import (
     Scalar,
     TimeGrouperOrigin,
     TimestampConvention,
+    np_ndarray_float,
 )
 
 _FrameGroupByFunc: TypeAlias = Callable[[DataFrame], Scalar | Series | DataFrame]
@@ -164,13 +165,17 @@ class Resampler(BaseGroupBy[NDFrameT]):
     @overload
     def quantile(
         self: Resampler[Series[Never]],
-        q: float | Sequence[float] | AnyArrayLike = 0.5,
+        q: (
+            float | Sequence[float] | np_ndarray_float | Index[float] | Series[float]
+        ) = 0.5,
         **kwargs: Any,
     ) -> Series: ...
     @overload
     def quantile(
         self: Resampler[Series[int]],
-        q: float | Sequence[float] | AnyArrayLike = 0.5,
+        q: (
+            float | Sequence[float] | np_ndarray_float | Index[float] | Series[float]
+        ) = 0.5,
         *,
         interpolation: QuantileFloatInterpolation = "linear",
         **kwargs: Any,
@@ -178,7 +183,9 @@ class Resampler(BaseGroupBy[NDFrameT]):
     @overload
     def quantile(
         self,
-        q: float | Sequence[float] | AnyArrayLike = 0.5,
+        q: (
+            float | Sequence[float] | np_ndarray_float | Index[float] | Series[float]
+        ) = 0.5,
         **kwargs: Any,
     ) -> NDFrameT: ...
 

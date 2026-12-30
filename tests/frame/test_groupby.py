@@ -380,12 +380,15 @@ def test_types_groupby_quantile() -> None:
     check(assert_type(gb.quantile([0.1, 0.5]), pd.DataFrame), pd.DataFrame)
     check(assert_type(gb.quantile((0.1, 0.5)), pd.DataFrame), pd.DataFrame)
     check(assert_type(gb.quantile(np.array([0.1, 0.5])), pd.DataFrame), pd.DataFrame)
+    check(assert_type(gb.quantile(pd.Index([0.1, 0.5])), pd.DataFrame), pd.DataFrame)
+    check(assert_type(gb.quantile(pd.Series([0.1, 0.5])), pd.DataFrame), pd.DataFrame)
     check(assert_type(gb["col2"].quantile(0.5), pd.Series), pd.Series)
     check(assert_type(gb["col2"].quantile([0.1, 0.5]), pd.Series), pd.Series)
 
     if TYPE_CHECKING_INVALID_USAGE:
         gb.quantile("0.5")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         gb.quantile(["0.1", "0.5"])  # type: ignore[list-item] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        gb.quantile(pd.Series(["0.1", "0.5"]))  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         gb.quantile([0.1, 0.5], interpolation="cubic")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
 

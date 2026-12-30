@@ -77,6 +77,7 @@ def test_quantile() -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         DF.resample("ME").quantile(["0.5", "0.7"])  # type: ignore[list-item] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        DF.resample("ME").quantile(Series(["0.5", "0.7"]))  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
 
 def test_std_var() -> None:
