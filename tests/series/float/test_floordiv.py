@@ -257,3 +257,11 @@ def test_floordiv_pd_series(left: "pd.Series[float]") -> None:
         pd.Series,
         pd.Timedelta,
     )
+
+
+def test_floordiv_pd_scalar(left: "pd.Series[float]") -> None:
+    """Test pd.Timedelta // pd.Series[float]"""
+    # GH 2023
+    d = pd.Timedelta(seconds=1)
+
+    check(assert_type(d // left, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)

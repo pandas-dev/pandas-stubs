@@ -71,6 +71,7 @@ FORWARD_DUNDER_EXCEPTIONS: Final[dict[ExceptionKey, int]] = {
     ("Series", "__matmul__", "DataFrame"): 1,
     ("Timedelta", "__eq__", "Index"): 1,
     ("Timedelta", "__eq__", "Series"): 1,
+    ("Timedelta", "__floordiv__", "Index"): 1,
     ("Timedelta", "__ne__", "Index"): 1,
     ("Timedelta", "__ne__", "Series"): 1,
     ("Timestamp", "__add__", "Index"): 1,

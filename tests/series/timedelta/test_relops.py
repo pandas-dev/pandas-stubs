@@ -33,6 +33,11 @@ def test_relops_py_scalar(left: pd.Series[pd.Timedelta]) -> None:
     check(assert_type(left > td, "pd.Series[bool]"), pd.Series, np.bool_)
     check(assert_type(left >= td, "pd.Series[bool]"), pd.Series, np.bool_)
 
+    check(assert_type(td < left, "pd.Series[bool]"), pd.Series, np.bool_)
+    check(assert_type(td <= left, "pd.Series[bool]"), pd.Series, np.bool_)
+    check(assert_type(td > left, "pd.Series[bool]"), pd.Series, np.bool_)
+    check(assert_type(td >= left, "pd.Series[bool]"), pd.Series, np.bool_)
+
     check(assert_type(left.lt(dttd), "pd.Series[bool]"), pd.Series, np.bool_)
     check(assert_type(left.le(dttd), "pd.Series[bool]"), pd.Series, np.bool_)
     check(assert_type(left.gt(dttd), "pd.Series[bool]"), pd.Series, np.bool_)

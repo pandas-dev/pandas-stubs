@@ -1305,10 +1305,12 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
     @overload
     @override
     def __rmod__(
-        self: Index[int] | Index[float], other: timedelta | np.timedelta64, /
+        self: Index[int] | Index[float] | Index[Timedelta],
+        other: timedelta | np.timedelta64 | Sequence[timedelta | np.timedelta64],
+        /,
     ) -> TimedeltaIndex: ...
     @overload
-    def __rmod__(self, other: Any, /) -> Self: ...
+    def __rmod__(self, other: ScalarArrayIndexReal, /) -> Self: ...
     def infer_objects(self, copy: bool = True) -> Self: ...
     @overload
     def to_numpy(

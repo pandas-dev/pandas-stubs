@@ -95,11 +95,15 @@ scalars and `IntervalIndex` return `NotImplemented` for a `Series` or `Index` op
 the higher tier's reflected dunder produces the result. Each key therefore records a
 cross-tier declaration the stubs carry, not a runtime entry point.
 
-Deleting `Timedelta.__lt__(Series[Timedelta])` and
-`Timedelta.__floordiv__(Series[Timedelta])` keeps `Series[bool]` and `Series[int]` in mypy,
-pyright, pyrefly and ty through the reflected dunder.
+`Timedelta` shows when a declaration can go. It declares neither
+`__lt__(Series[Timedelta])` nor `__floordiv__(Series[Timedelta])`, and the reflected dunder
+still gives `Series[bool]` and `Series[int]` in mypy, pyright, pyrefly, ty and zuban.
 
-`__eq__` and `__ne__` are the exception. The temporal and interval classes pair their
+`Timedelta.__floordiv__(Index[int] | Index[float])` stays for an `Index` of unknown dtype.
+Without it, several `Index.__rfloordiv__` overloads match such an operand, and ty infers
+`Unknown` instead of `TimedeltaIndex`.
+
+`__eq__` and `__ne__` are the other exception. The temporal and interval classes pair their
 higher-tier overload with an `object` catch-all; once the specific overload is gone, the
 catch-all absorbs the operand and the reflected method never runs. `Timedelta`'s catch-all
 returns `Literal[False]` in all four checkers, so the lower tier keeps declaring the result
