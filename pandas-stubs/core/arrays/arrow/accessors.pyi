@@ -27,11 +27,16 @@ class StructAccessor(metaclass=ABCMeta):
     def __init__(self, data: Series | None = None) -> None: ...
     @property
     def dtypes(self) -> Series[ArrowDtype]: ...
+    @overload
     def field(
         self,
         name_or_index: (
             str | bytes | int | Expression | list[str] | list[bytes] | list[int]
         ),
+    ) -> Series: ...
+    @overload
+    def field(
+        self, name_or_index: list[str | bytes | int] | tuple[str | bytes | int, ...]
     ) -> Series: ...
     def explode(self) -> DataFrame: ...
 

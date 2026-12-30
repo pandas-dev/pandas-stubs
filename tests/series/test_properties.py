@@ -8,7 +8,7 @@ from typing import (
 import numpy as np
 import pandas as pd
 from pandas.api.typing.aliases import TimeUnit
-from pandas.core.arrays.arrow.accessors import StructAccessor
+from pandas.core.arrays.arrow import StructAccessor
 from pandas.core.indexes.accessors import (
     DatetimeProperties,
     PeriodProperties,
@@ -307,7 +307,13 @@ def test_property_struct() -> None:
         assert_type(series.struct.field([b"version", b"major"]), pd.Series), pd.Series
     )
     check(assert_type(series.struct.field([1, 0]), pd.Series), pd.Series)
+    check(assert_type(series.struct.field(["version", 0]), pd.Series), pd.Series)
+    check(assert_type(series.struct.field([b"version", "major"]), pd.Series), pd.Series)
+    check(assert_type(series.struct.field(("version", "major")), pd.Series), pd.Series)
     check(assert_type(series.struct.explode(), pd.DataFrame), pd.DataFrame)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        series.struct.field(1.5)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
 
 def test_property_array() -> None:
