@@ -73,7 +73,12 @@ class ExtensionArray:
     def astype(self, dtype: AstypeArg, copy: bool = True) -> ArrayLike: ...
     def isna(self) -> np_1darray_bool: ...
     def argsort(
-        self, *, ascending: bool = ..., kind: str = ..., **kwargs: Any
+        self,
+        *,
+        ascending: bool = ...,
+        kind: str = ...,
+        na_position: NaPosition = "last",
+        **kwargs: Any,
     ) -> np_1darray: ...
     def count(self) -> int: ...
     def sort(
