@@ -2281,7 +2281,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     def copy(self, deep: _bool = True) -> Self: ...
     def cummax(
         self,
-        axis: Axis | None = None,
+        axis: Axis | None = 0,
         skipna: _bool = True,
         numeric_only: _bool = False,
         *args: Any,
@@ -2289,7 +2289,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     ) -> Self: ...
     def cummin(
         self,
-        axis: Axis | None = None,
+        axis: Axis | None = 0,
         skipna: _bool = True,
         numeric_only: _bool = False,
         *args: Any,
@@ -2297,7 +2297,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     ) -> Self: ...
     def cumprod(
         self,
-        axis: Axis | None = None,
+        axis: Axis | None = 0,
         skipna: _bool = True,
         numeric_only: _bool = False,
         *args: Any,
@@ -2305,7 +2305,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     ) -> Self: ...
     def cumsum(
         self,
-        axis: Axis | None = None,
+        axis: Axis | None = 0,
         skipna: _bool = True,
         numeric_only: _bool = False,
         *args: Any,
