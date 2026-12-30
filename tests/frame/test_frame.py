@@ -2430,6 +2430,15 @@ def test_types_pivot_table() -> None:
     check(
         assert_type(
             df.pivot_table(
+                index="col1", aggfunc={"col2": "mean", "col4": ["min", "max"]}
+            ),
+            pd.DataFrame,
+        ),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(
+            df.pivot_table(
                 index="col1", columns="col3", values=["col2", "col4"], aggfunc="nunique"
             ),
             pd.DataFrame,
@@ -2476,6 +2485,9 @@ def test_types_pivot_table() -> None:
         ),
         pd.DataFrame,
     )
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        df.pivot_table(index="col1", aggfunc={"col2": ["not_a_function"]})  # type: ignore[list-item] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-assignment] # ty: ignore[invalid-argument-type]
 
 
 def test_pivot_table_aggfunc_string_reduction(sample_df: pd.DataFrame) -> None:
