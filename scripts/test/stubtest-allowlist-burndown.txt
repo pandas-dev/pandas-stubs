@@ -83,11 +83,9 @@ pandas._typing.XMLParsers
 pandas._version
 pandas.core.algorithms.value_counts
 pandas.core.arrays._mixins.NDArrayBackedExtensionArray.take
-pandas.core.arrays.arrow.array.ArrowExtensionArray.argsort
 pandas.core.arrays.arrow.array.ArrowExtensionArray.take
 pandas.core.arrays.arrow.array.ArrowExtensionArray.to_numpy
 pandas.core.arrays.arrow.dtype
-pandas.core.arrays.base.ExtensionArray.argsort
 pandas.core.arrays.base.ExtensionArray.take
 pandas.core.arrays.base.ExtensionArray.to_numpy
 pandas.core.arrays.boolean.BooleanDtype.type
@@ -99,7 +97,6 @@ pandas.core.arrays.datetimelike.DatetimeLikeArrayMixin.resolution
 pandas.core.arrays.datetimelike.TimelikeOps.as_unit
 pandas.core.arrays.datetimelike.TimelikeOps.factorize
 pandas.core.arrays.datetimes.DatetimeArray.__init__
-pandas.core.arrays.interval.IntervalArray.argsort
 pandas.core.arrays.interval.IntervalOrNA
 pandas.core.arrays.masked.BaseMaskedArray.__init__
 pandas.core.arrays.masked.BaseMaskedArray.take
