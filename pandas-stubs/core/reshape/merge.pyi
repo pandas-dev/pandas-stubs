@@ -31,6 +31,7 @@ def merge(
     right_index: bool = False,
     sort: bool = False,
     suffixes: Suffixes = ...,
+    *,
     indicator: bool | str = False,
     validate: ValidationOptions | None = None,
 ) -> DataFrame: ...

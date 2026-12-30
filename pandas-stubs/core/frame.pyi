@@ -1795,6 +1795,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         right_index: _bool = False,
         sort: _bool = False,
         suffixes: Suffixes = ...,
+        *,
         indicator: _bool | _str = False,
         validate: MergeValidate | None = None,
     ) -> Self: ...
@@ -2912,6 +2913,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         tz: TimeZones,
         axis: Axis = 0,
         level: Level | None = None,
+        *,
         ambiguous: TimeAmbiguous = "raise",
         nonexistent: TimeNonexistent = "raise",
     ) -> Self: ...

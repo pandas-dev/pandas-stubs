@@ -1563,6 +1563,10 @@ def test_merge() -> None:
         pd.DataFrame,
     )
 
+    if TYPE_CHECKING_INVALID_USAGE:
+        # the eleventh positional argument is the deprecated copy, not indicator
+        pd.merge(lf, rf, "inner", None, None, None, False, False, False, ("_x", "_y"), True)  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[bad-argument-count] # ty: ignore[too-many-positional-arguments]
+
 
 def test_merge_ordered() -> None:
     ls = pd.Series([1, 2, 3, 4], index=[1, 2, 3, 4], name="left")

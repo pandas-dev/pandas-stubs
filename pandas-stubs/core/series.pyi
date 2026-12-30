@@ -2041,6 +2041,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         tz: TimeZones,
         axis: AxisIndex = 0,
         level: Level | None = None,
+        *,
         ambiguous: TimeAmbiguous = "raise",
         nonexistent: _str = "raise",
     ) -> Series[S1]: ...
