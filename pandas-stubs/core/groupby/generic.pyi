@@ -1,7 +1,6 @@
 from collections.abc import (
     Callable,
     Hashable,
-    Iterable,
     Iterator,
     Mapping,
     Sequence,
@@ -38,7 +37,6 @@ from pandas._typing import (
     ByT,
     CorrelationMethod,
     CovariantList,
-    Dtype,
     IndexLabel,
     Level,
     ListLike,
@@ -92,12 +90,21 @@ class SeriesGroupBy(GroupBy[Series[S2]], Generic[S2, ByT]):
     @overload
     def aggregate(
         self,
-        func: AggFuncTypeBase[...] | None = ...,
+        func: AggFuncTypeBase[...],
         *args: Any,
         engine: WindowingEngine = None,
         engine_kwargs: WindowingEngineKwargs = None,
         **kwargs: Any,
     ) -> Series: ...
+    @overload
+    def aggregate(
+        self,
+        func: None = None,
+        *,
+        engine: WindowingEngine = None,
+        engine_kwargs: WindowingEngineKwargs = None,
+        **kwargs: AggScalar,
+    ) -> DataFrame: ...
     agg = aggregate
     @overload
     def transform(
@@ -127,15 +134,6 @@ class SeriesGroupBy(GroupBy[Series[S2]], Generic[S2, ByT]):
         **kwargs: P.kwargs,
     ) -> Series: ...
     def nunique(self, dropna: bool = ...) -> Series[int]: ...
-    # describe delegates to super() method but here it has keyword-only parameters
-    @override
-    def describe(  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-method-override]
-        self,
-        *,
-        percentiles: Iterable[float] | None = ...,
-        include: Literal["all"] | list[Dtype] | None = ...,
-        exclude: list[Dtype] | None = ...,
-    ) -> DataFrame: ...
     @overload
     def value_counts(
         self,

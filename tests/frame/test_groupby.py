@@ -313,6 +313,10 @@ def test_types_groupby_agg() -> None:
         assert_type(df.groupby("col1")["col3"].agg([min, max]), pd.DataFrame),
         pd.DataFrame,
     )
+    check(
+        assert_type(df.groupby("col1")["col3"].agg(lo="min", hi="max"), pd.DataFrame),
+        pd.DataFrame,
+    )
     check(assert_type(df.groupby("col1").agg(min), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.groupby("col1").agg([min, max]), pd.DataFrame), pd.DataFrame)
     agg_dict2 = {"col2": min, "col3": max, 0: min}
@@ -444,6 +448,8 @@ def test_groupby_series_methods() -> None:
     df = pd.DataFrame({"x": [1, 2, 2, 3, 3], "y": [10, 20, 30, 40, 50]})
     gb = df.groupby("x")["y"]
     check(assert_type(gb.describe(), pd.DataFrame), pd.DataFrame)
+    check(assert_type(gb.describe([0.25, 0.5, 0.75]), pd.DataFrame), pd.DataFrame)
+    check(assert_type(gb.describe(percentiles=[0.5]), pd.DataFrame), pd.DataFrame)
     check(assert_type(gb.count().loc[2], int), np.integer)
     check(assert_type(gb.pct_change(), pd.Series), pd.Series)
     check(assert_type(gb.bfill(), pd.Series), pd.Series)

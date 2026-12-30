@@ -1097,6 +1097,7 @@ def test_timestamp_properties() -> None:
 
 def test_timestamp_add_sub() -> None:
     ts = pd.Timestamp("2000-1-1")
+    as_datetime64 = np.datetime64(1, "ns")
     np_td64_arr: np_ndarray_td = np.array([1, 2], dtype="timedelta64[ns]")
 
     as_pd_timedelta = pd.Timedelta(days=1)
@@ -1141,6 +1142,11 @@ def test_timestamp_add_sub() -> None:
     check(
         assert_type(as_np_ndarray_td64 + ts, np_ndarray_dt), np_ndarray, np.datetime64
     )
+
+    # With "ns", NumPy infers datetime64[int], so its date overload
+    # does not mask Timestamp.__rsub__ (pandas-dev/pandas-stubs#1511).
+    check(assert_type(ts - as_datetime64, pd.Timedelta), pd.Timedelta)
+    check(assert_type(as_datetime64 - ts, pd.Timedelta), pd.Timedelta)
 
     # Reverse order is not possible for all of these
     check(assert_type(ts - as_pd_timedelta, pd.Timestamp), pd.Timestamp)
@@ -1562,6 +1568,17 @@ def test_timestamp_misc_methods() -> None:
     check(assert_type(ts2.as_unit("ms"), pd.Timestamp), pd.Timestamp)
     check(assert_type(ts2.as_unit("us", round_ok=True), pd.Timestamp), pd.Timestamp)
     check(assert_type(ts2.as_unit("ns", round_ok=False), pd.Timestamp), pd.Timestamp)
+
+
+def test_timestamp_astimezone() -> None:
+    ts = pd.Timestamp("2024-01-01T12", tz="UTC")
+    plus_seven = dt.timezone(dt.timedelta(hours=7))
+    check(assert_type(ts.astimezone(plus_seven), pd.Timestamp), pd.Timestamp)
+    check(assert_type(ts.astimezone(tz=dt.UTC), pd.Timestamp), pd.Timestamp)
+    check(assert_type(ts.astimezone(None), pd.Timestamp), pd.Timestamp)
+    if TYPE_CHECKING_INVALID_USAGE:
+        # unlike datetime.astimezone, pandas requires tz
+        ts.astimezone()  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[missing-argument] # ty: ignore[missing-argument]
 
 
 def test_timestamp_types_arithmetic() -> None:

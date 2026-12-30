@@ -60,7 +60,9 @@ from pandas import (
 from pandas._stubs_only import (
     ArrayIndexSeriesTimedeltaNoSeq,
     ArrayIndexTimedeltaNoSeq,
+    BooleanMask,
     ElementOpsMixin,
+    LabelListLike,
     NumpyComplexScalar,
     OrderableT,
     ScalarArrayIndexComplex,
@@ -94,7 +96,6 @@ from pandas.core.api import (
 )
 from pandas.core.arrays.arrow.accessors import ListDescriptor
 from pandas.core.arrays.base import ExtensionArray
-from pandas.core.arrays.boolean import BooleanDtype
 from pandas.core.arrays.categorical import (
     Categorical,
     CategoricalAccessor,
@@ -185,6 +186,7 @@ from pandas._typing import (
     Frequency,
     GenericT,
     GroupByObjectNonScalar,
+    HashableT,
     HashableT1,
     IgnoreRaise,
     IndexingInt,
@@ -768,9 +770,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def get(self, key: Hashable, default: S1) -> S1: ...
     @overload
     def get(self, key: Hashable, default: _T) -> S1 | _T: ...
-    def repeat(
-        self, repeats: int | _list[int], axis: AxisIndex | None = 0
-    ) -> Series[S1]: ...
+    def repeat(self, repeats: int | _list[int], axis: None = None) -> Series[S1]: ...
     @property
     def index(self) -> Index: ...
     @index.setter
@@ -850,7 +850,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         default_handler: Callable[[Any], JSONSerializable] | None = ...,
         lines: Literal[True],
         compression: CompressionOptions = ...,
-        index: _bool = ...,
+        index: _bool | None = None,
         indent: int | None = ...,
         storage_options: StorageOptions = None,
         mode: Literal["a"],
@@ -868,7 +868,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         default_handler: Callable[[Any], JSONSerializable] | None = ...,
         lines: Literal[True],
         compression: CompressionOptions = ...,
-        index: _bool = ...,
+        index: _bool | None = None,
         indent: int | None = ...,
         storage_options: StorageOptions = None,
         mode: Literal["a"],
@@ -886,7 +886,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         default_handler: Callable[[Any], JSONSerializable] | None = ...,
         lines: _bool = ...,
         compression: CompressionOptions = ...,
-        index: _bool = ...,
+        index: _bool | None = None,
         indent: int | None = ...,
         storage_options: StorageOptions = None,
         mode: Literal["w"] = ...,
@@ -904,7 +904,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         default_handler: Callable[[Any], JSONSerializable] | None = ...,
         lines: _bool = ...,
         compression: CompressionOptions = ...,
-        index: _bool = ...,
+        index: _bool | None = None,
         indent: int | None = ...,
         storage_options: StorageOptions = None,
         mode: Literal["w"] = ...,
@@ -1144,10 +1144,6 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def diff(self: Series[_bool], periods: int = ...) -> Series: ...
     @overload
     def diff(self: Series[int], periods: int = ...) -> Series[float]: ...
-    @overload
-    def diff(
-        self: Series[BooleanDtype], periods: int = ...
-    ) -> Series[BooleanDtype]: ...
     @overload
     def diff(self: Series[Interval], periods: int = ...) -> Never: ...
     @overload
@@ -1633,6 +1629,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self,
         verbose: bool | None = ...,
         buf: WriteBuffer[_str] | None = ...,
+        max_cols: None = None,
         memory_usage: bool | Literal["deep"] | None = ...,
         show_counts: bool | None = ...,
     ) -> None: ...
@@ -1734,10 +1731,15 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> Series[S1]: ...
     def filter(
         self,
-        items: ListLike | None = None,
+        arg: LabelListLike[HashableT] | Callable[[Self], BooleanMask] | None = None,
+        /,
         like: _str | None = None,
         regex: _str | None = None,
         axis: AxisIndex | None = None,
+        *,
+        items: LabelListLike[HashableT] | None = None,
+        cond: BooleanMask | Callable[[Self], BooleanMask] | None = None,
+        na: Literal["raise"] | bool = False,
     ) -> Series[S1]: ...
     @final
     def head(self, n: int = 5) -> Self: ...
@@ -1891,7 +1893,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self,
         time: _str | time,
         asof: _bool = False,
-        axis: AxisIndex | None = 0,
+        axis: AxisIndex | None = None,
     ) -> Series[S1]: ...
     @final
     def between_time(
@@ -1899,7 +1901,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         start_time: _str | time,
         end_time: _str | time,
         inclusive: IntervalClosedType = "both",
-        axis: AxisIndex | None = 0,
+        axis: AxisIndex | None = None,
     ) -> Series[S1]: ...
     @final
     def rank(
@@ -3557,7 +3559,9 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self, other: int | np_ndarray_anyint | Series[int], /
     ) -> Series[int]: ...
     @override
-    def __rdivmod__(self, other: float | ListLike | Series[S1], /) -> Series[S1]: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-method-override]
+    def __rdivmod__(
+        self, other: float | ListLike | Series[S1], /
+    ) -> tuple[Series[S1], Series[S1]]: ...
     @overload
     @override
     def __rmod__(
@@ -4735,7 +4739,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         level: Level | None = ...,
         fill_value: float | None = None,
         axis: AxisIndex = ...,
-    ) -> Series[S1]: ...
+    ) -> tuple[Series[S1], Series[S1]]: ...
     def eq(
         self,
         other: Scalar | Series[S1],
@@ -4885,13 +4889,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         numeric_only: _bool = False,
         **kwargs: Any,
     ) -> Scalar: ...
-    def kurtosis(
-        self,
-        axis: AxisIndex | None = 0,
-        skipna: _bool = True,
-        numeric_only: _bool = False,
-        **kwargs: Any,
-    ) -> Scalar: ...
+    kurtosis = kurt
     @overload
     def le(
         self: Iterable[float],
@@ -5118,27 +5116,21 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def prod(
         self,
         *,
-        axis: AxisIndex | None = 0,
+        # TODO: restore the default of 0 once pandas 3.2 is released (pandas-dev/pandas#73014)
+        axis: AxisIndex | None = None,
         skipna: _bool | None = True,
         numeric_only: _bool = False,
         min_count: int = 0,
         **kwargs: Any,
     ) -> Scalar: ...
-    def product(
-        self,
-        axis: AxisIndex | None = 0,
-        skipna: _bool | None = True,
-        numeric_only: _bool = False,
-        min_count: int = 0,
-        **kwargs: Any,
-    ) -> Scalar: ...
+    product = prod
     def rdivmod(
         self,
         other: Series[S1] | Scalar,
         level: Level | None = ...,
         fill_value: float | None = None,
         axis: AxisIndex = ...,
-    ) -> Series[S1]: ...
+    ) -> tuple[Series[S1], Series[S1]]: ...
     def rmod(
         self,
         other: Series[S1] | Scalar,
@@ -5182,7 +5174,8 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def sem(
         self,
         *,
-        axis: AxisIndex | None = 0,
+        # TODO: restore the default of 0 once pandas 3.2 is released (pandas-dev/pandas#73014)
+        axis: AxisIndex | None = None,
         skipna: _bool | None = True,
         ddof: int = 1,
         numeric_only: _bool = False,

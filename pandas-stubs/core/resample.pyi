@@ -54,10 +54,16 @@ class Resampler(BaseGroupBy[NDFrameT]):
     @overload
     def aggregate(
         self: Resampler[Series],
-        func: _SeriesGroupByFuncTypes | None = None,
+        func: _SeriesGroupByFuncTypes,
         *args: Any,
         **kwargs: Any,
     ) -> Series: ...
+    @overload
+    def aggregate(
+        self: Resampler[Series],
+        func: None = None,
+        **kwargs: _SeriesGroupByFuncTypes,
+    ) -> DataFrame: ...
     @overload
     def aggregate(
         self: Resampler[Series],

@@ -1,0 +1,17 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    # "/" covers .github/workflows; the composite action needs its own entry
+    directories:
+      - /
+      - /.github/setup
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: BLD
+    groups:
+      github-actions:
+        patterns:
+          - "*"

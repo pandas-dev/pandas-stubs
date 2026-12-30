@@ -33,10 +33,12 @@ from pandas.core.indexes.frozen import FrozenList
 import pytest
 
 from pandas._libs.tslibs.offsets import BaseOffset
+from pandas.errors import Pandas4Warning
 
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    pytest_warns_bounded,
 )
 from tests._typing import (
     np_1darray,
@@ -65,8 +67,13 @@ def test_index_unique() -> None:
 def test_index_duplicated() -> None:
     df = pd.DataFrame({"x": [1, 2, 3, 4]}, index=pd.Index([1, 2, 3, 2]))
     ind = df.index
-    duplicated = ind.duplicated("first")
-    check(assert_type(duplicated, np_1darray_bool), np_1darray_bool)
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        match="all arguments of Index.duplicated will be keyword-only",
+        lower="3.2.0",
+        upper="4.0.0",
+    ):
+        check(assert_type(ind.duplicated("first"), np_1darray_bool), np_1darray_bool)
 
 
 def test_index_any_all() -> None:
@@ -385,6 +392,8 @@ def test_index_rename() -> None:
     ind = pd.Index([1, 2, 3], name="foo")
     ind2 = ind.rename("goo")
     check(assert_type(ind2, "pd.Index[int]"), pd.Index, np.integer)
+    if TYPE_CHECKING_INVALID_USAGE:
+        ind.rename(["x"])  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
 
 def test_index_rename_inplace() -> None:
@@ -405,6 +414,27 @@ def test_index_dropna() -> None:
 
     check(assert_type(midx.dropna(how="all"), pd.MultiIndex), pd.MultiIndex)
     check(assert_type(midx.dropna(how="any"), pd.MultiIndex), pd.MultiIndex)
+
+
+def test_index_isna_notna() -> None:
+    """Index.isna and Index.notna return a numpy array of bool, not an Index."""
+    idx = pd.Index([1.0, float("nan")])
+    check(assert_type(idx.isna(), np_1darray_bool), np_1darray_bool)
+    check(assert_type(idx.notna(), np_1darray_bool), np_1darray_bool)
+
+    dt_idx = pd.DatetimeIndex(["2024-01-01", None])
+    check(assert_type(dt_idx.isna(), np_1darray_bool), np_1darray_bool)
+    check(assert_type(dt_idx.notna(), np_1darray_bool), np_1darray_bool)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+
+        def _isna_invalid() -> None:  # pyright: ignore[reportUnusedFunction]
+            # NotImplementedError: isna is not defined for MultiIndex
+            assert_type(pd.MultiIndex.from_tuples([("a", 1)]).isna(), Never)
+
+        def _notna_invalid() -> None:  # pyright: ignore[reportUnusedFunction]
+            # NotImplementedError: isna is not defined for MultiIndex
+            assert_type(pd.MultiIndex.from_tuples([("a", 1)]).notna(), Never)
 
 
 def test_index_neg() -> None:
@@ -2193,15 +2223,11 @@ def test_diff() -> None:
         bool,
         index_to_check_for_type=-1,
     )
-    # nullable bool -> nullable bool
-    # casting due to pandas-dev/pandas-stubs#1395
+    # nullable bool -> Any
     check(
         assert_type(
-            cast(
-                "pd.Index[pd.BooleanDtype]",
-                pd.Index([True, True, False, False, True], dtype="boolean").diff(),
-            ),
-            "pd.Index[pd.BooleanDtype]",
+            pd.Index([True, True, False, False, True], dtype="boolean").diff(),
+            pd.Index,
         ),
         pd.Index,
         np.bool_,
