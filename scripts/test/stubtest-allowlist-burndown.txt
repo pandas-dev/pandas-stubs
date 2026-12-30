@@ -221,7 +221,6 @@ pandas.core.generic.NDFrame.__nonzero__
 pandas.core.generic.NDFrame.equals
 pandas.core.generic.NDFrame.resample
 pandas.core.generic.NDFrame.set_flags
-pandas.core.generic.NDFrame.to_csv
 pandas.core.generic.NDFrame.to_markdown
 pandas.core.generic.NDFrame.xs
 pandas.core.groupby.generic.DataFrameGroupBy.agg
