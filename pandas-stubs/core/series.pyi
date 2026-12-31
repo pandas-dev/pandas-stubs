@@ -2944,13 +2944,13 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __ge__(
         self: Iterable[datetime],
-        other: datetime | Sequence[datetime],
+        other: datetime | np.datetime64 | Sequence[datetime] | np_ndarray_dt,
         /,
     ) -> Series[_bool]: ...
     @overload
     def __ge__(
         self: Iterable[timedelta],
-        other: timedelta | Sequence[timedelta],
+        other: timedelta | np.timedelta64 | Sequence[timedelta] | np_ndarray_td,
         /,
     ) -> Series[_bool]: ...
     @overload
@@ -2987,13 +2987,13 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __gt__(
         self: Iterable[datetime],
-        other: datetime | Sequence[datetime],
+        other: datetime | np.datetime64 | Sequence[datetime] | np_ndarray_dt,
         /,
     ) -> Series[_bool]: ...
     @overload
     def __gt__(
         self: Iterable[timedelta],
-        other: timedelta | Sequence[timedelta],
+        other: timedelta | np.timedelta64 | Sequence[timedelta] | np_ndarray_td,
         /,
     ) -> Series[_bool]: ...
     @overload
@@ -3030,13 +3030,13 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __le__(
         self: Iterable[datetime],
-        other: datetime | Sequence[datetime],
+        other: datetime | np.datetime64 | Sequence[datetime] | np_ndarray_dt,
         /,
     ) -> Series[_bool]: ...
     @overload
     def __le__(
         self: Iterable[timedelta],
-        other: timedelta | Sequence[timedelta],
+        other: timedelta | np.timedelta64 | Sequence[timedelta] | np_ndarray_td,
         /,
     ) -> Series[_bool]: ...
     @overload
@@ -3073,13 +3073,13 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __lt__(
         self: Iterable[datetime],
-        other: datetime | Sequence[datetime],
+        other: datetime | np.datetime64 | Sequence[datetime] | np_ndarray_dt,
         /,
     ) -> Series[_bool]: ...
     @overload
     def __lt__(
         self: Iterable[timedelta],
-        other: timedelta | Sequence[timedelta],
+        other: timedelta | np.timedelta64 | Sequence[timedelta] | np_ndarray_td,
         /,
     ) -> Series[_bool]: ...
     @overload
@@ -4795,7 +4795,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def ge(
         self: Iterable[datetime],
-        other: datetime | Sequence[datetime],
+        other: datetime | np.datetime64 | Sequence[datetime] | np_ndarray_dt,
         level: Level | None = ...,
         fill_value: float | None = None,
         axis: AxisIndex = ...,
@@ -4803,7 +4803,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def ge(
         self: Iterable[timedelta],
-        other: timedelta | Sequence[timedelta],
+        other: timedelta | np.timedelta64 | Sequence[timedelta] | np_ndarray_td,
         level: Level | None = ...,
         fill_value: float | None = None,
         axis: AxisIndex = ...,
@@ -4851,7 +4851,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def gt(
         self: Iterable[datetime],
-        other: datetime | Sequence[datetime],
+        other: datetime | np.datetime64 | Sequence[datetime] | np_ndarray_dt,
         level: Level | None = ...,
         fill_value: float | None = None,
         axis: AxisIndex = ...,
@@ -4859,7 +4859,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def gt(
         self: Iterable[timedelta],
-        other: timedelta | Sequence[timedelta],
+        other: timedelta | np.timedelta64 | Sequence[timedelta] | np_ndarray_td,
         level: Level | None = ...,
         fill_value: float | None = None,
         axis: AxisIndex = ...,
@@ -4919,7 +4919,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def le(
         self: Iterable[datetime],
-        other: datetime | Sequence[datetime],
+        other: datetime | np.datetime64 | Sequence[datetime] | np_ndarray_dt,
         level: Level | None = ...,
         fill_value: float | None = None,
         axis: AxisIndex = ...,
@@ -4927,7 +4927,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def le(
         self: Iterable[timedelta],
-        other: timedelta | Sequence[timedelta],
+        other: timedelta | np.timedelta64 | Sequence[timedelta] | np_ndarray_td,
         level: Level | None = ...,
         fill_value: float | None = None,
         axis: AxisIndex = ...,
@@ -4975,7 +4975,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def lt(
         self: Iterable[datetime],
-        other: datetime | Sequence[datetime],
+        other: datetime | np.datetime64 | Sequence[datetime] | np_ndarray_dt,
         level: Level | None = ...,
         fill_value: float | None = None,
         axis: AxisIndex = ...,
@@ -4983,7 +4983,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def lt(
         self: Iterable[timedelta],
-        other: timedelta | Sequence[timedelta],
+        other: timedelta | np.timedelta64 | Sequence[timedelta] | np_ndarray_td,
         level: Level | None = ...,
         fill_value: float | None = None,
         axis: AxisIndex = ...,
