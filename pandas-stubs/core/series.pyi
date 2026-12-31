@@ -2775,6 +2775,8 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Series[Never], other: ScalarArrayIndexSeriesReal, /
     ) -> Series: ...
     @overload
+    def __rfloordiv__(self: Series[Never], other: Timedelta, /) -> Series: ...
+    @overload
     def __rfloordiv__(self, other: np_ndarray_complex | np_ndarray_dt, /) -> Never: ...
     @overload
     def __rfloordiv__(
@@ -3563,7 +3565,14 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def __rdivmod__(
         self, other: float | ListLike | Series[S1], /
     ) -> tuple[Series[S1], Series[S1]]: ...
+    @overload
     @override
+    def __rmod__(
+        self: Series[int] | Series[float] | Series[Timedelta],
+        other: timedelta | np.timedelta64 | Sequence[timedelta | np.timedelta64],
+        /,
+    ) -> Series[Timedelta]: ...
+    @overload
     def __rmod__(self, other: float | ListLike | Series[S1], /) -> Series[S1]: ...
     @override
     def __rpow__(self, other: complex | ListLike | Series[S1], /) -> Series[S1]: ...

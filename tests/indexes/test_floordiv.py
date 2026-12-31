@@ -149,3 +149,11 @@ def test_floordiv_pd_index(left_i: pd.Index) -> None:
         _13 = c // left_i  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
         _14 = s // left_i  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
     check(assert_type(d // left_i, pd.TimedeltaIndex), pd.TimedeltaIndex, pd.Timedelta)
+
+
+def test_floordiv_pd_scalar(left_i: pd.Index) -> None:
+    """Test pd.Timedelta // pd.Index[Any]"""
+    # GH 2023
+    d = pd.Timedelta(seconds=1)
+
+    check(assert_type(d // left_i, pd.TimedeltaIndex), pd.TimedeltaIndex, pd.Timedelta)

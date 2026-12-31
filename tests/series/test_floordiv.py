@@ -315,3 +315,12 @@ def test_floordiv_td_sequence(left_td: pd.Series) -> None:
     check(assert_type(left_td.floordiv(d), "pd.Series[int]"), pd.Series, np.integer)
     check(assert_type(left_td.floordiv(d64), "pd.Series[int]"), pd.Series, np.integer)
     check(assert_type(left_td.floordiv(td), "pd.Series[int]"), pd.Series, np.integer)
+
+
+def test_floordiv_pd_scalar(left_i: pd.Series, left_td: pd.Series) -> None:
+    """Test pd.Timedelta // pd.Series[Any]"""
+    # GH 2023
+    d = pd.Timedelta(seconds=1)
+
+    check(assert_type(d // left_i, pd.Series), pd.Series, pd.Timedelta)
+    check(assert_type(d // left_td, pd.Series), pd.Series, np.integer)
