@@ -36,6 +36,7 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
+from pandas.api.extensions import no_default
 from pandas.api.typing import NAType
 from pandas.api.typing.aliases import Scalar
 from pandas.core.resample import (
@@ -1211,16 +1212,47 @@ def test_types_shift() -> None:
     check(assert_type(df.shift(1), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.shift(-1), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.shift(freq="1D"), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.shift(1, "1D", 0), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(df.shift(freq=datetime.timedelta(days=1)), pd.DataFrame),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(df.shift(freq=np.timedelta64(1, "D")), pd.DataFrame), pd.DataFrame
+    )
     check(assert_type(df.shift(freq=BDay(1)), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.shift(freq=BQuarterEnd(5)), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.shift(freq=MonthEnd(3)), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.shift(freq=Week(4)), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.shift(freq=YearEnd(2)), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.shift(freq=None, fill_value=None), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.shift(freq=None, fill_value=0), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.shift(1, None, 1, 0), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.shift(1, suffix=None), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.shift([1, 2]), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.shift([1, 2], fill_value=0), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.shift((1, 2), freq="1D"), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(df.shift([1, 2], "1D", 0, no_default, "_x"), pd.DataFrame),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(df.shift([1, 2], freq=datetime.timedelta(days=1)), pd.DataFrame),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(df.shift([1, 2], freq=np.timedelta64(1, "D")), pd.DataFrame),
+        pd.DataFrame,
+    )
     check(assert_type(df.shift([1, 2], suffix="_x"), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(df.shift([1, 2], freq="1D", suffix="_x"), pd.DataFrame),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(df.shift([1, 2], None, "index", 0, "_x"), pd.DataFrame),
+        pd.DataFrame,
+    )
     check(
         assert_type(df.shift(periods=[0, 1], suffix="_x", fill_value=0), pd.DataFrame),
         pd.DataFrame,
@@ -1230,10 +1262,37 @@ def test_types_shift() -> None:
     check(assert_type(df.shift(periods, fill_value=0), pd.DataFrame), pd.DataFrame)
 
     if TYPE_CHECKING_INVALID_USAGE:
-        df.shift(freq="1D", fill_value=4)  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[invalid-argument-type]
+        df.shift(freq="1D", fill_value=4)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         df.shift(1, freq="1D", axis=0, fill_value=4)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         df.shift([1, 2], freq="1D", axis=0, fill_value=4)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         df.shift(1, suffix="_x")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        df.shift([1, 2], axis=1)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        df.shift(axis=None)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        df.shift(1, 0, 4)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+
+
+def test_shift_fill_value() -> None:
+    df = pd.DataFrame({"date": pd.date_range("2020", periods=2)})
+    check(assert_type(df.shift(fill_value=pd.NaT), pd.DataFrame), pd.DataFrame)
+    df_period = pd.DataFrame({"p": pd.period_range("2020-01", periods=2, freq="M")})
+    check(
+        assert_type(
+            df_period.shift(fill_value=pd.Period("2019-12", freq="M")), pd.DataFrame
+        ),
+        pd.DataFrame,
+    )
+    df_interval = pd.DataFrame({"i": [pd.Interval(0, 1), pd.Interval(1, 2)]})
+    check(
+        assert_type(
+            df_interval.shift([1, 2], fill_value=pd.Interval(5, 6)), pd.DataFrame
+        ),
+        pd.DataFrame,
+    )
+    df_bool = pd.DataFrame({"b": [True, False]})
+    check(
+        assert_type(df_bool.shift(fill_value=np.bool_(True)), pd.DataFrame),
+        pd.DataFrame,
+    )
 
 
 def test_types_rank() -> None:

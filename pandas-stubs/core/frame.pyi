@@ -91,7 +91,6 @@ import xarray as xr
 
 from pandas._libs.lib import NoDefault
 from pandas._libs.missing import NAType
-from pandas._libs.tslibs import BaseOffset
 from pandas._libs.tslibs.nattype import NaTType
 from pandas._typing import (
     S2,
@@ -1076,38 +1075,27 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     def shift(
         self,
         periods: int = 1,
-        freq: BaseOffset | dt.timedelta | _str | None = ...,
-        axis: Axis | None = None,
-    ) -> Self: ...
-    @overload
-    def shift(
-        self,
-        periods: int = 1,
-        axis: Axis | None = None,
-        fill_value: Scalar | NAType | None = ...,
+        freq: Frequency | dt.timedelta | np.timedelta64 | None = None,
+        axis: Axis = 0,
+        fill_value: NoDefault = ...,
+        suffix: None = None,
     ) -> Self: ...
     @overload
     def shift(
         self,
         periods: int = 1,
         freq: None = None,
-        axis: Axis | None = None,
-        fill_value: None = None,
+        axis: Axis = 0,
+        fill_value: ExtScalarOrNA | NoDefault = ...,
+        suffix: None = None,
     ) -> Self: ...
     @overload
     def shift(
         self,
         periods: Sequence[int] | np_1darray_anyint,
-        freq: BaseOffset | dt.timedelta | _str | None = ...,
-        axis: Axis | None = None,
-        suffix: _str | None = None,
-    ) -> Self: ...
-    @overload
-    def shift(
-        self,
-        periods: Sequence[int] | np_1darray_anyint,
-        axis: Axis | None = None,
-        fill_value: Scalar | NAType | None = ...,
+        freq: Frequency | dt.timedelta | np.timedelta64 | None = None,
+        axis: AxisIndex = 0,
+        fill_value: NoDefault = ...,
         suffix: _str | None = None,
     ) -> Self: ...
     @overload
@@ -1115,8 +1103,8 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         self,
         periods: Sequence[int] | np_1darray_anyint,
         freq: None = None,
-        axis: Axis | None = None,
-        fill_value: None = None,
+        axis: AxisIndex = 0,
+        fill_value: ExtScalarOrNA | NoDefault = ...,
         suffix: _str | None = None,
     ) -> Self: ...
     @overload
