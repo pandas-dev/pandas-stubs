@@ -45,6 +45,7 @@ from pandas import (
     read_xml,
 )
 from pandas.api.typing import JsonReader
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 import pytest
 import sqlalchemy
 import sqlalchemy.orm
@@ -67,6 +68,7 @@ from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     WINDOWS,
     check,
+    check_series,
     pytest_warns_bounded,
     pytest_warns_excel_pandas4,
 )
@@ -178,7 +180,7 @@ def test_to_pickle_series(tmp_path: Path) -> None:
     s: Series = DF["a"]
     path_str = str(tmp_path / str(uuid.uuid4()))
     check(assert_type(s.to_pickle(path_str), None), type(None))
-    check(assert_type(read_pickle(path_str), Any), Series)
+    check_series(assert_type(read_pickle(path_str), Any), np.dtypes.Int64DType)
 
 
 def test_read_stata_df(tmp_path: Path) -> None:
@@ -374,7 +376,9 @@ def test_sas_xport() -> None:
 def test_hdf(tmp_path: Path) -> None:
     path_str = str(tmp_path / str(uuid.uuid4()))
     check(assert_type(DF.to_hdf(path_str, key="df"), None), type(None))
-    check(assert_type(read_hdf(path_str), DataFrame | Series), DataFrame)
+    check(
+        assert_type(read_hdf(path_str), "DataFrame | Series[Any, DtypeObj]"), DataFrame
+    )
     with pytest_warns_bounded(
         Pandas4Warning,
         match="The 'dropna' keyword in HDFStore.put is deprecated",
@@ -420,28 +424,41 @@ def test_hdfstore(tmp_path: Path) -> None:
     check(assert_type(store.keys(), list[str]), list)
     check(assert_type(store.info(), str), str)
     check(
-        assert_type(store.select("df", start=0, stop=1), DataFrame | Series),
+        assert_type(
+            store.select("df", start=0, stop=1), "DataFrame | Series[Any, DtypeObj]"
+        ),
         DataFrame,
     )
     check(
-        assert_type(store.select("df", where="index>=1"), DataFrame | Series),
+        assert_type(
+            store.select("df", where="index>=1"), "DataFrame | Series[Any, DtypeObj]"
+        ),
         DataFrame,
     )
     check(
-        assert_type(store.select("df", where=Term("index>=1")), DataFrame | Series),
+        assert_type(
+            store.select("df", where=Term("index>=1")),
+            "DataFrame | Series[Any, DtypeObj]",
+        ),
         DataFrame,
     )
     check(
-        assert_type(store.select("df", where=[Term("index>=1")]), DataFrame | Series),
+        assert_type(
+            store.select("df", where=[Term("index>=1")]),
+            "DataFrame | Series[Any, DtypeObj]",
+        ),
         DataFrame,
     )
-    check(assert_type(store.get("df"), DataFrame | Series), DataFrame)
+    check(assert_type(store.get("df"), "DataFrame | Series[Any, DtypeObj]"), DataFrame)
     for key in store:
         check(assert_type(key, str), str)
     check(assert_type(store.close(), None), type(None))
 
     store = HDFStore(path_str, model="r")
-    check(assert_type(read_hdf(store, "df"), DataFrame | Series), DataFrame)
+    check(
+        assert_type(read_hdf(store, "df"), "DataFrame | Series[Any, DtypeObj]"),
+        DataFrame,
+    )
     store.close()
 
 
@@ -466,7 +483,9 @@ def test_hdf_context_manager(tmp_path: Path) -> None:
     check(assert_type(DF.to_hdf(path_str, key="df", format="table"), None), type(None))
     with HDFStore(path_str, mode="r") as store:
         check(assert_type(store.is_open, bool), bool)
-        check(assert_type(store.get("df"), DataFrame | Series), DataFrame)
+        check(
+            assert_type(store.get("df"), "DataFrame | Series[Any, DtypeObj]"), DataFrame
+        )
 
 
 @pytest.mark.filterwarnings("ignore:serializing objects with pickle:Warning")
@@ -474,7 +493,10 @@ def test_hdf_series(tmp_path: Path) -> None:
     s = DF["a"]
     path_str = str(tmp_path / str(uuid.uuid4()))
     check(assert_type(s.to_hdf(path_str, key="s"), None), type(None))
-    check(assert_type(read_hdf(path_str, "s"), DataFrame | Series), Series)
+    check_series(
+        assert_type(read_hdf(path_str, "s"), "DataFrame | Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
 
 
 def test_spss() -> None:
@@ -550,50 +572,53 @@ def test_json_series(tmp_path: Path) -> None:
     s = DF["a"]
     path_str = str(tmp_path / str(uuid.uuid4()))
     check(assert_type(s.to_json(path_str), None), type(None))
-    check(assert_type(read_json(path_str, typ="series"), Series), Series)
+    check_series(
+        assert_type(read_json(path_str, typ="series"), "Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
     check(assert_type(DF.to_json(), str), str)
-    check(
+    check_series(
         assert_type(
             read_json(io.StringIO(s.to_json(orient=None)), typ="series", orient=None),
-            Series,
+            "Series[Any, DtypeObj]",
         ),
-        Series,
+        np.dtypes.Int64DType,
     )
-    check(
+    check_series(
         assert_type(
             read_json(
                 io.StringIO(s.to_json(orient="split")), typ="series", orient="split"
             ),
-            Series,
+            "Series[Any, DtypeObj]",
         ),
-        Series,
+        np.dtypes.Int64DType,
     )
-    check(
+    check_series(
         assert_type(
             read_json(
                 io.StringIO(s.to_json(orient="records")), typ="series", orient="records"
             ),
-            Series,
+            "Series[Any, DtypeObj]",
         ),
-        Series,
+        np.dtypes.Int64DType,
     )
-    check(
+    check_series(
         assert_type(
             read_json(
                 io.StringIO(s.to_json(orient="index")), typ="series", orient="index"
             ),
-            Series,
+            "Series[Any, DtypeObj]",
         ),
-        Series,
+        np.dtypes.Int64DType,
     )
-    check(
+    check_series(
         assert_type(
             read_json(
                 io.StringIO(s.to_json(orient="table")), typ="series", orient="table"
             ),
-            Series,
+            "Series[Any, DtypeObj]",
         ),
-        Series,
+        np.dtypes.ObjectDType,
     )
 
 

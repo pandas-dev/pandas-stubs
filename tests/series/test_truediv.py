@@ -11,11 +11,13 @@ from typing import (
 
 import numpy as np
 import pandas as pd
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 import pytest
 
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
-    check,
+    check_series,
+    check_series_elements,
 )
 
 
@@ -23,7 +25,9 @@ from tests import (
 def left_i() -> pd.Series:
     """Left operand"""
     lo = pd.DataFrame({"a": [1, 2, 3]})["a"]
-    return check(assert_type(lo, pd.Series), pd.Series, np.integer)
+    return check_series(
+        assert_type(lo, "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType, np.integer
+    )
 
 
 def test_truediv_py_scalar(left_i: pd.Series) -> None:
@@ -31,53 +35,119 @@ def test_truediv_py_scalar(left_i: pd.Series) -> None:
     b, i, f, c = True, 1, 1.0, 1j
     s, d = datetime(2025, 11, 5), timedelta(seconds=1)
 
-    check(assert_type(left_i / b, pd.Series), pd.Series)
-    check(assert_type(left_i / i, pd.Series), pd.Series)
-    check(assert_type(left_i / f, pd.Series), pd.Series)
-    check(assert_type(left_i / c, pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i / b, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i / i, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i / f, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i / c, "pd.Series[Any, DtypeObj]"), np.dtypes.Complex128DType
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         _04 = left_i / s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
         _05 = left_i / d  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
 
-    check(assert_type(b / left_i, pd.Series), pd.Series)
-    check(assert_type(i / left_i, pd.Series), pd.Series)
-    check(assert_type(f / left_i, pd.Series), pd.Series)
-    check(assert_type(c / left_i, pd.Series), pd.Series)
+    check_series(
+        assert_type(b / left_i, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(i / left_i, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(f / left_i, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(c / left_i, "pd.Series[Any, DtypeObj]"), np.dtypes.Complex128DType
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         _14 = s / left_i  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-    check(assert_type(d / left_i, pd.Series), pd.Series)
+    check_series(
+        assert_type(d / left_i, "pd.Series[Any, DtypeObj]"), np.dtypes.TimeDelta64DType
+    )
 
-    check(assert_type(left_i.truediv(b), pd.Series), pd.Series)
-    check(assert_type(left_i.truediv(i), pd.Series), pd.Series)
-    check(assert_type(left_i.truediv(f), pd.Series), pd.Series)
-    check(assert_type(left_i.truediv(c), pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i.truediv(b), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.truediv(i), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.truediv(f), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.truediv(c), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Complex128DType,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left_i.truediv(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
         left_i.truediv(d)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
 
-    check(assert_type(left_i.div(b), pd.Series), pd.Series)
-    check(assert_type(left_i.div(i), pd.Series), pd.Series)
-    check(assert_type(left_i.div(f), pd.Series), pd.Series)
-    check(assert_type(left_i.div(c), pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i.div(b), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.div(i), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.div(f), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.div(c), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Complex128DType,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left_i.div(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
         left_i.div(d)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
 
-    check(assert_type(left_i.rtruediv(b), pd.Series), pd.Series)
-    check(assert_type(left_i.rtruediv(i), pd.Series), pd.Series)
-    check(assert_type(left_i.rtruediv(f), pd.Series), pd.Series)
-    check(assert_type(left_i.rtruediv(c), pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i.rtruediv(b), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.rtruediv(i), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.rtruediv(f), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.rtruediv(c), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Complex128DType,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left_i.rtruediv(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    check(assert_type(left_i.rtruediv(d), pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i.rtruediv(d), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+    )
 
-    check(assert_type(left_i.rdiv(b), pd.Series), pd.Series)
-    check(assert_type(left_i.rdiv(i), pd.Series), pd.Series)
-    check(assert_type(left_i.rdiv(f), pd.Series), pd.Series)
-    check(assert_type(left_i.rdiv(c), pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i.rdiv(b), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.rdiv(i), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.rdiv(f), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.rdiv(c), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Complex128DType,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left_i.rdiv(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    check(assert_type(left_i.rdiv(d), pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i.rdiv(d), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+    )
 
 
 def test_truediv_py_sequence(left_i: pd.Series) -> None:
@@ -86,53 +156,119 @@ def test_truediv_py_sequence(left_i: pd.Series) -> None:
     s = [datetime(2025, 11, 1 + d) for d in range(3)]
     d = [timedelta(seconds=s) for s in range(3)]
 
-    check(assert_type(left_i / b, pd.Series), pd.Series)
-    check(assert_type(left_i / i, pd.Series), pd.Series)
-    check(assert_type(left_i / f, pd.Series), pd.Series)
-    check(assert_type(left_i / c, pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i / b, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i / i, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i / f, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i / c, "pd.Series[Any, DtypeObj]"), np.dtypes.Complex128DType
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         _04 = left_i / s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
         _05 = left_i / d  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
 
-    check(assert_type(b / left_i, pd.Series), pd.Series)
-    check(assert_type(i / left_i, pd.Series), pd.Series)
-    check(assert_type(f / left_i, pd.Series), pd.Series)
-    check(assert_type(c / left_i, pd.Series), pd.Series)
+    check_series(
+        assert_type(b / left_i, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(i / left_i, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(f / left_i, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(c / left_i, "pd.Series[Any, DtypeObj]"), np.dtypes.Complex128DType
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         _14 = s / left_i  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-    check(assert_type(d / left_i, pd.Series), pd.Series)
+    check_series(
+        assert_type(d / left_i, "pd.Series[Any, DtypeObj]"), np.dtypes.TimeDelta64DType
+    )
 
-    check(assert_type(left_i.truediv(b), pd.Series), pd.Series)
-    check(assert_type(left_i.truediv(i), pd.Series), pd.Series)
-    check(assert_type(left_i.truediv(f), pd.Series), pd.Series)
-    check(assert_type(left_i.truediv(c), pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i.truediv(b), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.truediv(i), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.truediv(f), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.truediv(c), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Complex128DType,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left_i.truediv(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
         left_i.truediv(d)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
 
-    check(assert_type(left_i.div(b), pd.Series), pd.Series)
-    check(assert_type(left_i.div(i), pd.Series), pd.Series)
-    check(assert_type(left_i.div(f), pd.Series), pd.Series)
-    check(assert_type(left_i.div(c), pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i.div(b), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.div(i), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.div(f), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.div(c), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Complex128DType,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left_i.div(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
         left_i.div(d)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
 
-    check(assert_type(left_i.rtruediv(b), pd.Series), pd.Series)
-    check(assert_type(left_i.rtruediv(i), pd.Series), pd.Series)
-    check(assert_type(left_i.rtruediv(f), pd.Series), pd.Series)
-    check(assert_type(left_i.rtruediv(c), pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i.rtruediv(b), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.rtruediv(i), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.rtruediv(f), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.rtruediv(c), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Complex128DType,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left_i.rtruediv(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    check(assert_type(left_i.rtruediv(d), pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i.rtruediv(d), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+    )
 
-    check(assert_type(left_i.rdiv(b), pd.Series), pd.Series)
-    check(assert_type(left_i.rdiv(i), pd.Series), pd.Series)
-    check(assert_type(left_i.rdiv(f), pd.Series), pd.Series)
-    check(assert_type(left_i.rdiv(c), pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i.rdiv(b), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.rdiv(i), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.rdiv(f), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.rdiv(c), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Complex128DType,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left_i.rdiv(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    check(assert_type(left_i.rdiv(d), pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i.rdiv(d), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+    )
 
 
 def test_truediv_numpy_array(left_i: pd.Series) -> None:
@@ -146,10 +282,18 @@ def test_truediv_numpy_array(left_i: pd.Series) -> None:
     )
     d = np.array([np.timedelta64(s + 1, "s") for s in range(3)], np.timedelta64)
 
-    check(assert_type(left_i / b, pd.Series), pd.Series)
-    check(assert_type(left_i / i, pd.Series), pd.Series)
-    check(assert_type(left_i / f, pd.Series), pd.Series)
-    check(assert_type(left_i / c, pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i / b, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i / i, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i / f, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i / c, "pd.Series[Any, DtypeObj]"), np.dtypes.Complex128DType
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         assert_type(left_i / s, Never)
         assert_type(left_i / d, Never)
@@ -159,66 +303,114 @@ def test_truediv_numpy_array(left_i: pd.Series) -> None:
     # `Series`.
     # microsoft/pyright#10924
     # https://github.com/pandas-dev/pandas-stubs/issues/1781
-    check(
+    check_series(
         # pyrefly: ignore[assert-type]
         assert_type(b / left_i, Any),  # pyright: ignore[reportAssertTypeFailure]
-        pd.Series,
+        np.dtypes.Float64DType,
     )
-    check(
+    check_series(
         # pyrefly: ignore[assert-type]
         assert_type(i / left_i, Any),  # pyright: ignore[reportAssertTypeFailure]
-        pd.Series,
+        np.dtypes.Float64DType,
     )
-    check(
+    check_series(
         # pyrefly: ignore[assert-type]
         assert_type(f / left_i, Any),  # pyright: ignore[reportAssertTypeFailure]
-        pd.Series,
+        np.dtypes.Float64DType,
     )
-    check(
+    check_series(
         # pyrefly: ignore[assert-type]
         assert_type(c / left_i, Any),  # pyright: ignore[reportAssertTypeFailure]
-        pd.Series,
+        np.dtypes.Complex128DType,
     )
     if TYPE_CHECKING_INVALID_USAGE:
         assert_type(s / left_i, Any)  # TODO: numpy/numpy#30173 numpy should reject this
         # pyrefly: ignore[assert-type]
         assert_type(d / left_i, Any)  # pyright: ignore[reportAssertTypeFailure]
 
-    check(assert_type(left_i.truediv(b), pd.Series), pd.Series)
-    check(assert_type(left_i.truediv(i), pd.Series), pd.Series)
-    check(assert_type(left_i.truediv(f), pd.Series), pd.Series)
-    check(assert_type(left_i.truediv(c), pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i.truediv(b), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.truediv(i), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.truediv(f), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.truediv(c), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Complex128DType,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left_i.truediv(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
 
     def _25() -> None:  # pyright: ignore[reportUnusedFunction]
         assert_type(left_i.truediv(d), Never)
 
-    check(assert_type(left_i.div(b), pd.Series), pd.Series)
-    check(assert_type(left_i.div(i), pd.Series), pd.Series)
-    check(assert_type(left_i.div(f), pd.Series), pd.Series)
-    check(assert_type(left_i.div(c), pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i.div(b), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.div(i), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.div(f), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.div(c), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Complex128DType,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left_i.div(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
 
     def _35() -> None:  # pyright: ignore[reportUnusedFunction]
         assert_type(left_i.div(d), Never)
 
-    check(assert_type(left_i.rtruediv(b), pd.Series), pd.Series)
-    check(assert_type(left_i.rtruediv(i), pd.Series), pd.Series)
-    check(assert_type(left_i.rtruediv(f), pd.Series), pd.Series)
-    check(assert_type(left_i.rtruediv(c), pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i.rtruediv(b), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.rtruediv(i), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.rtruediv(f), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.rtruediv(c), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Complex128DType,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left_i.rtruediv(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    check(assert_type(left_i.rtruediv(d), pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i.rtruediv(d), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+    )
 
-    check(assert_type(left_i.rdiv(b), pd.Series), pd.Series)
-    check(assert_type(left_i.rdiv(i), pd.Series), pd.Series)
-    check(assert_type(left_i.rdiv(f), pd.Series), pd.Series)
-    check(assert_type(left_i.rdiv(c), pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i.rdiv(b), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.rdiv(i), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.rdiv(f), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.rdiv(c), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Complex128DType,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left_i.rdiv(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    check(assert_type(left_i.rdiv(d), pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i.rdiv(d), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+    )
 
 
 def test_truediv_pd_index(left_i: pd.Series) -> None:
@@ -231,63 +423,147 @@ def test_truediv_pd_index(left_i: pd.Series) -> None:
     s = pd.Index([datetime(2025, 11, 1 + d) for d in range(3)])
     d = pd.Index([timedelta(seconds=s) for s in range(3)])
 
-    check(assert_type(left_i / a, pd.Series), pd.Series)
-    check(assert_type(left_i / b, pd.Series), pd.Series)
-    check(assert_type(left_i / i, pd.Series), pd.Series)
-    check(assert_type(left_i / f, pd.Series), pd.Series)
-    check(assert_type(left_i / c, pd.Series), pd.Series)
+    assert_type(
+        check_series_elements(left_i / a, np.dtypes.Float64DType),
+        "pd.Series[Any, DtypeObj]",
+    )
+    check_series(
+        assert_type(left_i / b, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i / i, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i / f, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i / c, "pd.Series[Any, DtypeObj]"), np.dtypes.Complex128DType
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         _05 = left_i / s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
         assert_type(left_i / d, Never)
 
-    check(assert_type(a / left_i, pd.Series), pd.Series)
-    check(assert_type(b / left_i, pd.Series), pd.Series)
-    check(assert_type(i / left_i, pd.Series), pd.Series)
-    check(assert_type(f / left_i, pd.Series), pd.Series)
-    check(assert_type(c / left_i, pd.Series), pd.Series)
+    assert_type(
+        check_series_elements(a / left_i, np.dtypes.Float64DType),
+        "pd.Series[Any, DtypeObj]",
+    )
+    check_series(
+        assert_type(b / left_i, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(i / left_i, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(f / left_i, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(c / left_i, "pd.Series[Any, DtypeObj]"), np.dtypes.Complex128DType
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         _15 = s / left_i  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-    check(assert_type(d / left_i, pd.Series), pd.Series)
+    check_series(
+        assert_type(d / left_i, "pd.Series[Any, DtypeObj]"), np.dtypes.TimeDelta64DType
+    )
 
-    check(assert_type(left_i.truediv(a), pd.Series), pd.Series)
-    check(assert_type(left_i.truediv(b), pd.Series), pd.Series)
-    check(assert_type(left_i.truediv(i), pd.Series), pd.Series)
-    check(assert_type(left_i.truediv(f), pd.Series), pd.Series)
-    check(assert_type(left_i.truediv(c), pd.Series), pd.Series)
+    assert_type(
+        check_series_elements(left_i.truediv(a), np.dtypes.Float64DType),
+        "pd.Series[Any, DtypeObj]",
+    )
+    check_series(
+        assert_type(left_i.truediv(b), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.truediv(i), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.truediv(f), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.truediv(c), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Complex128DType,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left_i.truediv(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
 
     def _26() -> None:  # pyright: ignore[reportUnusedFunction]
         assert_type(left_i.truediv(d), Never)
 
-    check(assert_type(left_i.div(a), pd.Series), pd.Series)
-    check(assert_type(left_i.div(b), pd.Series), pd.Series)
-    check(assert_type(left_i.div(i), pd.Series), pd.Series)
-    check(assert_type(left_i.div(f), pd.Series), pd.Series)
-    check(assert_type(left_i.div(c), pd.Series), pd.Series)
+    assert_type(
+        check_series_elements(left_i.div(a), np.dtypes.Float64DType),
+        "pd.Series[Any, DtypeObj]",
+    )
+    check_series(
+        assert_type(left_i.div(b), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.div(i), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.div(f), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.div(c), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Complex128DType,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left_i.div(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
 
     def _36() -> None:  # pyright: ignore[reportUnusedFunction]
         assert_type(left_i.div(d), Never)
 
-    check(assert_type(left_i.rtruediv(a), pd.Series), pd.Series)
-    check(assert_type(left_i.rtruediv(b), pd.Series), pd.Series)
-    check(assert_type(left_i.rtruediv(i), pd.Series), pd.Series)
-    check(assert_type(left_i.rtruediv(f), pd.Series), pd.Series)
-    check(assert_type(left_i.rtruediv(c), pd.Series), pd.Series)
+    assert_type(
+        check_series_elements(left_i.rtruediv(a), np.dtypes.Float64DType),
+        "pd.Series[Any, DtypeObj]",
+    )
+    check_series(
+        assert_type(left_i.rtruediv(b), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.rtruediv(i), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.rtruediv(f), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.rtruediv(c), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Complex128DType,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left_i.rtruediv(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    check(assert_type(left_i.rtruediv(d), pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i.rtruediv(d), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+    )
 
-    check(assert_type(left_i.rdiv(a), pd.Series), pd.Series)
-    check(assert_type(left_i.rdiv(b), pd.Series), pd.Series)
-    check(assert_type(left_i.rdiv(i), pd.Series), pd.Series)
-    check(assert_type(left_i.rdiv(f), pd.Series), pd.Series)
-    check(assert_type(left_i.rdiv(c), pd.Series), pd.Series)
+    assert_type(
+        check_series_elements(left_i.rdiv(a), np.dtypes.Float64DType),
+        "pd.Series[Any, DtypeObj]",
+    )
+    check_series(
+        assert_type(left_i.rdiv(b), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.rdiv(i), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.rdiv(f), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.rdiv(c), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Complex128DType,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left_i.rdiv(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    check(assert_type(left_i.rdiv(d), pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i.rdiv(d), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+    )
 
 
 def test_truediv_pd_series(left_i: pd.Series) -> None:
@@ -300,59 +576,148 @@ def test_truediv_pd_series(left_i: pd.Series) -> None:
     s = pd.Series([datetime(2025, 11, 1 + d) for d in range(3)])
     d = pd.Series([timedelta(seconds=s) for s in range(3)])
 
-    check(assert_type(left_i / a, pd.Series), pd.Series)
-    check(assert_type(left_i / b, pd.Series), pd.Series)
-    check(assert_type(left_i / i, pd.Series), pd.Series)
-    check(assert_type(left_i / f, pd.Series), pd.Series)
-    check(assert_type(left_i / c, pd.Series), pd.Series)
+    assert_type(
+        check_series_elements(left_i / a, np.dtypes.Float64DType),
+        "pd.Series[Any, DtypeObj]",
+    )
+    check_series(
+        assert_type(left_i / b, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i / i, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i / f, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i / c, "pd.Series[Any, DtypeObj]"), np.dtypes.Complex128DType
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         _04 = left_i / s  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
         # _05 = left_i / d  # This invalid one cannot be detected by static type checking
 
-    check(assert_type(a / left_i, pd.Series), pd.Series)
-    check(assert_type(b / left_i, pd.Series), pd.Series)
-    check(assert_type(i / left_i, pd.Series), pd.Series)
-    check(assert_type(f / left_i, pd.Series), pd.Series)
-    check(assert_type(c / left_i, pd.Series), pd.Series)
+    assert_type(
+        check_series_elements(a / left_i, np.dtypes.Float64DType),
+        "pd.Series[Any, DtypeObj]",
+    )
+    assert_type(
+        check_series_elements(b / left_i, np.dtypes.Float64DType),
+        "pd.Series[Any, DtypeObj]",
+    )
+    assert_type(
+        check_series_elements(i / left_i, np.dtypes.Float64DType),
+        "pd.Series[Any, DtypeObj]",
+    )
+    assert_type(
+        check_series_elements(f / left_i, np.dtypes.Float64DType),
+        "pd.Series[Any, DtypeObj]",
+    )
+    assert_type(
+        check_series_elements(c / left_i, np.dtypes.Complex128DType),
+        "pd.Series[Any, DtypeObj]",
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         _14 = s / left_i  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-    check(assert_type(d / left_i, pd.Series), pd.Series)
+    assert_type(
+        check_series_elements(d / left_i, np.dtypes.TimeDelta64DType),
+        "pd.Series[Any, DtypeObj]",
+    )
 
-    check(assert_type(left_i.truediv(a), pd.Series), pd.Series)
-    check(assert_type(left_i.truediv(b), pd.Series), pd.Series)
-    check(assert_type(left_i.truediv(i), pd.Series), pd.Series)
-    check(assert_type(left_i.truediv(f), pd.Series), pd.Series)
-    check(assert_type(left_i.truediv(c), pd.Series), pd.Series)
+    assert_type(
+        check_series_elements(left_i.truediv(a), np.dtypes.Float64DType),
+        "pd.Series[Any, DtypeObj]",
+    )
+    check_series(
+        assert_type(left_i.truediv(b), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.truediv(i), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.truediv(f), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.truediv(c), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Complex128DType,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left_i.truediv(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
         # left_i.truediv(d)  # This invalid one cannot be detected by static type checking
 
-    check(assert_type(left_i.div(a), pd.Series), pd.Series)
-    check(assert_type(left_i.div(b), pd.Series), pd.Series)
-    check(assert_type(left_i.div(i), pd.Series), pd.Series)
-    check(assert_type(left_i.div(f), pd.Series), pd.Series)
-    check(assert_type(left_i.div(c), pd.Series), pd.Series)
+    assert_type(
+        check_series_elements(left_i.div(a), np.dtypes.Float64DType),
+        "pd.Series[Any, DtypeObj]",
+    )
+    check_series(
+        assert_type(left_i.div(b), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.div(i), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.div(f), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.div(c), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Complex128DType,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left_i.div(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
         # left_i.div(d)  # This invalid one cannot be detected by static type checking
 
-    check(assert_type(left_i.rtruediv(a), pd.Series), pd.Series)
-    check(assert_type(left_i.rtruediv(b), pd.Series), pd.Series)
-    check(assert_type(left_i.rtruediv(i), pd.Series), pd.Series)
-    check(assert_type(left_i.rtruediv(f), pd.Series), pd.Series)
-    check(assert_type(left_i.rtruediv(c), pd.Series), pd.Series)
+    assert_type(
+        check_series_elements(left_i.rtruediv(a), np.dtypes.Float64DType),
+        "pd.Series[Any, DtypeObj]",
+    )
+    check_series(
+        assert_type(left_i.rtruediv(b), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.rtruediv(i), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.rtruediv(f), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(left_i.rtruediv(c), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Complex128DType,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left_i.rtruediv(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    check(assert_type(left_i.rtruediv(d), pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i.rtruediv(d), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+    )
 
-    check(assert_type(left_i.rdiv(a), pd.Series), pd.Series)
-    check(assert_type(left_i.rdiv(b), pd.Series), pd.Series)
-    check(assert_type(left_i.rdiv(i), pd.Series), pd.Series)
-    check(assert_type(left_i.rdiv(f), pd.Series), pd.Series)
-    check(assert_type(left_i.rdiv(c), pd.Series), pd.Series)
+    assert_type(
+        check_series_elements(left_i.rdiv(a), np.dtypes.Float64DType),
+        "pd.Series[Any, DtypeObj]",
+    )
+    check_series(
+        assert_type(left_i.rdiv(b), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.rdiv(i), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.rdiv(f), "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(left_i.rdiv(c), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Complex128DType,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         left_i.rdiv(s)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    check(assert_type(left_i.rdiv(d), pd.Series), pd.Series)
+    check_series(
+        assert_type(left_i.rdiv(d), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+    )
 
 
 def test_truediv_paths(tmp_path: Path) -> None:
@@ -362,14 +727,34 @@ def test_truediv_paths(tmp_path: Path) -> None:
     fpath = Path("a.png")
     folders, fpaths = pd.Series([tmp_path, tmp_path]), pd.Series([fpath, fpath])
 
-    check(assert_type(folders / fpath, pd.Series), pd.Series, Path)
-    check(assert_type(folders.truediv(fpath), pd.Series), pd.Series, Path)
-    check(assert_type(folders.div(fpath), pd.Series), pd.Series, Path)
+    check_series(
+        assert_type(folders / fpath, "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        Path,
+    )
+    check_series(
+        assert_type(folders.truediv(fpath), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        Path,
+    )
+    check_series(
+        assert_type(folders.div(fpath), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        Path,
+    )
 
     # mypy thinks it's `Path`, in contrast to Series.__rtruediv__(self, other: Path) -> Series: ...
-    check(assert_type(tmp_path / fpaths, pd.Series), pd.Series, Path)  # type: ignore[assert-type]
-    check(assert_type(fpaths.rtruediv(tmp_path), pd.Series), pd.Series, Path)
-    check(assert_type(fpaths.rdiv(tmp_path), pd.Series), pd.Series, Path)
+    check_series(assert_type(tmp_path / fpaths, "pd.Series[Any, DtypeObj]"), np.dtypes.ObjectDType, Path)  # type: ignore[assert-type]
+    check_series(
+        assert_type(fpaths.rtruediv(tmp_path), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        Path,
+    )
+    check_series(
+        assert_type(fpaths.rdiv(tmp_path), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        Path,
+    )
 
 
 def test_truediv_path(tmp_path: Path) -> None:
@@ -378,14 +763,38 @@ def test_truediv_path(tmp_path: Path) -> None:
     Also GH 682."""
     fnames = pd.Series(["a.png", "b.gz", "c.txt"])
 
-    check(assert_type(fnames / tmp_path, pd.Series), pd.Series, Path)
-    check(assert_type(tmp_path / fnames, pd.Series), pd.Series, Path)
+    check_series(
+        assert_type(fnames / tmp_path, "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        Path,
+    )
+    check_series(
+        assert_type(tmp_path / fnames, "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        Path,
+    )
 
-    check(assert_type(fnames.truediv(tmp_path), pd.Series), pd.Series, Path)
-    check(assert_type(fnames.div(tmp_path), pd.Series), pd.Series, Path)
+    check_series(
+        assert_type(fnames.truediv(tmp_path), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        Path,
+    )
+    check_series(
+        assert_type(fnames.div(tmp_path), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        Path,
+    )
 
-    check(assert_type(fnames.rtruediv(tmp_path), pd.Series), pd.Series, Path)
-    check(assert_type(fnames.rdiv(tmp_path), pd.Series), pd.Series, Path)
+    check_series(
+        assert_type(fnames.rtruediv(tmp_path), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        Path,
+    )
+    check_series(
+        assert_type(fnames.rdiv(tmp_path), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        Path,
+    )
 
 
 def test_truediv_str_py_str(left_i: pd.Series) -> None:

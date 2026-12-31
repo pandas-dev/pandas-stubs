@@ -63,6 +63,28 @@ The type `Series[Timestamp]` is the result of creating a series from `pd.to_date
 the type `Series[Timedelta]` is the result of subtracting two `Series[Timestamp]` as well as
 the result of `pd.to_timedelta()`.
 
+The optional second type parameter of `Series` records an explicit nullable
+integer, floating-point or boolean dtype. For example,
+`s = pd.Series([1, 2], dtype="Int64")` is typed as `Series[int, pd.Int64Dtype]`.
+It can still be passed to a function expecting `Series[int]`. The one-argument
+annotation leaves the dtype unspecified.
+
+Both `Series` and `astype` (with the default `errors="raise"`) recognize
+nullable dtype names and instances. For the example above, `s.diff()` and `s + 1`
+keep the nullable integer dtype, while `s / 2` has dtype `pd.Float64Dtype`.
+For `plain = pd.Series([1, 2])`, both `plain + s` and `s + plain` have type
+`Series[int, pd.Int64Dtype]`. If the integer width is unknown, the result
+dtype stays unspecified.
+
+Use `check_series` to check the Series dtype separately from the scalar type.
+Both a NumPy int64 Series and a nullable Int64 Series can yield `np.int64`
+scalars. Include both parameters in `assert_type`, using `DtypeObj` when the
+stubs leave the dtype unspecified.
+
+```python
+check_series(assert_type(plain + s, "pd.Series[int, pd.Int64Dtype]"), pd.Int64Dtype, np.int64)
+```
+
 ### Progressive arithmetic typing for generic Series
 
 Consider the following Series from a DataFrame:

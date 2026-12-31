@@ -5,10 +5,12 @@ from typing import (
 
 import numpy as np
 import pandas as pd
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    check_series,
     pytest_warns_complex_pandas4,
 )
 
@@ -63,7 +65,11 @@ def test_agg_float() -> None:
 
 def test_agg_complex() -> None:
     series = pd.Series([3j, 3 + 4j, 2j])
-    check(assert_type(series, "pd.Series[complex]"), pd.Series, np.complex128)
+    check_series(
+        assert_type(series, "pd.Series[complex, DtypeObj]"),
+        np.dtypes.Complex128DType,
+        np.complex128,
+    )
 
     check(assert_type(series.mean(), complex), np.complex128)
     with pytest_warns_complex_pandas4():
@@ -85,7 +91,11 @@ def test_agg_str() -> None:
 
 def test_agg_ts() -> None:
     series = pd.Series(pd.to_datetime(["2025-09-18", "2025-09-18", "2025-09-18"]))
-    check(assert_type(series, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp)
+    check_series(
+        assert_type(series, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
 
     check(assert_type(series.mean(), pd.Timestamp), pd.Timestamp)
     check(assert_type(series.median(), pd.Timestamp), pd.Timestamp)
@@ -99,7 +109,11 @@ def test_agg_ts() -> None:
 
 def test_agg_td() -> None:
     series = pd.Series(pd.to_timedelta(["1 days", "2 days", "3 days"]))
-    check(assert_type(series, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
+    check_series(
+        assert_type(series, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
 
     check(assert_type(series.mean(), pd.Timedelta), pd.Timedelta)
     check(assert_type(series.median(), pd.Timedelta), pd.Timedelta)

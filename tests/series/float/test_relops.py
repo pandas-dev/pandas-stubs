@@ -4,11 +4,12 @@ from typing import assert_type
 
 import numpy as np
 import pandas as pd
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 import pytest
 
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
-    check,
+    check_series,
 )
 from tests._typing import (
     np_ndarray_dt,
@@ -21,7 +22,11 @@ from tests._typing import (
 def left() -> pd.Series[float]:
     """Left operand"""
     lo = pd.Series([1.0, 2.0, 3.0])
-    return check(assert_type(lo, "pd.Series[float]"), pd.Series, np.floating)
+    return check_series(
+        assert_type(lo, "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        np.floating,
+    )
 
 
 def test_relops_py_scalar(left: pd.Series[float]) -> None:
@@ -29,20 +34,68 @@ def test_relops_py_scalar(left: pd.Series[float]) -> None:
     # GH 175
     f = 3.14
 
-    check(assert_type(left < f, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left <= f, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left > f, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left >= f, "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(left < f, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left <= f, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left > f, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left >= f, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
-    check(assert_type(left.lt(f), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.le(f), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.gt(f), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.ge(f), "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(left.lt(f), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.le(f), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.gt(f), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.ge(f), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
-    check(assert_type(f < left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(f <= left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(f > left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(f >= left, "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(f < left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(f <= left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(f > left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(f >= left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
 
 def test_relops_mixed_numeric(left: pd.Series[float]) -> None:
@@ -50,20 +103,68 @@ def test_relops_mixed_numeric(left: pd.Series[float]) -> None:
     # GH 1903
     i = 10
 
-    check(assert_type(left < i, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left <= i, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left > i, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left >= i, "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(left < i, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left <= i, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left > i, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left >= i, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
-    check(assert_type(i < left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(i <= left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(i > left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(i >= left, "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(i < left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(i <= left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(i > left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(i >= left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
-    check(assert_type(left.lt(i), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.le(i), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.gt(i), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.ge(i), "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(left.lt(i), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.le(i), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.gt(i), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.ge(i), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
 
 def test_relops_invalid_py_scalar(left: pd.Series[float]) -> None:
@@ -122,20 +223,68 @@ def test_relops_invalid_numpy_array(left: pd.Series[float]) -> None:
 def test_relops_pd_index(left: pd.Series[float]) -> None:
     index = pd.Index(left)
 
-    check(assert_type(left < index, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left <= index, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left > index, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left >= index, "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(left < index, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left <= index, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left > index, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left >= index, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
-    check(assert_type(index < left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(index <= left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(index > left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(index >= left, "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(index < left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(index <= left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(index > left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(index >= left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
-    check(assert_type(left.lt(index), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.le(index), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.gt(index), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.ge(index), "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(left.lt(index), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.le(index), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.gt(index), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.ge(index), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
 
 def test_relops_invalid_pd_index(left: pd.Series[float]) -> None:
@@ -161,200 +310,508 @@ def test_relops_invalid_pd_index(left: pd.Series[float]) -> None:
 def test_relops_pd_series(left: pd.Series[float]) -> None:
     other = left.copy()
 
-    check(assert_type(left < other, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left <= other, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left > other, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left >= other, "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(left < other, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left <= other, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left > other, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left >= other, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
-    check(assert_type(left.lt(other), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.le(other), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.gt(other), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.ge(other), "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(left.lt(other), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.le(other), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.gt(other), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.ge(other), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
 
 def test_relops_py_scalar_bool(left: pd.Series[float]) -> None:
     other = True
-    check(assert_type(left < other, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(other < left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.lt(other), "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(left < other, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(other < left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.lt(other), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
 
 def test_relops_numpy_scalar_bool(left: pd.Series[float]) -> None:
     other = np.bool_(True)
-    check(assert_type(left < other, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(
-        assert_type(other < left, "pd.Series[bool]"),  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
-        pd.Series,
+    check_series(
+        assert_type(left < other, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
         np.bool_,
     )
-    check(assert_type(left.lt(other), "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(other < left, "pd.Series[bool, DtypeObj]"),  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.lt(other), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
 
 def test_relops_numpy_scalar_int64(left: pd.Series[float]) -> None:
     other = np.int64(2)
-    check(assert_type(left < other, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(
-        assert_type(other < left, "pd.Series[bool]"),  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
-        pd.Series,
+    check_series(
+        assert_type(left < other, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
         np.bool_,
     )
-    check(assert_type(left.lt(other), "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(other < left, "pd.Series[bool, DtypeObj]"),  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.lt(other), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
 
 def test_relops_numpy_scalar_float32(left: pd.Series[float]) -> None:
     other = np.float32(2)
-    check(assert_type(left < other, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left <= other, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left > other, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left >= other, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(
-        assert_type(other < left, "pd.Series[bool]"),  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
-        pd.Series,
+    check_series(
+        assert_type(left < other, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
         np.bool_,
     )
-    check(
-        assert_type(other <= left, "pd.Series[bool]"),  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
-        pd.Series,
+    check_series(
+        assert_type(left <= other, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
         np.bool_,
     )
-    check(
-        assert_type(other > left, "pd.Series[bool]"),  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
-        pd.Series,
+    check_series(
+        assert_type(left > other, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
         np.bool_,
     )
-    check(
-        assert_type(other >= left, "pd.Series[bool]"),  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
-        pd.Series,
+    check_series(
+        assert_type(left >= other, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
         np.bool_,
     )
-    check(assert_type(left.lt(other), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.le(other), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.gt(other), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.ge(other), "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(other < left, "pd.Series[bool, DtypeObj]"),  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(other <= left, "pd.Series[bool, DtypeObj]"),  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(other > left, "pd.Series[bool, DtypeObj]"),  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(other >= left, "pd.Series[bool, DtypeObj]"),  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.lt(other), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.le(other), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.gt(other), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.ge(other), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
 
 def test_relops_py_sequence_float(left: pd.Series[float]) -> None:
     values = [2.0, 2.0, 2.0]
-    check(assert_type(left < values, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left <= values, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left > values, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left >= values, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(values < left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(values <= left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(values > left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(values >= left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.lt(values), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.le(values), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.gt(values), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.ge(values), "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(left < values, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left <= values, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left > values, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left >= values, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(values < left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(values <= left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(values > left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(values >= left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.lt(values), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.le(values), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.gt(values), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.ge(values), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
 
 def test_relops_py_sequence_int(left: pd.Series[float]) -> None:
     values = [2, 2, 2]
-    check(assert_type(left < values, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(values < left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.lt(values), "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(left < values, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(values < left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.lt(values), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
 
 def test_relops_py_sequence_bool(left: pd.Series[float]) -> None:
     values = [True, False, True]
-    check(assert_type(left < values, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(values < left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.lt(values), "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(left < values, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(values < left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.lt(values), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
 
 def test_relops_numpy_array_float32(left: pd.Series[float]) -> None:
     array = np.array([2.0, 2.0, 2.0], np.float32)
-    check(assert_type(left < array, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left <= array, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left > array, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left >= array, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(
-        assert_type(array < left, "pd.Series[bool]"),  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
-        pd.Series,
+    check_series(
+        assert_type(left < array, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
         np.bool_,
     )
-    check(
-        assert_type(array <= left, "pd.Series[bool]"),  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
-        pd.Series,
+    check_series(
+        assert_type(left <= array, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
         np.bool_,
     )
-    check(
-        assert_type(array > left, "pd.Series[bool]"),  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
-        pd.Series,
+    check_series(
+        assert_type(left > array, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
         np.bool_,
     )
-    check(
-        assert_type(array >= left, "pd.Series[bool]"),  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
-        pd.Series,
+    check_series(
+        assert_type(left >= array, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
         np.bool_,
     )
-    check(assert_type(left.lt(array), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.le(array), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.gt(array), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.ge(array), "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(array < left, "pd.Series[bool, DtypeObj]"),  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(array <= left, "pd.Series[bool, DtypeObj]"),  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(array > left, "pd.Series[bool, DtypeObj]"),  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(array >= left, "pd.Series[bool, DtypeObj]"),  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.lt(array), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.le(array), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.gt(array), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.ge(array), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
 
 def test_relops_numpy_array_int64(left: pd.Series[float]) -> None:
     array = np.array([2, 2, 2], np.int64)
-    check(assert_type(left < array, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(
-        assert_type(array < left, "pd.Series[bool]"),  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
-        pd.Series,
+    check_series(
+        assert_type(left < array, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
         np.bool_,
     )
-    check(assert_type(left.lt(array), "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(array < left, "pd.Series[bool, DtypeObj]"),  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.lt(array), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
 
 def test_relops_numpy_array_bool(left: pd.Series[float]) -> None:
     array = np.array([True, False, True], np.bool_)
-    check(assert_type(left < array, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(
-        assert_type(array < left, "pd.Series[bool]"),  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
-        pd.Series,
+    check_series(
+        assert_type(left < array, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
         np.bool_,
     )
-    check(assert_type(left.lt(array), "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(array < left, "pd.Series[bool, DtypeObj]"),  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.lt(array), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
 
 def test_relops_pd_index_int(left: pd.Series[float]) -> None:
     index = pd.Index([2, 2, 2])
-    check(assert_type(left < index, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(index < left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.lt(index), "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(left < index, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(index < left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.lt(index), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
 
 def test_relops_pd_index_bool(left: pd.Series[float]) -> None:
     index = pd.Index([True, False, True])
-    check(assert_type(left < index, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(index < left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.lt(index), "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(left < index, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(index < left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.lt(index), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
 
 def test_relops_range_index(left: pd.Series[float]) -> None:
     index = pd.RangeIndex(3)
-    check(assert_type(left < index, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(index < left, "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(left < index, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(index < left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
 
 def test_relops_pd_series_bool(left: pd.Series[float]) -> None:
     other = pd.Series([True, False, True])
-    check(assert_type(left < other, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left <= other, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left > other, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left >= other, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(other < left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(other <= left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(other > left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(other >= left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.lt(other), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.le(other), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.gt(other), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.ge(other), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(other.lt(left), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(other.le(left), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(other.gt(left), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(other.ge(left), "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(left < other, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left <= other, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left > other, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left >= other, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(other < left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(other <= left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(other > left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(other >= left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.lt(other), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.le(other), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.gt(other), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.ge(other), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(other.lt(left), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(other.le(left), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(other.gt(left), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(other.ge(left), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
 
 def test_relops_invalid_py_scalar_str(left: pd.Series[float]) -> None:

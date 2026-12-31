@@ -4,11 +4,13 @@ from typing import assert_type
 
 import numpy as np
 import pandas as pd
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 from pandas.core.arrays.interval import IntervalArray
 
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    check_series,
 )
 from tests._typing import np_1darray_bool
 
@@ -133,5 +135,9 @@ def test_interval_array_contains() -> None:
     obj = pd.Interval(1, 4)
     ser = pd.Series(obj, index=df.index)
     arr = check(assert_type(ser.array, IntervalArray), IntervalArray)
-    check(assert_type(arr.contains(df["A"]), "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(arr.contains(df["A"]), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
     check(assert_type(arr.contains(3), np_1darray_bool), np_1darray_bool)

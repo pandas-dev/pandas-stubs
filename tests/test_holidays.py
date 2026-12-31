@@ -15,8 +15,12 @@ from dateutil.relativedelta import (
 )
 import numpy as np
 import pandas as pd
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 
-from tests import check
+from tests import (
+    check,
+    check_series,
+)
 
 from pandas.tseries.holiday import (
     AbstractHolidayCalendar,
@@ -61,12 +65,12 @@ def test_custom_calendar() -> None:
         pd.Timestamp,
     )
 
-    check(
+    check_series(
         assert_type(
             cal.holidays(date(2024, 1, 1), date(2024, 12, 31), return_name=True),
-            "pd.Series[str]",
+            "pd.Series[str, DtypeObj]",
         ),
-        pd.Series,
+        pd.StringDtype,
         str,
     )
 
@@ -87,14 +91,14 @@ def test_custom_calendar() -> None:
         pd.Timestamp,
     )
 
-    check(
+    check_series(
         assert_type(
             cal.holidays(
                 datetime(2024, 1, 1), datetime(2024, 12, 31), return_name=True
             ),
-            "pd.Series[str]",
+            "pd.Series[str, DtypeObj]",
         ),
-        pd.Series,
+        pd.StringDtype,
         str,
     )
 
@@ -116,14 +120,14 @@ def test_custom_calendar() -> None:
         pd.Timestamp,
     )
 
-    check(
+    check_series(
         assert_type(
             cal.holidays(
                 pd.Timestamp("2024-01-01"), pd.Timestamp("2024-12-31"), return_name=True
             ),
-            "pd.Series[str]",
+            "pd.Series[str, DtypeObj]",
         ),
-        pd.Series,
+        pd.StringDtype,
         str,
     )
 
@@ -147,16 +151,16 @@ def test_custom_calendar() -> None:
         pd.Timestamp,
     )
 
-    check(
+    check_series(
         assert_type(
             cal.holidays(
                 np.datetime64("2024-01-01"),
                 np.datetime64("2024-12-31"),
                 return_name=True,
             ),
-            "pd.Series[str]",
+            "pd.Series[str, DtypeObj]",
         ),
-        pd.Series,
+        pd.StringDtype,
         str,
     )
 
@@ -172,11 +176,12 @@ def test_custom_calendar() -> None:
         pd.Timestamp,
     )
 
-    check(
+    check_series(
         assert_type(
-            cal.holidays("2024-01-01", "2024-12-31", return_name=True), "pd.Series[str]"
+            cal.holidays("2024-01-01", "2024-12-31", return_name=True),
+            "pd.Series[str, DtypeObj]",
         ),
-        pd.Series,
+        pd.StringDtype,
         str,
     )
 
@@ -194,12 +199,12 @@ def test_custom_calendar() -> None:
         pd.Timestamp,
     )
 
-    check(
+    check_series(
         assert_type(
             cal.holidays(date(2024, 1, 1), "2024-12-31", return_name=True),
-            "pd.Series[str]",
+            "pd.Series[str, DtypeObj]",
         ),
-        pd.Series,
+        pd.StringDtype,
         str,
     )
     check(
@@ -210,20 +215,20 @@ def test_custom_calendar() -> None:
         pd.DatetimeIndex,
         pd.Timestamp,
     )
-    check(
+    check_series(
         assert_type(
             cal.holidays(pd.Timestamp("2024-01-01"), "2024-12-31", return_name=True),
-            "pd.Series[str]",
+            "pd.Series[str, DtypeObj]",
         ),
-        pd.Series,
+        pd.StringDtype,
         str,
     )
-    check(
+    check_series(
         assert_type(
             cal.holidays(pd.Timestamp("2024-01-01"), datetime(2025, 1, 1, 1), True),
-            "pd.Series[str]",
+            "pd.Series[str, DtypeObj]",
         ),
-        pd.Series,
+        pd.StringDtype,
         str,
     )
 

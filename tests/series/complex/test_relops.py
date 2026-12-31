@@ -4,11 +4,12 @@ from typing import assert_type
 
 import numpy as np
 import pandas as pd
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 import pytest
 
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
-    check,
+    check_series,
 )
 
 
@@ -16,15 +17,35 @@ from tests import (
 def left() -> pd.Series[complex]:
     """Left operand"""
     lo = pd.Series([1j, 2j, 4j])
-    return check(assert_type(lo, "pd.Series[complex]"), pd.Series, np.complexfloating)
+    return check_series(
+        assert_type(lo, "pd.Series[complex, DtypeObj]"),
+        np.dtypes.Complex128DType,
+        np.complexfloating,
+    )
 
 
 def test_relops_equality(left: pd.Series[complex]) -> None:
     """Test valid equality comparisons for pd.Series[complex]"""
-    check(assert_type(left == 1j, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left != 1j, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.eq(left), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.ne(1.0), "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(left == 1j, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left != 1j, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.eq(left), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.ne(1.0), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
 
 def test_relops_invalid_py_scalar(left: pd.Series[complex]) -> None:

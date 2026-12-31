@@ -31,6 +31,7 @@ from typing import (
     Literal,
     Never,
     NoReturn,
+    Protocol,
     Self,
     TypeAlias,
     final,
@@ -89,13 +90,20 @@ from pandas._stubs_only import (
     T_contra,
 )
 from pandas.core.api import (
+    Float32Dtype,
+    Float64Dtype,
     Int8Dtype as Int8Dtype,
     Int16Dtype as Int16Dtype,
     Int32Dtype as Int32Dtype,
     Int64Dtype as Int64Dtype,
+    UInt8Dtype,
+    UInt16Dtype,
+    UInt32Dtype,
+    UInt64Dtype,
 )
 from pandas.core.arrays.arrow.accessors import ListDescriptor
 from pandas.core.arrays.base import ExtensionArray
+from pandas.core.arrays.boolean import BooleanDtype
 from pandas.core.arrays.categorical import (
     Categorical,
     CategoricalAccessor,
@@ -135,7 +143,10 @@ from pandas.core.window.rolling import (
     Rolling,
     Window,
 )
-from typing_extensions import override
+from typing_extensions import (
+    TypeVar,
+    override,
+)
 import xarray as xr
 
 from pandas._libs.interval import Interval
@@ -222,6 +233,7 @@ from pandas._typing import (
     ObjectDtypeArg,
     PandasAstypeTimedeltaDtypeArg,
     PandasAstypeTimestampDtypeArg,
+    PandasBooleanDtypeArg,
     PeriodFrequency,
     QuantileFloatInterpolation,
     QuantileInterpolation,
@@ -278,6 +290,7 @@ from pandas._typing import (
 
 from pandas.core.dtypes.base import ExtensionDtype
 from pandas.core.dtypes.dtypes import (
+    BaseMaskedDtype,
     CategoricalDtype,
     CategoricalValueT,
     CategoricalValueT1,
@@ -375,7 +388,37 @@ _ReplaceValueStr: TypeAlias = (
     | None
 )
 
-class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
+# NumPy int64 plus a nullable integer fits in Int64 unless the latter is UInt64.
+_NullableInt64Addend: TypeAlias = (
+    Int8Dtype
+    | Int16Dtype
+    | Int32Dtype
+    | Int64Dtype
+    | UInt8Dtype
+    | UInt16Dtype
+    | UInt32Dtype
+)
+_Int64Storage: TypeAlias = np.dtype[np.int64] | Int64Dtype
+_NullableSeriesData: TypeAlias = (
+    ScalarOrNA
+    | Sequence[ScalarOrNA]
+    | AnyArrayLike
+    | Mapping[Any, ScalarOrNA]
+    | KeysView[ScalarOrNA]
+    | ValuesView[ScalarOrNA]
+)
+_DtypeT = TypeVar("_DtypeT", bound=DtypeObj, default=DtypeObj, covariant=True)
+_MaskedDtypeT = TypeVar("_MaskedDtypeT", bound=BaseMaskedDtype, covariant=True)
+
+@type_check_only
+class _HasMaskedDtype(Protocol[_MaskedDtypeT]):
+    @property
+    def dtype(self) -> _MaskedDtypeT: ...
+    # Keep a concrete bound here so mypy excludes ordinary Series from diff().
+    @property
+    def dtypes(self) -> BaseMaskedDtype: ...
+
+class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame, Generic[S1, _DtypeT]):
     # Define __index__ because mypy thinks Series follows protocol `SupportsIndex` https://github.com/pandas-dev/pandas-stubs/pull/1332#discussion_r2285648790
     __index__: ClassVar[None]
     # Same as above to prevent primitive conversions of Series
@@ -391,7 +434,216 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     __hash__: ClassVar[None]  # pyright: ignore[reportIncompatibleMethodOverride]
 
     @overload
-    def __new__(  # type: ignore[overload-overlap] # pyright: ignore[reportOverlappingOverload]
+    def __new__(
+        cls,
+        data: _NullableSeriesData = None,
+        index: AxesData | None = None,
+        *,
+        dtype: PandasBooleanDtypeArg,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> Series[bool, BooleanDtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: _NullableSeriesData = None,
+        index: AxesData | None = None,
+        *,
+        dtype: Literal["Int8"] | Int8Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> Series[int, Int8Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: _NullableSeriesData = None,
+        index: AxesData | None = None,
+        *,
+        dtype: Literal["Int16"] | Int16Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> Series[int, Int16Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: _NullableSeriesData = None,
+        index: AxesData | None = None,
+        *,
+        dtype: Literal["Int32"] | Int32Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> Series[int, Int32Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: _NullableSeriesData = None,
+        index: AxesData | None = None,
+        *,
+        dtype: Literal["Int64"] | Int64Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> Series[int, Int64Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: _NullableSeriesData = None,
+        index: AxesData | None = None,
+        *,
+        dtype: Literal["UInt8"] | UInt8Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> Series[int, UInt8Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: _NullableSeriesData = None,
+        index: AxesData | None = None,
+        *,
+        dtype: Literal["UInt16"] | UInt16Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> Series[int, UInt16Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: _NullableSeriesData = None,
+        index: AxesData | None = None,
+        *,
+        dtype: Literal["UInt32"] | UInt32Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> Series[int, UInt32Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: _NullableSeriesData = None,
+        index: AxesData | None = None,
+        *,
+        dtype: Literal["UInt64"] | UInt64Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> Series[int, UInt64Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: _NullableSeriesData = None,
+        index: AxesData | None = None,
+        *,
+        dtype: Literal["Float32"] | Float32Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> Series[float, Float32Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: _NullableSeriesData = None,
+        index: AxesData | None = None,
+        *,
+        dtype: Literal["Float64"] | Float64Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> Series[float, Float64Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: _NullableSeriesData,
+        index: AxesData | None,
+        dtype: PandasBooleanDtypeArg,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> Series[bool, BooleanDtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: _NullableSeriesData,
+        index: AxesData | None,
+        dtype: Literal["Int8"] | Int8Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> Series[int, Int8Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: _NullableSeriesData,
+        index: AxesData | None,
+        dtype: Literal["Int16"] | Int16Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> Series[int, Int16Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: _NullableSeriesData,
+        index: AxesData | None,
+        dtype: Literal["Int32"] | Int32Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> Series[int, Int32Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: _NullableSeriesData,
+        index: AxesData | None,
+        dtype: Literal["Int64"] | Int64Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> Series[int, Int64Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: _NullableSeriesData,
+        index: AxesData | None,
+        dtype: Literal["UInt8"] | UInt8Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> Series[int, UInt8Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: _NullableSeriesData,
+        index: AxesData | None,
+        dtype: Literal["UInt16"] | UInt16Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> Series[int, UInt16Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: _NullableSeriesData,
+        index: AxesData | None,
+        dtype: Literal["UInt32"] | UInt32Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> Series[int, UInt32Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: _NullableSeriesData,
+        index: AxesData | None,
+        dtype: Literal["UInt64"] | UInt64Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> Series[int, UInt64Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: _NullableSeriesData,
+        index: AxesData | None,
+        dtype: Literal["Float32"] | Float32Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> Series[float, Float32Dtype]: ...
+    @overload
+    def __new__(
+        cls,
+        data: _NullableSeriesData,
+        index: AxesData | None,
+        dtype: Literal["Float64"] | Float64Dtype,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> Series[float, Float64Dtype]: ...
+    @overload
+    def __new__(
         cls,
         data: _str,
         index: AxesData | None = None,
@@ -410,8 +662,9 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         name: Hashable = None,
         copy: bool | None = None,
     ) -> Series[_str]: ...
+    # An empty sequence gives no evidence for any concrete numeric dtype.
     @overload
-    def __new__(
+    def __new__(  # type: ignore[overload-overlap] # pyright: ignore[reportOverlappingOverload]
         cls,
         data: Sequence[Never],
         index: AxesData | None = None,
@@ -478,11 +731,11 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         copy: bool | None = None,
     ) -> Series[CategoricalDtype[CategoricalValueT1]]: ...
     @overload
-    def __new__(  # type: ignore[overload-overlap]
+    def __new__(
         cls,
         data: Sequence[_str],
         index: AxesData | None = None,
-        dtype: Dtype | None = None,
+        dtype: StrDtypeArg | None = None,
         name: Hashable = None,
         copy: bool | None = None,
     ) -> Series[_str]: ...
@@ -578,6 +831,15 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         name: Hashable = None,
         copy: bool | None = None,
     ) -> Series[bool]: ...
+    @overload
+    def __new__(
+        cls,
+        data: Sequence[Just[int]],
+        index: AxesData | None = None,
+        dtype: None = None,
+        name: Hashable = None,
+        copy: bool | None = None,
+    ) -> Series[int, np.dtype[np.int64]]: ...
     @overload
     def __new__(
         cls,
@@ -684,9 +946,9 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         copy: bool | None = None,
     ) -> Series: ...
     @property
-    def dtype(self) -> DtypeObj: ...
+    def dtype(self) -> _DtypeT: ...
     @property
-    def dtypes(self) -> DtypeObj: ...
+    def dtypes(self) -> _DtypeT: ...
     @property
     def name(self) -> Hashable | None: ...
     @name.setter
@@ -1066,7 +1328,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         keep: DropKeep = ...,
         inplace: Literal[False] = False,
         ignore_index: _bool = ...,
-    ) -> Series[S1]: ...
+    ) -> Self: ...
     def duplicated(self, keep: DropKeep = "first") -> Series[_bool]: ...
     def idxmax(
         self,
@@ -1140,6 +1402,10 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def cov(
         self, other: Series[S1], min_periods: int | None = None, ddof: int = 1
     ) -> float: ...
+    @overload
+    def diff(
+        self: _HasMaskedDtype[_MaskedDtypeT], periods: int = ...
+    ) -> Series[S1, _MaskedDtypeT]: ...
     @overload
     def diff(self: Series[_bool], periods: int = ...) -> Series: ...
     @overload
@@ -1498,7 +1764,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def replace(
         self,
-        to_replace: S1 | Mapping[S1, S1] | CovariantList[S1] | Self | None = None,
+        to_replace: S1 | Mapping[S1, S1] | CovariantList[S1] | Series[S1] | None = None,
         value: S1 | Mapping[S1, S1] | CovariantList[S1] | None = ...,
         *,
         regex: Literal[False] = False,
@@ -1714,7 +1980,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def squeeze(self, axis: None = None) -> Series[S1] | Scalar: ...
     @final
     @override
-    def __abs__(self) -> Series[S1]: ...
+    def __abs__(self) -> Self: ...
     @final
     def add_prefix(self, prefix: _str, axis: AxisIndex | None = None) -> Series[S1]: ...
     @final
@@ -1756,6 +2022,72 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         axis: AxisIndex | None = None,
         ignore_index: _bool = False,
     ) -> Series[S1]: ...
+    @overload
+    def astype(
+        self,
+        dtype: PandasBooleanDtypeArg,
+        errors: Literal["raise"] = ...,
+    ) -> Series[bool, BooleanDtype]: ...
+    @overload
+    def astype(
+        self,
+        dtype: Literal["Int8"] | Int8Dtype,
+        errors: Literal["raise"] = ...,
+    ) -> Series[int, Int8Dtype]: ...
+    @overload
+    def astype(
+        self,
+        dtype: Literal["Int16"] | Int16Dtype,
+        errors: Literal["raise"] = ...,
+    ) -> Series[int, Int16Dtype]: ...
+    @overload
+    def astype(
+        self,
+        dtype: Literal["Int32"] | Int32Dtype,
+        errors: Literal["raise"] = ...,
+    ) -> Series[int, Int32Dtype]: ...
+    @overload
+    def astype(
+        self,
+        dtype: Literal["Int64"] | Int64Dtype,
+        errors: Literal["raise"] = ...,
+    ) -> Series[int, Int64Dtype]: ...
+    @overload
+    def astype(
+        self,
+        dtype: Literal["UInt8"] | UInt8Dtype,
+        errors: Literal["raise"] = ...,
+    ) -> Series[int, UInt8Dtype]: ...
+    @overload
+    def astype(
+        self,
+        dtype: Literal["UInt16"] | UInt16Dtype,
+        errors: Literal["raise"] = ...,
+    ) -> Series[int, UInt16Dtype]: ...
+    @overload
+    def astype(
+        self,
+        dtype: Literal["UInt32"] | UInt32Dtype,
+        errors: Literal["raise"] = ...,
+    ) -> Series[int, UInt32Dtype]: ...
+    @overload
+    def astype(
+        self,
+        dtype: Literal["UInt64"] | UInt64Dtype,
+        errors: Literal["raise"] = ...,
+    ) -> Series[int, UInt64Dtype]: ...
+    @overload
+    def astype(
+        self,
+        dtype: Literal["Float32"] | Float32Dtype,
+        errors: Literal["raise"] = ...,
+    ) -> Series[float, Float32Dtype]: ...
+    @overload
+    def astype(
+        self,
+        dtype: Literal["Float64"] | Float64Dtype,
+        errors: Literal["raise"] = ...,
+    ) -> Series[float, Float64Dtype]: ...
     @overload
     def astype(
         self,
@@ -1926,7 +2258,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
             | Callable[[Series[S1]], Series[bool]]
             | Callable[[S1], bool]
         ),
-        other: S1 | Self | Callable[..., S1 | Self] | None = ...,
+        other: S1 | Series[S1] | Callable[..., S1 | Series[S1]] | None = ...,
         *,
         inplace: Literal[True],
         axis: AxisIndex | None = 0,
@@ -1942,7 +2274,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
             | Callable[[Series[S1]], Series[bool]]
             | Callable[[S1], bool]
         ),
-        other: S1 | Self | Callable[..., S1 | Self] | None = ...,
+        other: S1 | Series[S1] | Callable[..., S1 | Series[S1]] | None = ...,
         *,
         inplace: Literal[False] = False,
         axis: AxisIndex | None = 0,
@@ -1990,7 +2322,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
             | Callable[[Series[S1]], Series[bool]]
             | Callable[[S1], bool]
         ),
-        other: S1 | Series[S1] | Callable[..., S1 | Self] | NAType | None = ...,
+        other: S1 | Series[S1] | Callable[..., S1 | Series[S1]] | NAType | None = ...,
         *,
         inplace: Literal[False] = False,
         axis: AxisIndex | None = 0,
@@ -2048,7 +2380,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         nonexistent: _str = "raise",
     ) -> Series[S1]: ...
     @final
-    def abs(self) -> Series[S1]: ...
+    def abs(self) -> Self: ...
     @final
     def describe(
         self,
@@ -2100,7 +2432,29 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __add__(self: Series[Never], other: complex | ListLike, /) -> Series: ...
     @overload
+    def __add__(
+        self: Series[int, _NullableInt64Addend], other: Series[int, _Int64Storage], /
+    ) -> Series[int, Int64Dtype]: ...
+    @overload
+    def __add__(
+        self: Series[int, _Int64Storage], other: Series[int, _NullableInt64Addend], /
+    ) -> Series[int, Int64Dtype]: ...
+    @overload
     def __add__(self, other: Index[Never] | Series[Never], /) -> Series: ...
+    @overload
+    def __add__(
+        self: Series[bool, BooleanDtype], other: bool, /
+    ) -> Series[bool, BooleanDtype]: ...
+    @overload
+    def __add__(self: Series[int, _DtypeT], other: int, /) -> Series[int, _DtypeT]: ...
+    @overload
+    def __add__(
+        self: Series[float, _DtypeT], other: float, /
+    ) -> Series[float, _DtypeT]: ...
+    @overload
+    def __add__(
+        self: Series[int, BaseMaskedDtype], other: Just[float], /
+    ) -> Series[float, Float64Dtype]: ...
     @overload
     def __add__(self: Series[Timestamp], other: np_ndarray_dt, /) -> Never: ...
     @overload
@@ -2215,6 +2569,22 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> Series: ...
     @overload
     def add(
+        self: Series[int, _NullableInt64Addend],
+        other: Series[int, _Int64Storage],
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[int, Int64Dtype]: ...
+    @overload
+    def add(
+        self: Series[int, _Int64Storage],
+        other: Series[int, _NullableInt64Addend],
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[int, Int64Dtype]: ...
+    @overload
+    def add(
         self,
         other: Index[Never] | Series[Never],
         level: Level | None = None,
@@ -2267,6 +2637,38 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         fill_value: float | None = None,
         axis: int = 0,
     ) -> Series[Timedelta]: ...
+    @overload
+    def add(
+        self: Series[bool, BooleanDtype],
+        other: bool,
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[bool, BooleanDtype]: ...
+    @overload
+    def add(
+        self: Series[int, _DtypeT],
+        other: int,
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[int, _DtypeT]: ...
+    @overload
+    def add(
+        self: Series[float, _DtypeT],
+        other: float,
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[float, _DtypeT]: ...
+    @overload
+    def add(
+        self: Series[int, BaseMaskedDtype],
+        other: Just[float],
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[float, Float64Dtype]: ...
     @overload
     def add(
         self: Supports_ProtoAdd[S2_contra, S2],
@@ -2345,6 +2747,10 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __radd__(self, other: Index[Never] | Series[Never], /) -> Series: ...
     @overload
+    def __radd__(
+        self: Series[bool, BooleanDtype], other: bool, /
+    ) -> Series[bool, BooleanDtype]: ...
+    @overload
     def __radd__(self: Series[Timestamp], other: np_ndarray_dt, /) -> Never: ...
     @overload
     def __radd__(
@@ -2379,11 +2785,21 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         ),
         /,
     ) -> Series[Timedelta]: ...
-    # pyright is unhappy without the 3 overloads below
+    # Pyright needs explicit bool, float and complex overloads.
     @overload
     def __radd__(
         self: Series[bool], other: bool | Sequence[bool], /
     ) -> Series[bool]: ...
+    @overload
+    def __radd__(self: Series[int, _DtypeT], other: int, /) -> Series[int, _DtypeT]: ...
+    @overload
+    def __radd__(
+        self: Series[float, _DtypeT], other: float, /
+    ) -> Series[float, _DtypeT]: ...
+    @overload
+    def __radd__(
+        self: Series[int, BaseMaskedDtype], other: Just[float], /
+    ) -> Series[float, Float64Dtype]: ...
     @overload
     def __radd__(
         self: Series[float], other: int | Sequence[int], /
@@ -2474,6 +2890,22 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> Series: ...
     @overload
     def radd(
+        self: Series[int, _NullableInt64Addend],
+        other: Series[int, _Int64Storage],
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[int, Int64Dtype]: ...
+    @overload
+    def radd(
+        self: Series[int, _Int64Storage],
+        other: Series[int, _NullableInt64Addend],
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[int, Int64Dtype]: ...
+    @overload
+    def radd(
         self,
         other: Index[Never] | Series[Never],
         level: Level | None = None,
@@ -2526,6 +2958,38 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         fill_value: float | None = None,
         axis: int = 0,
     ) -> Series[Timedelta]: ...
+    @overload
+    def radd(
+        self: Series[bool, BooleanDtype],
+        other: bool,
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[bool, BooleanDtype]: ...
+    @overload
+    def radd(
+        self: Series[int, _DtypeT],
+        other: int,
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[int, _DtypeT]: ...
+    @overload
+    def radd(
+        self: Series[float, _DtypeT],
+        other: float,
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[float, _DtypeT]: ...
+    @overload
+    def radd(
+        self: Series[int, BaseMaskedDtype],
+        other: Just[float],
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[float, Float64Dtype]: ...
     @overload
     def radd(
         self: Series[T_COMPLEX],
@@ -2602,11 +3066,19 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @override
     # pyrefly: ignore[bad-override]
     def __and__(
+        self: Series[bool, BooleanDtype], other: bool | Series[bool], /
+    ) -> Series[bool, BooleanDtype]: ...
+    @overload
+    def __and__(
+        self: Series[int, _DtypeT], other: Just[int], /
+    ) -> Series[int, _DtypeT]: ...
+    @overload
+    def __and__(
         self, other: bool | Series[bool] | np_ndarray_bool, /
     ) -> Series[bool]: ...
     @overload
-    def __and__(  # pyright: ignore[reportOverlappingOverload] # ty: ignore[incompatible-method-override]
-        self, other: int | np_ndarray_anyint | Series[int], /
+    def __and__(  # ty: ignore[incompatible-method-override]
+        self, other: Just[int] | np_ndarray_anyint | Series[int], /
     ) -> Series[int]: ...
     @override
     def __eq__(self, other: object, /) -> Series[_bool]: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-method-override]
@@ -2621,6 +3093,10 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         self: Series[int] | Series[float], other: np_ndarray_complex | np_ndarray_td, /
     ) -> Never: ...
     @overload
+    def __floordiv__(
+        self: Series[int, BaseMaskedDtype], other: Just[float], /
+    ) -> Series[float, Float64Dtype]: ...
+    @overload
     def __floordiv__(  # type: ignore[overload-overlap]
         self: Series[Never], other: ScalarArrayIndexSeriesReal, /
     ) -> Series: ...
@@ -2628,6 +3104,14 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def __floordiv__(
         self: SeriesReal | Series[Timedelta], other: Index[Never] | Series[Never], /
     ) -> Series: ...
+    @overload
+    def __floordiv__(
+        self: Series[int, _DtypeT], other: int, /
+    ) -> Series[int, _DtypeT]: ...
+    @overload
+    def __floordiv__(
+        self: Series[float, _DtypeT], other: float, /
+    ) -> Series[float, _DtypeT]: ...
     @overload
     def __floordiv__(
         self: Series[bool] | Series[complex], other: np_ndarray, /
@@ -2676,7 +3160,11 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def __floordiv__(
         self: Series[int] | Series[float],
         other: (
-            float | Sequence[float] | np_ndarray_float | Index[float] | Series[float]
+            Just[float]
+            | Sequence[float]
+            | np_ndarray_float
+            | Index[float]
+            | Series[float]
         ),
         /,
     ) -> Series[float]: ...
@@ -2688,6 +3176,14 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         fill_value: float | None = None,
         axis: AxisIndex = 0,
     ) -> Never: ...
+    @overload
+    def floordiv(
+        self: Series[int, BaseMaskedDtype],
+        other: Just[float],
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: AxisIndex | None = 0,
+    ) -> Series[float, Float64Dtype]: ...
     @overload
     def floordiv(
         self: Series[Never],
@@ -2704,6 +3200,22 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         fill_value: float | None = None,
         axis: AxisIndex | None = 0,
     ) -> Series: ...
+    @overload
+    def floordiv(
+        self: Series[int, _DtypeT],
+        other: int,
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: AxisIndex | None = 0,
+    ) -> Series[int, _DtypeT]: ...
+    @overload
+    def floordiv(
+        self: Series[float, _DtypeT],
+        other: float,
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: AxisIndex | None = 0,
+    ) -> Series[float, _DtypeT]: ...
     @overload
     def floordiv(
         self: Series[int],
@@ -2764,12 +3276,20 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def floordiv(
         self: Series[int] | Series[float],
         other: (
-            float | Sequence[float] | np_ndarray_float | Index[float] | Series[float]
+            Just[float]
+            | Sequence[float]
+            | np_ndarray_float
+            | Index[float]
+            | Series[float]
         ),
         level: Level | None = ...,
         fill_value: float | None = None,
         axis: AxisIndex | None = 0,
     ) -> Series[float]: ...
+    @overload
+    def __rfloordiv__(
+        self: Series[int, BaseMaskedDtype], other: Just[float], /
+    ) -> Series[float, Float64Dtype]: ...
     @overload
     def __rfloordiv__(  # type: ignore[overload-overlap]
         self: Series[Never], other: ScalarArrayIndexSeriesReal, /
@@ -2784,6 +3304,14 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def __rfloordiv__(
         self: SeriesReal | Series[Timedelta], other: Index[Never] | Series[Never], /
     ) -> Series: ...
+    @overload
+    def __rfloordiv__(
+        self: Series[int, _DtypeT], other: int, /
+    ) -> Series[int, _DtypeT]: ...
+    @overload
+    def __rfloordiv__(
+        self: Series[float, _DtypeT], other: float, /
+    ) -> Series[float, _DtypeT]: ...
     @overload
     def __rfloordiv__(
         self: Series[int], other: np_ndarray_bool | Index[bool] | Series[bool], /
@@ -2830,10 +3358,22 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def __rfloordiv__(
         self: Series[int] | Series[float],
         other: (
-            float | Sequence[float] | np_ndarray_float | Index[float] | Series[float]
+            Just[float]
+            | Sequence[float]
+            | np_ndarray_float
+            | Index[float]
+            | Series[float]
         ),
         /,
     ) -> Series[float]: ...
+    @overload
+    def rfloordiv(
+        self: Series[int, BaseMaskedDtype],
+        other: Just[float],
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: AxisIndex | None = 0,
+    ) -> Series[float, Float64Dtype]: ...
     @overload
     def rfloordiv(
         self: Series[Never],
@@ -2850,6 +3390,22 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         fill_value: float | None = None,
         axis: AxisIndex | None = 0,
     ) -> Series: ...
+    @overload
+    def rfloordiv(
+        self: Series[int, _DtypeT],
+        other: int,
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: AxisIndex | None = 0,
+    ) -> Series[int, _DtypeT]: ...
+    @overload
+    def rfloordiv(
+        self: Series[float, _DtypeT],
+        other: float,
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: AxisIndex | None = 0,
+    ) -> Series[float, _DtypeT]: ...
     @overload
     def rfloordiv(
         self: Series[int],
@@ -2910,7 +3466,11 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     def rfloordiv(
         self: Series[int] | Series[float],
         other: (
-            float | Sequence[float] | np_ndarray_float | Index[float] | Series[float]
+            Just[float]
+            | Sequence[float]
+            | np_ndarray_float
+            | Index[float]
+            | Series[float]
         ),
         level: Level | None = ...,
         fill_value: float | None = None,
@@ -3095,6 +3655,20 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __mul__(self, other: Index[Never] | Series[Never], /) -> Series: ...
     @overload
+    def __mul__(
+        self: Series[bool, BooleanDtype], other: bool, /
+    ) -> Series[bool, BooleanDtype]: ...
+    @overload
+    def __mul__(self: Series[int, _DtypeT], other: int, /) -> Series[int, _DtypeT]: ...
+    @overload
+    def __mul__(
+        self: Series[float, _DtypeT], other: float, /
+    ) -> Series[float, _DtypeT]: ...
+    @overload
+    def __mul__(
+        self: Series[int, BaseMaskedDtype], other: Just[float], /
+    ) -> Series[float, Float64Dtype]: ...
+    @overload
     def __mul__(self, other: np_ndarray_dt, /) -> Never: ...
     @overload
     def __mul__(
@@ -3239,6 +3813,38 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> Series[Timedelta]: ...
     @overload
     def mul(
+        self: Series[bool, BooleanDtype],
+        other: bool,
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: AxisIndex | None = 0,
+    ) -> Series[bool, BooleanDtype]: ...
+    @overload
+    def mul(
+        self: Series[int, _DtypeT],
+        other: int,
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: AxisIndex | None = 0,
+    ) -> Series[int, _DtypeT]: ...
+    @overload
+    def mul(
+        self: Series[float, _DtypeT],
+        other: float,
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: AxisIndex | None = 0,
+    ) -> Series[float, _DtypeT]: ...
+    @overload
+    def mul(
+        self: Series[int, BaseMaskedDtype],
+        other: Just[float],
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: AxisIndex | None = 0,
+    ) -> Series[float, Float64Dtype]: ...
+    @overload
+    def mul(
         self: Series[_str],
         other: np_ndarray_anyint | Index[int] | Series[int],
         level: Level | None = None,
@@ -3318,6 +3924,20 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> Series: ...
     @overload
     def __rmul__(self, other: Index[Never] | Series[Never], /) -> Series: ...  # type: ignore[misc]
+    @overload
+    def __rmul__(
+        self: Series[bool, BooleanDtype], other: bool, /
+    ) -> Series[bool, BooleanDtype]: ...
+    @overload
+    def __rmul__(self: Series[int, _DtypeT], other: int, /) -> Series[int, _DtypeT]: ...
+    @overload
+    def __rmul__(
+        self: Series[float, _DtypeT], other: float, /
+    ) -> Series[float, _DtypeT]: ...
+    @overload
+    def __rmul__(
+        self: Series[int, BaseMaskedDtype], other: Just[float], /
+    ) -> Series[float, Float64Dtype]: ...
     @overload
     def __rmul__(self, other: np_ndarray_dt, /) -> Never: ...
     @overload
@@ -3462,6 +4082,38 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> Series[Timedelta]: ...
     @overload
     def rmul(
+        self: Series[bool, BooleanDtype],
+        other: bool,
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: AxisIndex | None = 0,
+    ) -> Series[bool, BooleanDtype]: ...
+    @overload
+    def rmul(
+        self: Series[int, _DtypeT],
+        other: int,
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: AxisIndex | None = 0,
+    ) -> Series[int, _DtypeT]: ...
+    @overload
+    def rmul(
+        self: Series[float, _DtypeT],
+        other: float,
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: AxisIndex | None = 0,
+    ) -> Series[float, _DtypeT]: ...
+    @overload
+    def rmul(
+        self: Series[int, BaseMaskedDtype],
+        other: Just[float],
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: AxisIndex | None = 0,
+    ) -> Series[float, Float64Dtype]: ...
+    @overload
+    def rmul(
         self: Series[_str],
         other: np_ndarray_anyint | Index[int] | Series[int],
         level: Level | None = None,
@@ -3534,43 +4186,91 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         fill_value: float | None = None,
         axis: int = 0,
     ) -> Series[complex]: ...
+    @overload
     @override
-    def __mod__(self, other: float | ListLike | Series[S1], /) -> Series[S1]: ...
+    def __mod__(
+        self: Series[int, BaseMaskedDtype], other: Just[float], /
+    ) -> Series[float, Float64Dtype]: ...
+    @overload
+    def __mod__(self, other: float | ListLike | Series[S1], /) -> Self: ...
     @override
     def __ne__(self, other: object, /) -> Series[_bool]: ...  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-override] # ty: ignore[incompatible-method-override]
+    @overload
     @override
-    def __pow__(self, other: complex | ListLike | Series[S1], /) -> Series[S1]: ...
+    def __pow__(
+        self: Series[int, BaseMaskedDtype], other: Just[float], /
+    ) -> Series[float, Float64Dtype]: ...
+    @overload
+    def __pow__(self, other: complex | ListLike | Series[S1], /) -> Self: ...
     # ignore needed for mypy as we want different results based on the arguments
     @overload  # type: ignore[override]
     @override
     # pyrefly: ignore[bad-override]
     def __or__(
+        self: Series[bool, BooleanDtype], other: bool | Series[bool], /
+    ) -> Series[bool, BooleanDtype]: ...
+    @overload
+    def __or__(
+        self: Series[int, _DtypeT], other: Just[int], /
+    ) -> Series[int, _DtypeT]: ...
+    @overload
+    def __or__(
         self, other: bool | Series[bool] | np_1darray_bool, /
     ) -> Series[bool]: ...
     @overload
-    def __or__(  # pyright: ignore[reportOverlappingOverload] # ty: ignore[incompatible-method-override]
-        self, other: int | Series[int] | np_ndarray_anyint, /
+    def __or__(  # ty: ignore[incompatible-method-override]
+        self, other: Just[int] | Series[int] | np_ndarray_anyint, /
     ) -> Series[int]: ...
     # ignore needed for mypy as we want different results based on the arguments
     @overload  # type: ignore[override]
     @override
-    def __rand__(self, other: bool | Series[bool] | np_ndarray_bool, /) -> Series[bool]: ...  # type: ignore[misc] # pyrefly: ignore[bad-override]
+    # pyrefly: ignore[bad-override]
+    def __rand__(
+        self: Series[bool, BooleanDtype], other: bool | Series[bool], /
+    ) -> Series[bool, BooleanDtype]: ...
     @overload
-    def __rand__(  # pyright: ignore[reportOverlappingOverload] # ty: ignore[incompatible-method-override]
-        self, other: int | np_ndarray_anyint | Series[int], /
+    def __rand__(
+        self: Series[int, _DtypeT], other: Just[int], /
+    ) -> Series[int, _DtypeT]: ...
+    @overload
+    def __rand__(  # type: ignore[misc]
+        self, other: bool | Series[bool] | np_ndarray_bool, /
+    ) -> Series[bool]: ...
+    @overload
+    def __rand__(  # ty: ignore[incompatible-method-override]
+        self, other: Just[int] | np_ndarray_anyint | Series[int], /
     ) -> Series[int]: ...
     @override
     def __rdivmod__(
         self, other: float | ListLike | Series[S1], /
-    ) -> tuple[Series[S1], Series[S1]]: ...
+    ) -> tuple[Self, Self]: ...
+    @overload
     @override
-    def __rmod__(self, other: float | ListLike | Series[S1], /) -> Series[S1]: ...
+    def __rmod__(
+        self: Series[int, BaseMaskedDtype], other: Just[float], /
+    ) -> Series[float, Float64Dtype]: ...
+    @overload
+    def __rmod__(self, other: float | ListLike | Series[S1], /) -> Self: ...
+    @overload
     @override
-    def __rpow__(self, other: complex | ListLike | Series[S1], /) -> Series[S1]: ...
+    def __rpow__(
+        self: Series[int, BaseMaskedDtype], other: Just[float], /
+    ) -> Series[float, Float64Dtype]: ...
+    @overload
+    def __rpow__(self, other: complex | ListLike | Series[S1], /) -> Self: ...
     # ignore needed for mypy as we want different results based on the arguments
     @overload  # type: ignore[override]
     @override
-    def __ror__(  # type: ignore[misc] # pyrefly: ignore[bad-override]
+    # pyrefly: ignore[bad-override]
+    def __ror__(
+        self: Series[bool, BooleanDtype], other: bool | Series[bool], /
+    ) -> Series[bool, BooleanDtype]: ...
+    @overload
+    def __ror__(
+        self: Series[int, _DtypeT], other: Just[int], /
+    ) -> Series[int, _DtypeT]: ...
+    @overload
+    def __ror__(  # type: ignore[misc]
         self, other: bool | Series[bool] | np_ndarray_bool, /
     ) -> Series[bool]: ...
     @overload
@@ -3580,7 +4280,16 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     # ignore needed for mypy as we want different results based on the arguments
     @overload  # type: ignore[override]
     @override
-    def __rxor__(  # type: ignore[misc] # pyrefly: ignore[bad-override]
+    # pyrefly: ignore[bad-override]
+    def __rxor__(
+        self: Series[bool, BooleanDtype], other: bool | Series[bool], /
+    ) -> Series[bool, BooleanDtype]: ...
+    @overload
+    def __rxor__(
+        self: Series[int, _DtypeT], other: Just[int], /
+    ) -> Series[int, _DtypeT]: ...
+    @overload
+    def __rxor__(  # type: ignore[misc]
         self, other: bool | Series[bool] | np_ndarray_bool, /
     ) -> Series[bool]: ...
     @overload
@@ -3595,6 +4304,16 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> Series: ...
     @overload
     def __sub__(self, other: Index[Never] | Series[Never], /) -> Series: ...
+    @overload
+    def __sub__(self: Series[int, _DtypeT], other: int, /) -> Series[int, _DtypeT]: ...
+    @overload
+    def __sub__(
+        self: Series[float, _DtypeT], other: float, /
+    ) -> Series[float, _DtypeT]: ...
+    @overload
+    def __sub__(
+        self: Series[int, BaseMaskedDtype], other: Just[float], /
+    ) -> Series[float, Float64Dtype]: ...
     @overload
     def __sub__(
         self: Series[bool],
@@ -3745,6 +4464,30 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         fill_value: float | None = None,
         axis: int = 0,
     ) -> Series: ...
+    @overload
+    def sub(
+        self: Series[int, _DtypeT],
+        other: int,
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[int, _DtypeT]: ...
+    @overload
+    def sub(
+        self: Series[float, _DtypeT],
+        other: float,
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[float, _DtypeT]: ...
+    @overload
+    def sub(
+        self: Series[int, BaseMaskedDtype],
+        other: Just[float],
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[float, Float64Dtype]: ...
     @overload
     def sub(
         self: Series[bool],
@@ -3917,6 +4660,16 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @overload
     def __rsub__(self, other: Index[Never] | Series[Never], /) -> Series: ...
     @overload
+    def __rsub__(self: Series[int, _DtypeT], other: int, /) -> Series[int, _DtypeT]: ...
+    @overload
+    def __rsub__(
+        self: Series[float, _DtypeT], other: float, /
+    ) -> Series[float, _DtypeT]: ...
+    @overload
+    def __rsub__(
+        self: Series[int, BaseMaskedDtype], other: Just[float], /
+    ) -> Series[float, Float64Dtype]: ...
+    @overload
     def __rsub__(
         self: Series[bool],
         other: (
@@ -4068,6 +4821,30 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         fill_value: float | None = None,
         axis: int = 0,
     ) -> Series: ...
+    @overload
+    def rsub(
+        self: Series[int, _DtypeT],
+        other: int,
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[int, _DtypeT]: ...
+    @overload
+    def rsub(
+        self: Series[float, _DtypeT],
+        other: float,
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[float, _DtypeT]: ...
+    @overload
+    def rsub(
+        self: Series[int, BaseMaskedDtype],
+        other: Just[float],
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[float, Float64Dtype]: ...
     @overload
     def rsub(
         self: Series[bool],
@@ -4250,6 +5027,14 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> Series: ...
     @overload
     def __truediv__(
+        self: Series[float, _DtypeT], other: float, /
+    ) -> Series[float, _DtypeT]: ...
+    @overload
+    def __truediv__(
+        self: Series[int, BaseMaskedDtype], other: float, /
+    ) -> Series[float, Float64Dtype]: ...
+    @overload
+    def __truediv__(
         self: Series[Timedelta],
         other: np_ndarray_bool | np_ndarray_complex | np_ndarray_dt,
         /,
@@ -4342,6 +5127,22 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         fill_value: float | None = None,
         axis: AxisIndex = 0,
     ) -> Series: ...
+    @overload
+    def truediv(
+        self: Series[float, _DtypeT],
+        other: float,
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[float, _DtypeT]: ...
+    @overload
+    def truediv(
+        self: Series[int, BaseMaskedDtype],
+        other: float,
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[float, Float64Dtype]: ...
     @overload
     def truediv(
         self: Series[int],
@@ -4459,6 +5260,14 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> Series: ...
     @overload
     def __rtruediv__(
+        self: Series[float, _DtypeT], other: float, /
+    ) -> Series[float, _DtypeT]: ...
+    @overload
+    def __rtruediv__(
+        self: Series[int, BaseMaskedDtype], other: float, /
+    ) -> Series[float, Float64Dtype]: ...
+    @overload
+    def __rtruediv__(
         self: Series[int] | Series[float],
         other: Sequence[timedelta | np.timedelta64],
         /,
@@ -4541,6 +5350,22 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         fill_value: float | None = None,
         axis: AxisIndex = 0,
     ) -> Series: ...
+    @overload
+    def rtruediv(
+        self: Series[float, _DtypeT],
+        other: float,
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[float, _DtypeT]: ...
+    @overload
+    def rtruediv(
+        self: Series[int, BaseMaskedDtype],
+        other: float,
+        level: Level | None = None,
+        fill_value: float | None = None,
+        axis: int = 0,
+    ) -> Series[float, Float64Dtype]: ...
     @overload
     def rtruediv(
         self: Series[int],
@@ -4649,14 +5474,22 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     @override
     # pyrefly: ignore[bad-override]
     def __xor__(
+        self: Series[bool, BooleanDtype], other: bool | Series[bool], /
+    ) -> Series[bool, BooleanDtype]: ...
+    @overload
+    def __xor__(
+        self: Series[int, _DtypeT], other: Just[int], /
+    ) -> Series[int, _DtypeT]: ...
+    @overload
+    def __xor__(
         self, other: bool | Series[bool] | np_1darray_bool, /
     ) -> Series[bool]: ...
     @overload
-    def __xor__(  # pyright: ignore[reportOverlappingOverload] # ty: ignore[incompatible-method-override]
-        self, other: int | np_ndarray_anyint | Series[int], /
+    def __xor__(  # ty: ignore[incompatible-method-override]
+        self, other: Just[int] | np_ndarray_anyint | Series[int], /
     ) -> Series[int]: ...
     @final
-    def __invert__(self) -> Series[bool]: ...
+    def __invert__(self) -> Self: ...
     @property
     def at(self) -> _AtIndexer[S1]: ...
     cat = _CatDescriptor()
@@ -5086,13 +5919,22 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         numeric_only: _bool = False,
         **kwargs: Any,
     ) -> S1: ...
+    @overload
+    def mod(
+        self: Series[int, BaseMaskedDtype],
+        other: Just[float],
+        level: Level | None = ...,
+        fill_value: float | None = None,
+        axis: AxisIndex | None = 0,
+    ) -> Series[float, Float64Dtype]: ...
+    @overload
     def mod(
         self,
         other: float | ListLike | Series[S1],
         level: Level | None = ...,
         fill_value: float | None = None,
         axis: AxisIndex | None = 0,
-    ) -> Series[S1]: ...
+    ) -> Self: ...
     def ne(
         self,
         other: Scalar | Series[S1],
@@ -5100,13 +5942,22 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         fill_value: float | None = None,
         axis: AxisIndex = ...,
     ) -> Series[_bool]: ...
+    @overload
+    def pow(
+        self: Series[int, BaseMaskedDtype],
+        other: Just[float],
+        level: Level | None = ...,
+        fill_value: float | None = None,
+        axis: AxisIndex | None = 0,
+    ) -> Series[float, Float64Dtype]: ...
+    @overload
     def pow(
         self,
         other: complex | ListLike | Series[S1],
         level: Level | None = ...,
         fill_value: float | None = None,
         axis: AxisIndex | None = 0,
-    ) -> Series[S1]: ...
+    ) -> Self: ...
     def prod(
         self,
         *,
@@ -5125,13 +5976,22 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         fill_value: float | None = None,
         axis: AxisIndex = ...,
     ) -> tuple[Series[S1], Series[S1]]: ...
+    @overload
+    def rmod(
+        self: Series[int, BaseMaskedDtype],
+        other: Just[float],
+        level: Level | None = ...,
+        fill_value: float | None = None,
+        axis: AxisIndex = ...,
+    ) -> Series[float, Float64Dtype]: ...
+    @overload
     def rmod(
         self,
         other: Series[S1] | Scalar,
         level: Level | None = ...,
         fill_value: float | None = None,
         axis: AxisIndex = ...,
-    ) -> Series[S1]: ...
+    ) -> Self: ...
     @overload
     def rolling(
         self,
@@ -5158,13 +6018,22 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         *,
         win_type: None = None,
     ) -> Rolling[Series]: ...
+    @overload
+    def rpow(
+        self: Series[int, BaseMaskedDtype],
+        other: Just[float],
+        level: Level | None = ...,
+        fill_value: float | None = None,
+        axis: AxisIndex = ...,
+    ) -> Series[float, Float64Dtype]: ...
+    @overload
     def rpow(
         self,
         other: Series[S1] | Scalar,
         level: Level | None = ...,
         fill_value: float | None = None,
         axis: AxisIndex = ...,
-    ) -> Series[S1]: ...
+    ) -> Self: ...
     def sem(
         self,
         *,

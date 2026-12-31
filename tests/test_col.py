@@ -1,13 +1,17 @@
 """Test module for methods related to col function."""
 
+from typing import Any  # noqa: F401
 from typing import assert_type
 
+import numpy as np
 import pandas as pd
 from pandas.api.typing import Expression
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    check_series,
 )
 
 
@@ -112,7 +116,11 @@ def test_indexing() -> None:
         assert_type(df.loc[(pd.col("a") > 1) & (pd.col("b") < 6.0)], pd.DataFrame),
         pd.DataFrame,
     )
-    check(assert_type(df.loc[pd.col("a") > 1, "b"], pd.Series), pd.Series, float)
+    check_series(
+        assert_type(df.loc[pd.col("a") > 1, "b"], "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
     check(assert_type(df.loc[pd.col("a") > 1, ["a", "b"]], pd.DataFrame), pd.DataFrame)
 
     df.loc[pd.col("a") > 1] = 0

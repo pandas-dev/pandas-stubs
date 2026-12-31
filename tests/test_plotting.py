@@ -13,12 +13,14 @@ import matplotlib.pyplot as plt
 from matplotlib.table import Table
 import numpy as np
 import pandas as pd
-from pandas import Series
+from pandas import Series  # noqa: F401
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 import pytest
 
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    check_series,
 )
 from tests._typing import (
     np_1darray_object,
@@ -307,48 +309,51 @@ def test_boxplot(close_figures: None) -> None:
     )
 
     # Return type: axes with by=
-    check(
+    check_series(
         assert_type(
             pd.plotting.boxplot(df, column=["Col1"], return_type="axes", by="Col4"),
-            Series,
+            "Series[Any, DtypeObj]",
         ),
-        Series,
+        np.dtypes.ObjectDType,
     )
-    check(
+    check_series(
         assert_type(
             df.boxplot(column=["Col1"], return_type="axes", by="Col4"),
-            Series,
+            "Series[Any, DtypeObj]",
         ),
-        Series,
+        np.dtypes.ObjectDType,
     )
 
     # Return type: dict with by=
-    check(
+    check_series(
         assert_type(
             pd.plotting.boxplot(df, column=["Col1"], return_type="dict", by="Col4"),
-            Series,
+            "Series[Any, DtypeObj]",
         ),
-        Series,
+        np.dtypes.ObjectDType,
     )
-    check(
+    check_series(
         assert_type(
             df.boxplot(column=["Col1"], return_type="dict", by="Col4"),
-            Series,
+            "Series[Any, DtypeObj]",
         ),
-        Series,
+        np.dtypes.ObjectDType,
     )
 
     # Return type: both with by=
-    check(
+    check_series(
         assert_type(
             pd.plotting.boxplot(df, column=["Col1"], return_type="both", by="Col4"),
-            Series,
+            "Series[Any, DtypeObj]",
         ),
-        Series,
+        np.dtypes.ObjectDType,
     )
-    check(
-        assert_type(df.boxplot(column=["Col1"], return_type="both", by="Col4"), Series),
-        Series,
+    check_series(
+        assert_type(
+            df.boxplot(column=["Col1"], return_type="both", by="Col4"),
+            "Series[Any, DtypeObj]",
+        ),
+        np.dtypes.ObjectDType,
     )
 
 
@@ -489,8 +494,16 @@ def test_plot_barh(close_figures: None) -> None:
 def test_plot_box(close_figures: None) -> None:
     check(assert_type(IRIS_DF.plot.box(), Axes), Axes)
     check(assert_type(IRIS_DF.plot(kind="box"), Axes), Axes)
-    check(assert_type(IRIS_DF.plot.box(subplots=True), pd.Series), pd.Series)
-    check(assert_type(IRIS_DF.plot(kind="box", subplots=True), pd.Series), pd.Series)
+    check_series(
+        assert_type(IRIS_DF.plot.box(subplots=True), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+    )
+    check_series(
+        assert_type(
+            IRIS_DF.plot(kind="box", subplots=True), "pd.Series[Any, DtypeObj]"
+        ),
+        np.dtypes.ObjectDType,
+    )
 
 
 def test_plot_density(close_figures: None) -> None:
@@ -785,8 +798,13 @@ def test_grouped_dataframe_boxplot(close_figures: None) -> None:
     grouped = df.groupby(level="lvl1")
 
     # subplots (default is subplots=True)
-    check(assert_type(grouped.boxplot(), Series), Series)
-    check(assert_type(grouped.boxplot(subplots=True), Series), Series)
+    check_series(
+        assert_type(grouped.boxplot(), "Series[Any, DtypeObj]"), np.dtypes.ObjectDType
+    )
+    check_series(
+        assert_type(grouped.boxplot(subplots=True), "Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+    )
 
     # a single plot
     check(
@@ -848,14 +866,21 @@ def test_grouped_dataframe_boxplot_single(close_figures: None) -> None:
     )
 
     # not a literal bool
-    check(assert_type(grouped.boxplot(subplots=bool(0.5)), Axes | Series), Series)
+    check_series(
+        assert_type(
+            grouped.boxplot(subplots=bool(0.5)), "Axes | Series[Any, DtypeObj]"
+        ),
+        np.dtypes.ObjectDType,
+    )
 
 
 def test_grouped_dataframe_hist(close_figures: None) -> None:
     df = IRIS_DF.iloc[:50]
     grouped = df.groupby("Name")
-    check(assert_type(grouped.hist(), Series), Series)
-    check(
+    check_series(
+        assert_type(grouped.hist(), "Series[Any, DtypeObj]"), np.dtypes.ObjectDType
+    )
+    check_series(
         assert_type(
             grouped.hist(
                 column="PetalWidth",
@@ -869,17 +894,19 @@ def test_grouped_dataframe_hist(close_figures: None) -> None:
                 figsize=(1.5, 1.5),
                 bins=4,
             ),
-            Series,
+            "Series[Any, DtypeObj]",
         ),
-        Series,
+        np.dtypes.ObjectDType,
     )
 
 
 def test_grouped_dataframe_hist_str(close_figures: None) -> None:
     df = IRIS_DF.iloc[:50]
     grouped = df.groupby("Name")
-    check(assert_type(grouped.hist(), Series), Series)
-    check(
+    check_series(
+        assert_type(grouped.hist(), "Series[Any, DtypeObj]"), np.dtypes.ObjectDType
+    )
+    check_series(
         assert_type(
             grouped.hist(
                 column="PetalWidth",
@@ -893,9 +920,9 @@ def test_grouped_dataframe_hist_str(close_figures: None) -> None:
                 figsize=(1.5, 1.5),
                 bins=4,
             ),
-            Series,
+            "Series[Any, DtypeObj]",
         ),
-        Series,
+        np.dtypes.ObjectDType,
     )
 
 
@@ -903,9 +930,14 @@ def test_grouped_series_hist(close_figures: None) -> None:
     multi_index = pd.MultiIndex.from_tuples([(0, 0), (0, 1), (1, 0)], names=["a", "b"])
     s = pd.Series([0, 1, 2], index=multi_index, dtype=int)
     grouped = s.groupby(level=0)
-    check(assert_type(grouped.hist(), Series), Series)
-    check(assert_type(grouped.hist(by="a", grid=False), Series), Series)
-    check(
+    check_series(
+        assert_type(grouped.hist(), "Series[Any, DtypeObj]"), np.dtypes.ObjectDType
+    )
+    check_series(
+        assert_type(grouped.hist(by="a", grid=False), "Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+    )
+    check_series(
         assert_type(
             grouped.hist(
                 by=["a", "b"],
@@ -917,7 +949,7 @@ def test_grouped_series_hist(close_figures: None) -> None:
                 bins=4,
                 legend=True,
             ),
-            Series,
+            "Series[Any, DtypeObj]",
         ),
-        Series,
+        np.dtypes.ObjectDType,
     )

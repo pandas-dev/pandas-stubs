@@ -7,12 +7,14 @@ from typing import (
     assert_type,
 )
 
+import numpy as np
 import pandas as pd
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 import pytest
 
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
-    check,
+    check_series,
 )
 from tests._typing import TimestampDtypeArg
 from tests.dtypes import ASTYPE_TIMESTAMP_ARGS
@@ -26,102 +28,102 @@ def test_series_construction_timestamp_dtype() -> None:
     """
 
     # numpy datetime64: only s, ms, us, ns are valid for construction
-    check(
+    check_series(
         assert_type(
             pd.Series([datetime.datetime(2020, 1, 1)], dtype="datetime64[s]"),
-            "pd.Series[pd.Timestamp]",
+            "pd.Series[pd.Timestamp, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(
+    check_series(
         assert_type(
             pd.Series([datetime.datetime(2020, 1, 1)], dtype="datetime64[ms]"),
-            "pd.Series[pd.Timestamp]",
+            "pd.Series[pd.Timestamp, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(
+    check_series(
         assert_type(
             pd.Series([datetime.datetime(2020, 1, 1)], dtype="datetime64[us]"),
-            "pd.Series[pd.Timestamp]",
+            "pd.Series[pd.Timestamp, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(
+    check_series(
         assert_type(
             pd.Series([datetime.datetime(2020, 1, 1)], dtype="datetime64[ns]"),
-            "pd.Series[pd.Timestamp]",
+            "pd.Series[pd.Timestamp, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
     # numpy datetime64 type codes
-    check(
+    check_series(
         assert_type(
             pd.Series([datetime.datetime(2020, 1, 1)], dtype="M8[s]"),
-            "pd.Series[pd.Timestamp]",
+            "pd.Series[pd.Timestamp, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(
+    check_series(
         assert_type(
             pd.Series([datetime.datetime(2020, 1, 1)], dtype="M8[ms]"),
-            "pd.Series[pd.Timestamp]",
+            "pd.Series[pd.Timestamp, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(
+    check_series(
         assert_type(
             pd.Series([datetime.datetime(2020, 1, 1)], dtype="M8[us]"),
-            "pd.Series[pd.Timestamp]",
+            "pd.Series[pd.Timestamp, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(
+    check_series(
         assert_type(
             pd.Series([datetime.datetime(2020, 1, 1)], dtype="M8[ns]"),
-            "pd.Series[pd.Timestamp]",
+            "pd.Series[pd.Timestamp, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
     # little-endian numpy datetime64 type codes
-    check(
+    check_series(
         assert_type(
             pd.Series([datetime.datetime(2020, 1, 1)], dtype="<M8[s]"),
-            "pd.Series[pd.Timestamp]",
+            "pd.Series[pd.Timestamp, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(
+    check_series(
         assert_type(
             pd.Series([datetime.datetime(2020, 1, 1)], dtype="<M8[ms]"),
-            "pd.Series[pd.Timestamp]",
+            "pd.Series[pd.Timestamp, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(
+    check_series(
         assert_type(
             pd.Series([datetime.datetime(2020, 1, 1)], dtype="<M8[us]"),
-            "pd.Series[pd.Timestamp]",
+            "pd.Series[pd.Timestamp, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(
+    check_series(
         assert_type(
             pd.Series([datetime.datetime(2020, 1, 1)], dtype="<M8[ns]"),
-            "pd.Series[pd.Timestamp]",
+            "pd.Series[pd.Timestamp, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
 
@@ -194,64 +196,76 @@ def test_astype_timestamp(cast_arg: TimestampDtypeArg, target_type: type) -> Non
 
     if cast_arg in ("date32[pyarrow]", "date64[pyarrow]"):
         x = pd.Series(pd.date_range("2000-01-01", "2000-02-01"))
-        check(x.astype(cast_arg), pd.Series, target_type)
+        check_series(
+            x.astype(cast_arg), pd.api.types.pandas_dtype(cast_arg), target_type
+        )
     else:
-        check(s.astype(cast_arg), pd.Series, target_type)
+        check_series(
+            s.astype(cast_arg), type(pd.api.types.pandas_dtype(cast_arg)), target_type
+        )
 
     if TYPE_CHECKING:
         # numpy datetime64
-        assert_type(s.astype("datetime64[Y]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("datetime64[M]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("datetime64[W]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("datetime64[D]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("datetime64[h]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("datetime64[m]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("datetime64[s]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("datetime64[ms]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("datetime64[us]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("datetime64[μs]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("datetime64[ns]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("datetime64[ps]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("datetime64[fs]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("datetime64[as]"), "pd.Series[pd.Timestamp]")
+        assert_type(s.astype("datetime64[Y]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("datetime64[M]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("datetime64[W]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("datetime64[D]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("datetime64[h]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("datetime64[m]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("datetime64[s]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("datetime64[ms]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("datetime64[us]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("datetime64[μs]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("datetime64[ns]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("datetime64[ps]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("datetime64[fs]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("datetime64[as]"), "pd.Series[pd.Timestamp, DtypeObj]")
         # numpy datetime64 type codes
-        assert_type(s.astype("M8[Y]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("M8[M]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("M8[W]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("M8[D]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("M8[h]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("M8[m]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("M8[s]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("M8[ms]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("M8[us]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("M8[μs]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("M8[ns]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("M8[ps]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("M8[fs]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("M8[as]"), "pd.Series[pd.Timestamp]")
+        assert_type(s.astype("M8[Y]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("M8[M]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("M8[W]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("M8[D]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("M8[h]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("M8[m]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("M8[s]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("M8[ms]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("M8[us]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("M8[μs]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("M8[ns]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("M8[ps]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("M8[fs]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("M8[as]"), "pd.Series[pd.Timestamp, DtypeObj]")
         # numpy datetime64 type codes
-        assert_type(s.astype("<M8[Y]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("<M8[M]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("<M8[W]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("<M8[D]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("<M8[h]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("<M8[m]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("<M8[s]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("<M8[ms]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("<M8[us]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("<M8[μs]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("<M8[ns]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("<M8[ps]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("<M8[fs]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("<M8[as]"), "pd.Series[pd.Timestamp]")
+        assert_type(s.astype("<M8[Y]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("<M8[M]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("<M8[W]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("<M8[D]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("<M8[h]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("<M8[m]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("<M8[s]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("<M8[ms]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("<M8[us]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("<M8[μs]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("<M8[ns]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("<M8[ps]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("<M8[fs]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("<M8[as]"), "pd.Series[pd.Timestamp, DtypeObj]")
         # pyarrow timestamp
-        assert_type(s.astype("timestamp[s][pyarrow]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("timestamp[ms][pyarrow]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("timestamp[us][pyarrow]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("timestamp[ns][pyarrow]"), "pd.Series[pd.Timestamp]")
+        assert_type(
+            s.astype("timestamp[s][pyarrow]"), "pd.Series[pd.Timestamp, DtypeObj]"
+        )
+        assert_type(
+            s.astype("timestamp[ms][pyarrow]"), "pd.Series[pd.Timestamp, DtypeObj]"
+        )
+        assert_type(
+            s.astype("timestamp[us][pyarrow]"), "pd.Series[pd.Timestamp, DtypeObj]"
+        )
+        assert_type(
+            s.astype("timestamp[ns][pyarrow]"), "pd.Series[pd.Timestamp, DtypeObj]"
+        )
         # pyarrow date
-        assert_type(s.astype("date32[pyarrow]"), "pd.Series[pd.Timestamp]")
-        assert_type(s.astype("date64[pyarrow]"), "pd.Series[pd.Timestamp]")
+        assert_type(s.astype("date32[pyarrow]"), "pd.Series[pd.Timestamp, DtypeObj]")
+        assert_type(s.astype("date64[pyarrow]"), "pd.Series[pd.Timestamp, DtypeObj]")
 
     if TYPE_CHECKING_INVALID_USAGE:
         s.astype("datetime64")  # type: ignore[call-overload] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]

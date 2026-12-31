@@ -2,10 +2,12 @@ from typing import assert_type
 
 import numpy as np
 import pandas as pd
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    check_series,
 )
 
 
@@ -16,21 +18,31 @@ def test_dt_accessors() -> None:
 
     s1 = pd.Series(i1)
 
-    check(assert_type(s1.dt.qyear, "pd.Series[int]"), pd.Series, np.integer)
-    check(
-        assert_type(s1.dt.start_time, "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(s1.dt.qyear, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s1.dt.start_time, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(
-        assert_type(s1.dt.end_time, "pd.Series[pd.Timestamp]"), pd.Series, pd.Timestamp
-    )
-    check(
-        assert_type(s1.dt.to_timestamp(), "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(s1.dt.end_time, "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(assert_type(s1.dt.asfreq("D"), "pd.Series[pd.Period]"), pd.Series, pd.Period)
+    check_series(
+        assert_type(s1.dt.to_timestamp(), "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
+        pd.Timestamp,
+    )
+    check_series(
+        assert_type(s1.dt.asfreq("D"), "pd.Series[pd.Period, DtypeObj]"),
+        pd.PeriodDtype,
+        pd.Period,
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         _round = s1.dt.round("D")  # type: ignore[misc] # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType,reportUnknownVariableType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]

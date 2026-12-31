@@ -58,6 +58,7 @@ from pandas.errors import Pandas4Warning
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    check_series,
     pytest_warns_bounded,
     pytest_warns_inplace_pandas4,
 )
@@ -143,46 +144,70 @@ def test_types_init() -> None:
 
     groupby = pd.Series(np.array([1, 2])).groupby(level=0)
     resampler = pd.Series(np.array([1, 2]), index=dt).resample("1D")
-    check(assert_type(pd.Series(data=groupby), pd.Series), pd.Series, tuple)
-    check(assert_type(pd.Series(data=resampler), pd.Series), pd.Series, tuple)
+    check_series(
+        assert_type(pd.Series(data=groupby), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        tuple,
+    )
+    check_series(
+        assert_type(pd.Series(data=resampler), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        tuple,
+    )
 
     frame_groupby = pd.DataFrame({"value": [1, 2]}).groupby(level=0)
     frame_resampler = pd.DataFrame({"value": [1, 2]}, index=dt).resample("1D")
-    check(assert_type(pd.Series(data=frame_groupby), pd.Series), pd.Series, tuple)
-    check(assert_type(pd.Series(data=frame_resampler), pd.Series), pd.Series, tuple)
+    check_series(
+        assert_type(pd.Series(data=frame_groupby), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        tuple,
+    )
+    check_series(
+        assert_type(pd.Series(data=frame_resampler), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        tuple,
+    )
 
     pd.Series([], pd.DatetimeIndex([]), float, "name")
-    check(
-        assert_type(pd.Series([1.0], pd.DatetimeIndex([1]), float), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            pd.Series([1.0], pd.DatetimeIndex([1]), float), "pd.Series[float, DtypeObj]"
+        ),
+        np.dtypes.Float64DType,
         float,
     )
-    check(
-        assert_type(pd.Series([1.0], pd.Index([1]), float, "f"), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            pd.Series([1.0], pd.Index([1]), float, "f"), "pd.Series[float, DtypeObj]"
+        ),
+        np.dtypes.Float64DType,
         float,
     )
-    check(
+    check_series(
         assert_type(
             pd.Series([pd.Interval(pd.Timestamp(0), pd.Timestamp(1))]),
-            "pd.Series[pd.Interval[pd.Timestamp]]",
+            "pd.Series[pd.Interval[pd.Timestamp], DtypeObj]",
         ),
-        pd.Series,
+        pd.IntervalDtype,
         pd.Interval,
     )
-    check(
-        assert_type(pd.Series([pd.Timestamp(0), pd.NaT]), "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            pd.Series([pd.Timestamp(0), pd.NaT]), "pd.Series[pd.Timestamp, DtypeObj]"
+        ),
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(
-        assert_type(pd.Series([pd.Timedelta(0), pd.NaT]), "pd.Series[pd.Timedelta]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            pd.Series([pd.Timedelta(0), pd.NaT]), "pd.Series[pd.Timedelta, DtypeObj]"
+        ),
+        np.dtypes.TimeDelta64DType,
         pd.Timedelta,
     )
-    check(
-        assert_type(pd.Series([pd.NaT]), "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(pd.Series([pd.NaT]), "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
         NaTType,
     )
 
@@ -231,89 +256,168 @@ def test_types_csv(tmp_path: Path) -> None:
 
 def test_types_copy() -> None:
     s = pd.Series(data=[1, 2, 3, 4])
-    check(assert_type(s.copy(), "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s.copy(), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
 
 def test_types_df_to_df_comparison() -> None:
     s = pd.Series(data={"col1": [1, 2]})
     s2 = pd.Series(data={"col1": [3, 2]})
-    check(assert_type(s > s2, "pd.Series[bool]"), pd.Series, np.bool)
-    check(assert_type(s >= s2, "pd.Series[bool]"), pd.Series, np.bool)
-    check(assert_type(s < s2, "pd.Series[bool]"), pd.Series, np.bool)
-    check(assert_type(s <= s2, "pd.Series[bool]"), pd.Series, np.bool)
-    check(assert_type(s == s2, "pd.Series[bool]"), pd.Series, np.bool)
+    check_series(
+        assert_type(s > s2, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType, np.bool
+    )
+    check_series(
+        assert_type(s >= s2, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType, np.bool
+    )
+    check_series(
+        assert_type(s < s2, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType, np.bool
+    )
+    check_series(
+        assert_type(s <= s2, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType, np.bool
+    )
+    check_series(
+        assert_type(s == s2, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType, np.bool
+    )
 
 
 def test_types_head_tail() -> None:
     s = pd.Series([0, 1, 2])
-    check(assert_type(s.head(1), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s.tail(1), "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s.head(1), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.tail(1), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
 
 def test_types_sample() -> None:
     s = pd.Series([0, 1, 2])
-    check(assert_type(s.sample(frac=0.5), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s.sample(n=1), "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s.sample(frac=0.5), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.sample(n=1), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
 
 def test_types_nlargest_nsmallest() -> None:
     s = pd.Series([0, 1, 2])
-    check(assert_type(s.nlargest(1), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s.nlargest(1, "first"), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s.nsmallest(1, "last"), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s.nsmallest(1, "all"), "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s.nlargest(1), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.nlargest(1, "first"), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.nsmallest(1, "last"), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.nsmallest(1, "all"), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
 
 def test_types_filter() -> None:
     s = pd.Series(data=[1, 2, 3, 4], index=["cow", "coal", "coalesce", ""])
-    check(assert_type(s.filter(items=["cow"]), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s.filter(["cow"]), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s.filter(items=s.index), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s.filter(regex="co.*"), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s.filter(like="al"), "pd.Series[int]"), pd.Series, np.integer)
-    check(
-        assert_type(s.filter(lambda values: values > 2), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.filter(items=["cow"]), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(assert_type(s.filter(cond=s > 2), "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s.filter(["cow"]), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.filter(items=s.index), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.filter(regex="co.*"), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.filter(like="al"), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.filter(lambda values: values > 2), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.filter(cond=s > 2), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
     bools = [True, False, True, False]
-    check(assert_type(s.filter(cond=bools), "pd.Series[int]"), pd.Series, np.integer)
-    check(
-        assert_type(s.filter(cond=np.array(bools)), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.filter(cond=bools), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
-        assert_type(s.filter(cond=pd.Index(bools)), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.filter(cond=np.array(bools)), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.filter(cond=pd.Index(bools)), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
     mask = pd.array([True, None, True, False], dtype="boolean")
-    check(
-        assert_type(s.filter(cond=mask, na=True), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.filter(cond=mask, na=True), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
-        assert_type(s.filter(cond=[True, None, True, False]), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s.filter(cond=[True, None, True, False]), "pd.Series[int, DtypeObj]"
+        ),
+        np.dtypes.Int64DType,
         np.integer,
     )
     arrow_mask = pd.array([True, None, True, False], dtype="bool[pyarrow]")
-    check(
-        assert_type(s.filter(cond=arrow_mask), "pd.Series[int]"), pd.Series, np.integer
-    )
-    check(
-        assert_type(s.filter(cond=lambda _: arrow_mask), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.filter(cond=arrow_mask), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
+    check_series(
+        assert_type(s.filter(cond=lambda _: arrow_mask), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
         assert_type(
-            s.filter(cond=lambda values: values > 2, na="raise"), "pd.Series[int]"
+            s.filter(cond=lambda values: values > 2, na="raise"),
+            "pd.Series[int, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.Int64DType,
         np.integer,
     )
     if TYPE_CHECKING_INVALID_USAGE:
@@ -335,21 +439,37 @@ def test_types_setting() -> None:
 
 def test_types_drop() -> None:
     s = pd.Series([0, 1, 2])
-    check(assert_type(s.drop(0), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s.drop([0, 1]), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s.drop(0, axis=0), "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s.drop(0), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.drop([0, 1]), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.drop(0, axis=0), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
     with pytest_warns_inplace_pandas4("Series"):
         assert assert_type(s.drop([0, 1], inplace=True, errors="raise"), None) is None
     with pytest_warns_inplace_pandas4("Series"):
         assert assert_type(s.drop([0, 1], inplace=True, errors="ignore"), None) is None
     # GH 302
     s = pd.Series([0, 1, 2])
-    check(
-        assert_type(s.drop(pd.Index([0, 1])), "pd.Series[int]"), pd.Series, np.integer
+    check_series(
+        assert_type(s.drop(pd.Index([0, 1])), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+        np.integer,
     )
-    check(
-        assert_type(s.drop(index=pd.Index([0, 1])), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s.drop(index=pd.Index([0, 1])), "pd.Series[int, np.dtype[np.int64]]"
+        ),
+        np.dtypes.Int64DType,
         np.integer,
     )
 
@@ -378,16 +498,22 @@ def test_types_drop_multilevel() -> None:
         codes=[[0, 0, 0, 1, 1, 1], [0, 1, 2, 0, 1, 2]],
     )
     s = pd.Series(data=[1, 2, 3, 4, 5, 6], index=index)
-    check(
-        assert_type(s.drop(labels="first", level=1), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s.drop(labels="first", level=1), "pd.Series[int, np.dtype[np.int64]]"
+        ),
+        np.dtypes.Int64DType,
         np.integer,
     )
 
 
 def test_types_drop_duplicates() -> None:
     s = pd.Series([1.0, 2.0, 2.0])
-    check(assert_type(s.drop_duplicates(), "pd.Series[float]"), pd.Series, float)
+    check_series(
+        assert_type(s.drop_duplicates(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
 
     with pytest_warns_inplace_pandas4("Series"):
         assert assert_type(s.drop_duplicates(inplace=True), None) is None
@@ -401,7 +527,11 @@ def test_types_drop_duplicates() -> None:
 
 def test_types_dropna() -> None:
     s = pd.Series([1.0, np.nan, np.nan])
-    check(assert_type(s.dropna(), "pd.Series[float]"), pd.Series, float)
+    check_series(
+        assert_type(s.dropna(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
 
     with pytest_warns_inplace_pandas4("Series"):
         assert assert_type(s.dropna(axis=0, inplace=True), None) is None
@@ -429,36 +559,52 @@ def test_pop() -> None:
 
 def test_types_fillna() -> None:
     s = pd.Series([1.0, np.nan, np.nan, 3.0])
-    check(assert_type(s.fillna(0), "pd.Series[float]"), pd.Series, float)
-    check(assert_type(s.fillna(0, axis="index"), "pd.Series[float]"), pd.Series, float)
-    check(
-        assert_type(s.fillna(0, axis=0), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(s.fillna(0), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
         float,
     )
-    check(
-        assert_type(s.fillna(0, inplace=True), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(s.fillna(0, axis="index"), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    check_series(
+        assert_type(s.fillna(0, axis=0), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    check_series(
+        assert_type(s.fillna(0, inplace=True), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
         np.floating,
     )
-    check(assert_type(s.fillna(0), "pd.Series[float]"), pd.Series, float)
-    check(
-        assert_type(s.fillna(0, limit=1), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(s.fillna(0), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
         float,
     )
-    check(
-        assert_type(s.fillna(0, axis=None, limit=None), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(s.fillna(0, limit=1), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    check_series(
+        assert_type(s.fillna(0, axis=None, limit=None), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
         float,
     )
     # GH 263
-    check(assert_type(s.fillna(pd.NA), "pd.Series[float]"), pd.Series, float)
+    check_series(
+        assert_type(s.fillna(pd.NA), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
 
     timestamps = pd.Series([pd.Timestamp("2020-01-01"), pd.NaT])
-    check(
-        assert_type(timestamps.fillna(pd.NaT), "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(timestamps.fillna(pd.NaT), "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
 
@@ -469,17 +615,21 @@ def test_types_fillna() -> None:
 
 def test_types_sort_index() -> None:
     s = pd.Series([1, 2, 3], index=[2, 3, 1])
-    check(assert_type(s.sort_index(), "pd.Series[int]"), pd.Series, np.integer)
-    check(
-        assert_type(s.sort_index(ascending=False), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.sort_index(), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.sort_index(ascending=False), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
     with pytest_warns_inplace_pandas4("Series"):
         assert assert_type(s.sort_index(ascending=False, inplace=True), None) is None
-    check(
-        assert_type(s.sort_index(kind="mergesort"), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.sort_index(kind="mergesort"), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
 
@@ -487,34 +637,44 @@ def test_types_sort_index() -> None:
 # This was added in 1.1.0 https://pandas.pydata.org/docs/whatsnew/v1.1.0.html
 def test_types_sort_index_with_key() -> None:
     s = pd.Series([1, 2, 3], index=["a", "B", "c"])
-    check(
-        assert_type(s.sort_index(key=lambda k: k.str.lower()), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s.sort_index(key=lambda k: k.str.lower()), "pd.Series[int, DtypeObj]"
+        ),
+        np.dtypes.Int64DType,
         np.integer,
     )
 
 
 def test_types_sort_values() -> None:
     s = pd.Series([4, 2, 1, 3])
-    check(assert_type(s.sort_values(), "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s.sort_values(), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         s.sort_values(0)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-    check(assert_type(s.sort_values(axis=0), "pd.Series[int]"), pd.Series, np.integer)
-    check(
-        assert_type(s.sort_values(ascending=False), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.sort_values(axis=0), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.sort_values(ascending=False), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
     with pytest_warns_inplace_pandas4("Series"):
         assert assert_type(s.sort_values(inplace=True, kind="quicksort"), None) is None
-    check(
-        assert_type(s.sort_values(na_position="last"), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.sort_values(na_position="last"), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
-        assert_type(s.sort_values(ignore_index=True), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.sort_values(ignore_index=True), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
 
@@ -522,64 +682,78 @@ def test_types_sort_values() -> None:
 # This was added in 1.1.0 https://pandas.pydata.org/docs/whatsnew/v1.1.0.html
 def test_types_sort_values_with_key() -> None:
     s = pd.Series([1, 2, 3], index=[2, 3, 1])
-    check(
-        assert_type(s.sort_values(key=lambda k: -k), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.sort_values(key=lambda k: -k), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
 
 
 def test_series_pct_change() -> None:
     s = pd.Series([1, 2, 3], index=pd.date_range("2020", periods=3))
-    check(assert_type(s.pct_change(), "pd.Series[float]"), pd.Series, np.floating)
-    check(
-        assert_type(s.pct_change(periods=-1), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(s.pct_change(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
         np.floating,
     )
-    check(
-        assert_type(s.pct_change(fill_method=None), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(s.pct_change(periods=-1), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        np.floating,
+    )
+    check_series(
+        assert_type(s.pct_change(fill_method=None), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
         np.floating,
     )
 
 
 def test_types_rank() -> None:
     s = pd.Series([1, 1, 2, 5, 6, np.nan])
-    check(assert_type(s.rank(), "pd.Series[float]"), pd.Series, np.float64)
-    check(
-        assert_type(s.rank(axis=0, na_option="bottom"), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(s.rank(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
         np.float64,
     )
-    check(
-        assert_type(s.rank(method="min", pct=True), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(s.rank(axis=0, na_option="bottom"), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
         np.float64,
     )
-    check(
-        assert_type(s.rank(method="dense", ascending=True), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(s.rank(method="min", pct=True), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
         np.float64,
     )
-    check(
-        assert_type(s.rank(method="first", numeric_only=True), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s.rank(method="dense", ascending=True), "pd.Series[float, DtypeObj]"
+        ),
+        np.dtypes.Float64DType,
+        np.float64,
+    )
+    check_series(
+        assert_type(
+            s.rank(method="first", numeric_only=True), "pd.Series[float, DtypeObj]"
+        ),
+        np.dtypes.Float64DType,
         np.float64,
     )
     s2 = pd.Series([1, 1, 2, 5, 6, np.nan])
-    check(
-        assert_type(s2.rank(method="first", numeric_only=True), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s2.rank(method="first", numeric_only=True), "pd.Series[float, DtypeObj]"
+        ),
+        np.dtypes.Float64DType,
         np.float64,
     )
 
 
 def test_types_mean() -> None:
     s = pd.Series([1, 2, 3, np.nan])
-    check(
-        assert_type(s.groupby(level=0).mean(), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(s.groupby(level=0).mean(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
         np.float64,
     )
     check(assert_type(s.mean(skipna=False), float), float)
@@ -588,9 +762,9 @@ def test_types_mean() -> None:
 
 def test_types_median() -> None:
     s = pd.Series([1, 2, 3, np.nan])
-    check(
-        assert_type(s.groupby(level=0).median(), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(s.groupby(level=0).median(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
         np.float64,
     )
     check(assert_type(s.median(skipna=False), float), float)
@@ -614,25 +788,27 @@ def test_types_sum() -> None:
     # 2. Runtime return types of `series.sum(min_count=...)` are NOT
     #    tested (because of potential `nan`s).
 
-    s0 = assert_type(pd.Series([1.0, 2.0, 3.0, np.nan]), "pd.Series[float]")
+    s0 = assert_type(pd.Series([1.0, 2.0, 3.0, np.nan]), "pd.Series[float, DtypeObj]")
     check(assert_type(s0.sum(), float), np.float64)
     check(assert_type(s0.sum(skipna=False), float), np.float64)
     check(assert_type(s0.sum(numeric_only=False), float), np.float64)
     assert_type(s0.sum(min_count=4), float)
 
-    s1 = assert_type(pd.Series([False, True], dtype=bool), "pd.Series[bool]")
+    s1 = assert_type(pd.Series([False, True], dtype=bool), "pd.Series[bool, DtypeObj]")
     check(assert_type(s1.sum(), "int"), np.integer)
     check(assert_type(s1.sum(skipna=False), "int"), np.integer)
     check(assert_type(s1.sum(numeric_only=False), "int"), np.integer)
     assert_type(s1.sum(min_count=4), "int")
 
-    s2 = assert_type(pd.Series([0, 1], dtype=int), "pd.Series[int]")
+    s2 = assert_type(pd.Series([0, 1], dtype=int), "pd.Series[int, DtypeObj]")
     check(assert_type(s2.sum(), "int"), np.integer)
     check(assert_type(s2.sum(skipna=False), "int"), np.integer)
     check(assert_type(s2.sum(numeric_only=False), "int"), np.integer)
     assert_type(s2.sum(min_count=4), "int")
 
-    s3 = assert_type(pd.Series([1, 2, 3, np.nan], dtype=float), "pd.Series[float]")
+    s3 = assert_type(
+        pd.Series([1, 2, 3, np.nan], dtype=float), "pd.Series[float, DtypeObj]"
+    )
     check(assert_type(s3.sum(), "float"), np.float64)
     check(assert_type(s3.sum(skipna=False), "float"), np.float64)
     check(assert_type(s3.sum(numeric_only=False), "float"), np.float64)
@@ -641,10 +817,20 @@ def test_types_sum() -> None:
 
 def test_types_cumsum() -> None:
     s = pd.Series([1, 2, 3, np.nan])
-    check(assert_type(s.cumsum(), "pd.Series[float]"), pd.Series, np.floating)
-    check(assert_type(s.cumsum(axis=0), "pd.Series[float]"), pd.Series, np.floating)
-    check(
-        assert_type(s.cumsum(skipna=False), "pd.Series[float]"), pd.Series, np.floating
+    check_series(
+        assert_type(s.cumsum(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        np.floating,
+    )
+    check_series(
+        assert_type(s.cumsum(axis=0), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        np.floating,
+    )
+    check_series(
+        assert_type(s.cumsum(skipna=False), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        np.floating,
     )
 
 
@@ -652,9 +838,9 @@ def test_types_min() -> None:
     s = pd.Series([1, 2, 3, np.nan])
     check(assert_type(s.min(), float), np.floating)
     check(assert_type(s.min(axis=0), float), np.floating)
-    check(
-        assert_type(s.groupby(level=0).min(), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(s.groupby(level=0).min(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
         np.floating,
     )
     check(assert_type(s.min(skipna=False), float), np.floating)
@@ -667,9 +853,9 @@ def test_types_max() -> None:
     s = pd.Series([1, 2, 3, np.nan])
     check(assert_type(s.max(), float), np.floating)
     check(assert_type(s.max(axis=0), float), np.floating)
-    check(
-        assert_type(s.groupby(level=0).max(), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(s.groupby(level=0).max(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
         np.floating,
     )
     check(assert_type(s.max(skipna=False), float), np.floating)
@@ -684,21 +870,25 @@ def test_types_groupby_level() -> None:
         [(0, 0, 1), (0, 1, 2), (0, 0, 3)], names=["col1", "col2", "col3"]
     )
     s = pd.Series([1, 2, 3], index=index)
-    check(
-        assert_type(s.groupby(level=["col1", "col2"]).sum(), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s.groupby(level=["col1", "col2"]).sum(), "pd.Series[int, DtypeObj]"
+        ),
+        np.dtypes.Int64DType,
         np.integer,
     )
 
 
 def test_types_quantile() -> None:
     i = pd.Series([1, 2, 3, 10])
-    check(
-        assert_type(i.quantile([0.25, 0.5]), "pd.Series[float]"), pd.Series, np.floating
+    check_series(
+        assert_type(i.quantile([0.25, 0.5]), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        np.floating,
     )
-    check(
-        assert_type(i.quantile([0.25, 0.5], "lower"), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(i.quantile([0.25, 0.5], "lower"), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
     check(assert_type(i.quantile(0.75), np.floating), np.floating)
@@ -710,16 +900,20 @@ def test_types_quantile() -> None:
     check(assert_type(i.quantile(interpolation="nearest"), np.integer), np.integer)
 
     f = pd.Series([1.0, 2, 3, 10])
-    check(
-        assert_type(f.quantile([0.25, 0.5]), "pd.Series[float]"), pd.Series, np.floating
+    check_series(
+        assert_type(f.quantile([0.25, 0.5]), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        np.floating,
     )
     check(assert_type(f.quantile(0.75), np.floating), np.floating)
     check(assert_type(f.quantile(), np.floating), np.floating)
     check(assert_type(f.quantile(interpolation="nearest"), np.floating), np.floating)
 
     a = pd.DataFrame({0: f})[0]
-    check(
-        assert_type(a.quantile([0.25, 0.5]), "pd.Series[float]"), pd.Series, np.floating
+    check_series(
+        assert_type(a.quantile([0.25, 0.5]), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        np.floating,
     )
     check(assert_type(a.quantile(0.75), np.floating), np.floating)
     check(assert_type(a.quantile(), np.floating), np.floating)
@@ -737,168 +931,231 @@ def test_types_clip() -> None:
     s = pd.Series([-10, 2, 3, 10])
     lower = pd.Series([-10, -10, -3, -10])
     upper = pd.Series([50, 52, 53, 51])
-    check(
-        assert_type(s.clip(lower=None, upper=None), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=0, upper=5), "pd.Series[int]"), pd.Series, np.integer
-    )
-    check(
-        assert_type(s.clip(lower=0, upper=None), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=None, upper=5), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=None, upper=None, inplace=True), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=0, upper=5, inplace=True), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=0, upper=None, inplace=True), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=None, upper=None, inplace=True), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=None, upper=5, inplace=True), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=lower, upper=upper), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=lower, upper=upper, axis=0), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=lower, upper=upper, axis="index"), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=lower, upper=upper, inplace=True), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
+    check_series(
         assert_type(
-            s.clip(lower=lower, upper=upper, axis=0, inplace=True), "pd.Series[int]"
+            s.clip(lower=None, upper=None), "pd.Series[int, np.dtype[np.int64]]"
         ),
-        pd.Series,
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
+    check_series(
+        assert_type(s.clip(lower=0, upper=5), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.clip(lower=0, upper=None), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.clip(lower=None, upper=5), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(
+            s.clip(lower=None, upper=None, inplace=True),
+            "pd.Series[int, np.dtype[np.int64]]",
+        ),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.clip(lower=0, upper=5, inplace=True), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(
+            s.clip(lower=0, upper=None, inplace=True), "pd.Series[int, DtypeObj]"
+        ),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(
+            s.clip(lower=None, upper=None, inplace=True),
+            "pd.Series[int, np.dtype[np.int64]]",
+        ),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(
+            s.clip(lower=None, upper=5, inplace=True), "pd.Series[int, DtypeObj]"
+        ),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.clip(lower=lower, upper=upper), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(
+            s.clip(lower=lower, upper=upper, axis=0), "pd.Series[int, DtypeObj]"
+        ),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(
+            s.clip(lower=lower, upper=upper, axis="index"), "pd.Series[int, DtypeObj]"
+        ),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(
+            s.clip(lower=lower, upper=upper, inplace=True), "pd.Series[int, DtypeObj]"
+        ),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(
+            s.clip(lower=lower, upper=upper, axis=0, inplace=True),
+            "pd.Series[int, DtypeObj]",
+        ),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
         assert_type(
             s.clip(lower=lower, upper=upper, axis="index", inplace=True),
-            "pd.Series[int]",
+            "pd.Series[int, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.Int64DType,
         np.integer,
     )
 
     # without lower
-    check(assert_type(s.clip(upper=None), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s.clip(upper=5), "pd.Series[int]"), pd.Series, np.integer)
-    check(
-        assert_type(s.clip(upper=None, inplace=True), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.clip(upper=None), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
-        assert_type(s.clip(upper=5, inplace=True), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.clip(upper=5), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(assert_type(s.clip(upper=upper), "pd.Series[int]"), pd.Series, np.integer)
-    check(
-        assert_type(s.clip(upper=upper, axis=0), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s.clip(upper=None, inplace=True), "pd.Series[int, np.dtype[np.int64]]"
+        ),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
-        assert_type(s.clip(upper=upper, axis="index"), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.clip(upper=5, inplace=True), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
-        assert_type(s.clip(upper=upper, inplace=True), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.clip(upper=upper), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
-        assert_type(s.clip(upper=upper, axis=0, inplace=True), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.clip(upper=upper, axis=0), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
-        assert_type(s.clip(upper=upper, axis="index", inplace=True), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.clip(upper=upper, axis="index"), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.clip(upper=upper, inplace=True), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(
+            s.clip(upper=upper, axis=0, inplace=True), "pd.Series[int, DtypeObj]"
+        ),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(
+            s.clip(upper=upper, axis="index", inplace=True), "pd.Series[int, DtypeObj]"
+        ),
+        np.dtypes.Int64DType,
         np.integer,
     )
 
     # without upper
-    check(assert_type(s.clip(lower=None), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s.clip(lower=0), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s.clip(lower=None), "pd.Series[int]"), pd.Series, np.integer)
-    check(
-        assert_type(s.clip(lower=None, inplace=True), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.clip(lower=None), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
-        assert_type(s.clip(lower=0, inplace=True), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.clip(lower=0), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
-        assert_type(s.clip(lower=None, inplace=True), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.clip(lower=None), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(assert_type(s.clip(lower=lower), "pd.Series[int]"), pd.Series, np.integer)
-    check(
-        assert_type(s.clip(lower=lower, axis=0), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s.clip(lower=None, inplace=True), "pd.Series[int, np.dtype[np.int64]]"
+        ),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
-        assert_type(s.clip(lower=lower, axis="index"), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.clip(lower=0, inplace=True), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
-        assert_type(s.clip(lower=lower, inplace=True), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s.clip(lower=None, inplace=True), "pd.Series[int, np.dtype[np.int64]]"
+        ),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
-        assert_type(s.clip(lower=lower, axis=0, inplace=True), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.clip(lower=lower), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
-        assert_type(s.clip(lower=lower, axis="index", inplace=True), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.clip(lower=lower, axis=0), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.clip(lower=lower, axis="index"), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.clip(lower=lower, inplace=True), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(
+            s.clip(lower=lower, axis=0, inplace=True), "pd.Series[int, DtypeObj]"
+        ),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(
+            s.clip(lower=lower, axis="index", inplace=True), "pd.Series[int, DtypeObj]"
+        ),
+        np.dtypes.Int64DType,
         np.integer,
     )
 
@@ -909,7 +1166,11 @@ def test_types_clip() -> None:
 
 def test_types_abs() -> None:
     s = pd.Series([-10, 2, 3, 10])
-    check(assert_type(s.abs(), "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s.abs(), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
 
 def test_types_var() -> None:
@@ -941,10 +1202,14 @@ def test_types_idxmax() -> None:
 
 def test_types_value_counts() -> None:
     s = pd.Series(["a", "b"])
-    check(assert_type(s.value_counts(), "pd.Series[int]"), pd.Series, np.integer)
-    check(
-        assert_type(s.value_counts(normalize=True), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(s.value_counts(), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.value_counts(normalize=True), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
         float,
     )
 
@@ -960,9 +1225,19 @@ def test_types_apply() -> None:
     def square(x: float, _extra: int = 0) -> float:
         return x**2
 
-    check(assert_type(s.apply(square), pd.Series), pd.Series, float)
-    check(assert_type(s.apply(np.exp), pd.Series), pd.Series, float)
-    check(assert_type(s.apply(str), pd.Series), pd.Series, str)
+    check_series(
+        assert_type(s.apply(square), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    check_series(
+        assert_type(s.apply(np.exp), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    check_series(
+        assert_type(s.apply(str), "pd.Series[Any, DtypeObj]"), pd.StringDtype, str
+    )
 
     def makeseries(x: float, _extra: int = 0) -> pd.Series:
         return pd.Series([x, 2 * x])
@@ -979,26 +1254,46 @@ def test_types_apply() -> None:
     def retlist(x: float, _extra: int = 0) -> list[float]:
         return [x]
 
-    check(assert_type(s.apply(retlist), pd.Series), pd.Series, list)
+    check_series(
+        assert_type(s.apply(retlist), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        list,
+    )
 
     def get_depth(url: str) -> int:
         return len(url)
 
     ss = s.astype(str)
-    check(assert_type(ss.apply(get_depth), pd.Series), pd.Series, np.integer)
+    check_series(
+        assert_type(ss.apply(get_depth), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
-    check(assert_type(s.apply(lambda _: pd.NA), pd.Series), pd.Series, NAType)
+    check_series(
+        assert_type(s.apply(lambda _: pd.NA), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        NAType,
+    )
 
     def makeoffset(x: float, extra: int) -> BaseOffset:
         return pd.offsets.Day(int(x) + extra)
 
     for args in ((1,), [1]):
-        check(assert_type(s.apply(square, args=args), pd.Series), pd.Series, float)
-        check(assert_type(s.apply(retlist, args=args), pd.Series), pd.Series, list)
+        check_series(
+            assert_type(s.apply(square, args=args), "pd.Series[Any, DtypeObj]"),
+            np.dtypes.Float64DType,
+            float,
+        )
+        check_series(
+            assert_type(s.apply(retlist, args=args), "pd.Series[Any, DtypeObj]"),
+            np.dtypes.ObjectDType,
+            list,
+        )
         check(assert_type(s.apply(makeseries, args=args), pd.DataFrame), pd.DataFrame)
-        check(
-            assert_type(s.apply(makeoffset, args), "pd.Series[BaseOffset]"),
-            pd.Series,
+        check_series(
+            assert_type(s.apply(makeoffset, args), "pd.Series[BaseOffset, DtypeObj]"),
+            np.dtypes.ObjectDType,
             BaseOffset,
         )
 
@@ -1015,27 +1310,33 @@ def test_types_element_wise_arithmetic() -> None:
     s2 = pd.Series([7, -5, 10])
 
     # TODO: remove the ignore astral-sh/ty#4401
-    check(
+    check_series(
         assert_type(
-            s.add(s2, fill_value=0), "pd.Series[int]"
+            s.add(s2, fill_value=0), "pd.Series[int, DtypeObj]"
         ),  # ty: ignore[type-assertion-failure]
-        pd.Series,
+        np.dtypes.Int64DType,
         np.integer,
     )
 
-    check(assert_type(s.sub(s2, fill_value=0), "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s.sub(s2, fill_value=0), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
     # TODO: remove the ignore astral-sh/ty#4401
-    check(
+    check_series(
         assert_type(
-            s.mul(s2, fill_value=0), "pd.Series[int]"
+            s.mul(s2, fill_value=0), "pd.Series[int, DtypeObj]"
         ),  # ty: ignore[type-assertion-failure]
-        pd.Series,
+        np.dtypes.Int64DType,
         np.integer,
     )
 
-    check(
-        assert_type(s.div(s2, fill_value=0), "pd.Series[float]"), pd.Series, np.float64
+    check_series(
+        assert_type(s.div(s2, fill_value=0), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        np.float64,
     )
 
     _res_floordiv2: pd.Series = s.floordiv(s2, fill_value=0)
@@ -1046,7 +1347,13 @@ def test_types_element_wise_arithmetic() -> None:
     _res_pow: pd.Series = s ** s2.abs()
     _res_pow2: pd.Series = s.pow(s2.abs(), fill_value=0)
 
-    check(assert_type(divmod(s, s2), tuple["pd.Series[int]", "pd.Series[int]"]), tuple)
+    check(
+        assert_type(
+            divmod(s, s2),
+            "tuple[pd.Series[int, np.dtype[np.int64]], pd.Series[int, np.dtype[np.int64]]]",
+        ),
+        tuple,
+    )
 
 
 def test_types_bool_removed() -> None:
@@ -1059,19 +1366,33 @@ def test_types_bool_removed() -> None:
 def test_types_scalar_arithmetic() -> None:
     s = pd.Series([0, 1, -10])
 
-    check(assert_type(s.add(1, fill_value=0), "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s.add(1, fill_value=0), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
-    check(assert_type(s.sub(1, fill_value=0), "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s.sub(1, fill_value=0), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
-    check(assert_type(s.mul(1, fill_value=0), "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s.mul(1, fill_value=0), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
-    check(
-        assert_type(s.truediv(2, fill_value=0), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(s.truediv(2, fill_value=0), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
         np.floating,
     )
-    check(
-        assert_type(s.div(2, fill_value=0), "pd.Series[float]"), pd.Series, np.floating
+    check_series(
+        assert_type(s.div(2, fill_value=0), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        np.floating,
     )
 
     _res_floordiv2: pd.Series = s.floordiv(2, fill_value=0)
@@ -1126,20 +1447,53 @@ def test_types_groupby() -> None:
 
 def test_types_groupby_methods() -> None:
     s = pd.Series([4, 2, 1, 8], index=["a", "b", "a", "b"], dtype=int)
-    check(assert_type(s.groupby(level=0).sum(), "pd.Series[int]"), pd.Series, np.int_)
-    check(assert_type(s.groupby(level=0).prod(), "pd.Series[int]"), pd.Series, np.int_)
-    check(assert_type(s.groupby(level=0).sem(), "pd.Series[float]"), pd.Series, float)
-    check(assert_type(s.groupby(level=0).std(), "pd.Series[float]"), pd.Series, float)
-    check(assert_type(s.groupby(level=0).var(), "pd.Series[float]"), pd.Series, float)
-    check(assert_type(s.groupby(level=0).tail(), "pd.Series[int]"), pd.Series, np.int_)
-    check(assert_type(s.groupby(level=0).unique(), pd.Series), pd.Series)
-    check(assert_type(s.groupby(level=0).idxmax(), pd.Series), pd.Series)
-    check(assert_type(s.groupby(level=0).idxmin(), pd.Series), pd.Series)
+    check_series(
+        assert_type(s.groupby(level=0).sum(), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.int_,
+    )
+    check_series(
+        assert_type(s.groupby(level=0).prod(), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.int_,
+    )
+    check_series(
+        assert_type(s.groupby(level=0).sem(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    check_series(
+        assert_type(s.groupby(level=0).std(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    check_series(
+        assert_type(s.groupby(level=0).var(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    check_series(
+        assert_type(s.groupby(level=0).tail(), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.int_,
+    )
+    check_series(
+        assert_type(s.groupby(level=0).unique(), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+    )
+    check_series(
+        assert_type(s.groupby(level=0).idxmax(), "pd.Series[Any, DtypeObj]"),
+        pd.StringDtype,
+    )
+    check_series(
+        assert_type(s.groupby(level=0).idxmin(), "pd.Series[Any, DtypeObj]"),
+        pd.StringDtype,
+    )
 
     s2 = pd.Series(["w", "x", "y", "z"], index=[3, 4, 3, 4], dtype=str)
-    check(
-        assert_type(s2.groupby(level=0).count(), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s2.groupby(level=0).count(), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
 
@@ -1163,40 +1517,60 @@ def test_groupby_result() -> None:
     multi_index = pd.MultiIndex.from_tuples([(0, 0), (0, 1), (1, 0)], names=["a", "b"])
     s = pd.Series([0, 1, 2], index=multi_index, dtype=int)
     iterator = s.groupby(["a", "b"]).__iter__()
-    assert_type(iterator, Iterator[tuple[tuple[Hashable, ...], "pd.Series[int]"]])
+    assert_type(
+        iterator, "Iterator[tuple[tuple[Hashable, ...], pd.Series[int, DtypeObj]]]"
+    )
     index, value = next(iterator)
-    assert_type((index, value), tuple[tuple[Hashable, ...], "pd.Series[int]"])
+    assert_type((index, value), "tuple[tuple[Hashable, ...], pd.Series[int, DtypeObj]]")
 
     check(assert_type(index, tuple[Hashable, ...]), tuple, int)
 
-    check(assert_type(value, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(value, "pd.Series[int, DtypeObj]"), np.dtypes.Int64DType, np.integer
+    )
 
     iterator2 = s.groupby("a").__iter__()
-    assert_type(iterator2, Iterator[tuple[Scalar, "pd.Series[int]"]])
+    assert_type(iterator2, "Iterator[tuple[Scalar, pd.Series[int, DtypeObj]]]")
     index2, value2 = next(iterator2)
-    assert_type((index2, value2), tuple[Scalar, "pd.Series[int]"])
+    assert_type((index2, value2), "tuple[Scalar, pd.Series[int, DtypeObj]]")
 
     check(assert_type(index2, Scalar), int)
-    check(assert_type(value2, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(value2, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
     # GH 674
     # grouping by pd.MultiIndex should always resolve to a tuple as well
     iterator3 = s.groupby(multi_index).__iter__()
-    assert_type(iterator3, Iterator[tuple[tuple[Hashable, ...], "pd.Series[int]"]])
+    assert_type(
+        iterator3, "Iterator[tuple[tuple[Hashable, ...], pd.Series[int, DtypeObj]]]"
+    )
     index3, value3 = next(iterator3)
-    assert_type((index3, value3), tuple[tuple[Hashable, ...], "pd.Series[int]"])
+    assert_type(
+        (index3, value3), "tuple[tuple[Hashable, ...], pd.Series[int, DtypeObj]]"
+    )
 
     check(assert_type(index3, tuple[Hashable, ...]), tuple, int)
-    check(assert_type(value3, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(value3, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
     # Explicit by=None
     iterator4 = s.groupby(None, level=0).__iter__()
-    assert_type(iterator4, Iterator[tuple[Scalar, "pd.Series[int]"]])
+    assert_type(iterator4, "Iterator[tuple[Scalar, pd.Series[int, DtypeObj]]]")
     index4, value4 = next(iterator4)
-    assert_type((index4, value4), tuple[Scalar, "pd.Series[int]"])
+    assert_type((index4, value4), "tuple[Scalar, pd.Series[int, DtypeObj]]")
 
     check(assert_type(index4, Scalar), int)
-    check(assert_type(value4, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(value4, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
     # Want to make sure these cases are differentiated
     for (_k1, _k2), _g in s.groupby(["a", "b"]):
@@ -1223,30 +1597,40 @@ def test_groupby_result_for_scalar_indexes() -> None:
 
     period_index = pd.PeriodIndex(dates, freq="M")
     iterator = s.groupby(period_index).__iter__()
-    assert_type(iterator, Iterator[tuple[pd.Period, "pd.Series[int]"]])
+    assert_type(iterator, "Iterator[tuple[pd.Period, pd.Series[int, DtypeObj]]]")
     index, value = next(iterator)
-    assert_type((index, value), tuple[pd.Period, "pd.Series[int]"])
+    assert_type((index, value), "tuple[pd.Period, pd.Series[int, DtypeObj]]")
 
     check(assert_type(index, pd.Period), pd.Period)
-    check(assert_type(value, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(value, "pd.Series[int, DtypeObj]"), np.dtypes.Int64DType, np.integer
+    )
 
     dt_index = pd.DatetimeIndex(dates)
     iterator2 = s.groupby(dt_index).__iter__()
-    assert_type(iterator2, Iterator[tuple[pd.Timestamp, "pd.Series[int]"]])
+    assert_type(iterator2, "Iterator[tuple[pd.Timestamp, pd.Series[int, DtypeObj]]]")
     index2, value2 = next(iterator2)
-    assert_type((index2, value2), tuple[pd.Timestamp, "pd.Series[int]"])
+    assert_type((index2, value2), "tuple[pd.Timestamp, pd.Series[int, DtypeObj]]")
 
     check(assert_type(index2, pd.Timestamp), pd.Timestamp)
-    check(assert_type(value2, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(value2, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
     tdelta_index = pd.TimedeltaIndex(dates - pd.Timestamp("2020-01-01"))
     iterator3 = s.groupby(tdelta_index).__iter__()
-    assert_type(iterator3, Iterator[tuple[pd.Timedelta, "pd.Series[int]"]])
+    assert_type(iterator3, "Iterator[tuple[pd.Timedelta, pd.Series[int, DtypeObj]]]")
     index3, value3 = next(iterator3)
-    assert_type((index3, value3), tuple[pd.Timedelta, "pd.Series[int]"])
+    assert_type((index3, value3), "tuple[pd.Timedelta, pd.Series[int, DtypeObj]]")
 
     check(assert_type(index3, pd.Timedelta), pd.Timedelta)
-    check(assert_type(value3, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(value3, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
     intervals: list[pd.Interval[pd.Timestamp]] = [
         pd.Interval(date, date + pd.DateOffset(days=1), closed="left") for date in dates
@@ -1255,13 +1639,20 @@ def test_groupby_result_for_scalar_indexes() -> None:
     assert_type(interval_index, "pd.IntervalIndex[pd.Interval[pd.Timestamp]]")
     iterator4 = s.groupby(interval_index).__iter__()
     assert_type(
-        iterator4, Iterator[tuple["pd.Interval[pd.Timestamp]", "pd.Series[int]"]]
+        iterator4,
+        "Iterator[tuple[pd.Interval[pd.Timestamp], pd.Series[int, DtypeObj]]]",
     )
     index4, value4 = next(iterator4)
-    assert_type((index4, value4), tuple["pd.Interval[pd.Timestamp]", "pd.Series[int]"])
+    assert_type(
+        (index4, value4), "tuple[pd.Interval[pd.Timestamp], pd.Series[int, DtypeObj]]"
+    )
 
     check(assert_type(index4, "pd.Interval[pd.Timestamp]"), pd.Interval)
-    check(assert_type(value4, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(value4, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
     for _p, _g in s.groupby(period_index):
         pass
@@ -1281,27 +1672,36 @@ def test_groupby_result_for_ambiguous_indexes() -> None:
     s = pd.Series([0, 1, 2], index=["a", "b", "a"], dtype=int)
     # this will use pd.Index which is ambiguous
     iterator = s.groupby(s.index).__iter__()
-    assert_type(iterator, Iterator[tuple[Any, "pd.Series[int]"]])
+    assert_type(iterator, "Iterator[tuple[Any, pd.Series[int, DtypeObj]]]")
     index, value = next(iterator)
-    assert_type((index, value), tuple[Any, "pd.Series[int]"])
+    assert_type((index, value), "tuple[Any, pd.Series[int, DtypeObj]]")
 
     check(assert_type(index, Any), str)
-    check(assert_type(value, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(value, "pd.Series[int, DtypeObj]"), np.dtypes.Int64DType, np.integer
+    )
 
     # categorical indexes are also ambiguous
     categorical_index = pd.CategoricalIndex(s.index)
     iterator2 = s.groupby(categorical_index).__iter__()
-    assert_type(iterator2, Iterator[tuple[Any, "pd.Series[int]"]])
+    assert_type(iterator2, "Iterator[tuple[Any, pd.Series[int, DtypeObj]]]")
     index2, value2 = next(iterator2)
-    check(assert_type((index2, value2), tuple[Any, "pd.Series[int]"]), tuple)
+    check(assert_type((index2, value2), "tuple[Any, pd.Series[int, DtypeObj]]"), tuple)
 
     check(assert_type(index2, Any), str)
-    check(assert_type(value2, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(value2, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
 
 def test_types_groupby_agg() -> None:
     s = pd.Series([4, 2, 1, 8], index=["a", "b", "a", "b"])
-    check(assert_type(s.groupby(level=0).agg("sum"), pd.Series), pd.Series)
+    check_series(
+        assert_type(s.groupby(level=0).agg("sum"), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
     check(
         assert_type(s.groupby(level=0).agg(["min", "sum"]), pd.DataFrame), pd.DataFrame
     )
@@ -1310,9 +1710,9 @@ def test_types_groupby_agg() -> None:
         # type of `sum` not well inferred by mypy
         return s.sum()
 
-    check(
-        assert_type(s.groupby(level=0).agg(sum_sr), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.groupby(level=0).agg(sum_sr), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
     check(assert_type(s.groupby(level=0).agg([min, sum]), pd.DataFrame), pd.DataFrame)
@@ -1323,7 +1723,10 @@ def test_types_groupby_agg() -> None:
     check(assert_type(gb.agg(lo="min", one=lambda _: 1), pd.DataFrame), pd.DataFrame)
     check(assert_type(gb.aggregate(None, lo="min"), pd.DataFrame), pd.DataFrame)
     check(assert_type(gb.agg(lo="min", engine="cython"), pd.DataFrame), pd.DataFrame)
-    check(assert_type(gb.agg("quantile", q=0.3), pd.Series), pd.Series)
+    check_series(
+        assert_type(gb.agg("quantile", q=0.3), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         gb.agg(lo=("a", "min"))  # type: ignore[call-overload] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[invalid-argument-type]
@@ -1338,31 +1741,44 @@ def test_types_groupby_transform() -> None:
     ) -> pd.Series[float]:
         return x / (2.0 if pos_arg else 1.0)
 
-    check(
+    check_series(
         assert_type(
             s.groupby(lambda x: x).transform(transform_func, True, kw_arg="foo"),
-            "pd.Series[float]",
+            "pd.Series[float, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.Float64DType,
         float,
     )
-    check(
+    check_series(
         assert_type(
             s.groupby(lambda x: x).transform(
                 transform_func, True, engine="cython", kw_arg="foo"
             ),
-            "pd.Series[float]",
+            "pd.Series[float, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.Float64DType,
         float,
     )
-    check(assert_type(s.groupby(lambda x: x).transform("mean"), pd.Series), pd.Series)
-    check(assert_type(s.groupby(lambda x: x).transform("first"), pd.Series), pd.Series)
+    check_series(
+        assert_type(
+            s.groupby(lambda x: x).transform("mean"), "pd.Series[Any, DtypeObj]"
+        ),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(
+            s.groupby(lambda x: x).transform("first"), "pd.Series[Any, DtypeObj]"
+        ),
+        np.dtypes.Int64DType,
+    )
 
 
 def test_types_groupby_aggregate() -> None:
     s = pd.Series([4, 2, 1, 8], index=["a", "b", "a", "b"])
-    check(assert_type(s.groupby(level=0).aggregate("sum"), pd.Series), pd.Series)
+    check_series(
+        assert_type(s.groupby(level=0).aggregate("sum"), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
     check(
         assert_type(s.groupby(level=0).aggregate(["min", "sum"]), pd.DataFrame),
         pd.DataFrame,
@@ -1372,21 +1788,22 @@ def test_types_groupby_aggregate() -> None:
         return s.astype(float).min()
 
     s = pd.Series([1, 2, 3, 4])
-    check(
-        assert_type(s.groupby([1, 1, 2, 2]).agg(func), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(s.groupby([1, 1, 2, 2]).agg(func), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
         np.floating,
     )
-    check(
-        assert_type(s.groupby(level=0).aggregate(func), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(s.groupby(level=0).aggregate(func), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
         np.floating,
     )
-    check(
+    check_series(
         assert_type(
-            s.groupby(level=0).aggregate(func, engine="cython"), "pd.Series[float]"
+            s.groupby(level=0).aggregate(func, engine="cython"),
+            "pd.Series[float, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.Float64DType,
         np.floating,
     )
 
@@ -1396,9 +1813,9 @@ def test_types_groupby_aggregate() -> None:
         # type of `sum` not well inferred by mypy
         return s.sum()
 
-    check(
-        assert_type(s.groupby(level=0).aggregate(sum_sr), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.groupby(level=0).aggregate(sum_sr), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
     check(
@@ -1423,7 +1840,11 @@ def test_types_groupby_iter() -> None:
         assert_type(first_group[0], bool),
         bool,
     )
-    check(assert_type(first_group[1], "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(first_group[1], "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
 
 def test_types_plot() -> None:
@@ -1434,22 +1855,25 @@ def test_types_plot() -> None:
 
 def test_types_window() -> None:
     s = pd.Series([0, 1, 1, 0, 5, 1, -10])
-    check(assert_type(s.expanding(), "Expanding[pd.Series]"), Expanding)
-    check(assert_type(s.rolling(2, center=True), "Rolling[pd.Series]"), Rolling)
-
-    check(assert_type(s.rolling(2), "Rolling[pd.Series]"), Rolling)
-
+    check(assert_type(s.expanding(), "Expanding[pd.Series[Any, DtypeObj]]"), Expanding)
     check(
-        assert_type(s.rolling(2).agg("sum"), pd.Series),
-        pd.Series,
+        assert_type(s.rolling(2, center=True), "Rolling[pd.Series[Any, DtypeObj]]"),
+        Rolling,
+    )
+
+    check(assert_type(s.rolling(2), "Rolling[pd.Series[Any, DtypeObj]]"), Rolling)
+
+    check_series(
+        assert_type(s.rolling(2).agg("sum"), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
     )
     check(
         assert_type(s.rolling(2).agg(["max", "min"]), pd.DataFrame),
         pd.DataFrame,
     )
-    check(
-        assert_type(s.rolling(2).agg(sum), pd.Series),
-        pd.Series,
+    check_series(
+        assert_type(s.rolling(2).agg(sum), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
     )
     check(
         assert_type(s.rolling(2).agg([max, min]), pd.DataFrame),
@@ -1509,37 +1933,79 @@ def test_types_between() -> None:
     s1 = pd.Series([1, 2, 3])
     s2 = pd.Series([0, 1, 2])
     s3 = pd.Series([2, 3, 4])
-    check(assert_type(s1.between(0, 2), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(
-        assert_type(s1.between([0, 1, 2], [2, 3, 4]), "pd.Series[bool]"),
-        pd.Series,
+    check_series(
+        assert_type(s1.between(0, 2), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
         np.bool_,
     )
-    check(assert_type(s1.between(s2, s3), "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(s1.between([0, 1, 2], [2, 3, 4]), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(s1.between(s2, s3), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
 
 def test_types_agg() -> None:
     s = pd.Series([1, 2, 3], index=["col1", "col2", "col3"])
     check(assert_type(s.agg("min"), int), np.integer)
-    check(assert_type(s.agg(["min", "max"]), pd.Series), pd.Series, np.integer)
-    check(assert_type(s.agg({"a": "min"}), pd.Series), pd.Series, np.integer)
+    check_series(
+        assert_type(s.agg(["min", "max"]), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.agg({"a": "min"}), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
     check(assert_type(s.agg("mean", axis=0), float), np.float64)
     check(assert_type(s.agg(min), int), int)
-    check(assert_type(s.agg([min, max]), pd.Series), pd.Series, np.integer)
-    check(assert_type(s.agg({0: min}), pd.Series), pd.Series, np.integer)
-    check(
-        assert_type(s.agg(x=max, y="min", z=np.mean), pd.Series), pd.Series, np.float64
+    check_series(
+        assert_type(s.agg([min, max]), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.agg({0: min}), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.agg(x=max, y="min", z=np.mean), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+        np.float64,
     )
 
 
 def test_types_aggregate() -> None:
     s = pd.Series([1, 2, 3], index=["col1", "col2", "col3"])
     check(assert_type(s.aggregate("min"), int), np.integer)
-    check(assert_type(s.aggregate(["min", "max"]), pd.Series), pd.Series, np.integer)
-    check(assert_type(s.aggregate({"a": "min"}), pd.Series), pd.Series, np.integer)
+    check_series(
+        assert_type(s.aggregate(["min", "max"]), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.aggregate({"a": "min"}), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
     check(assert_type(s.aggregate(min), int), int)
-    check(assert_type(s.aggregate([min, max]), pd.Series), pd.Series, np.integer)
-    check(assert_type(s.aggregate({0: min}), pd.Series), pd.Series, np.integer)
+    check_series(
+        assert_type(s.aggregate([min, max]), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.aggregate({0: min}), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
     # aggregate resolves a string `func` via getattr, so the set of valid
     # strings is open-ended and not limited to reduction kernels.
@@ -1548,8 +2014,16 @@ def test_types_aggregate() -> None:
 
 def test_types_transform() -> None:
     s = pd.Series([1, 2, 3], index=["col1", "col2", "col3"])
-    check(assert_type(s.transform("abs"), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s.transform(abs), "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s.transform("abs"), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.transform(abs), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
     check(assert_type(s.transform(["abs", "sqrt"]), pd.DataFrame), pd.DataFrame)
     check(assert_type(s.transform([abs, np.sqrt]), pd.DataFrame), pd.DataFrame)
     check(
@@ -1563,13 +2037,23 @@ def test_types_transform() -> None:
 
     # transform resolves a string `func` via getattr, like aggregate, so
     # these are not restricted to a closed set of kernels.
-    check(assert_type(s.transform("round"), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s.transform("clip"), "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s.transform("round"), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.transform("clip"), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
 
 def test_types_describe() -> None:
     s = pd.Series([1, 2, 3, np.datetime64("2000-01-01")])
-    check(assert_type(s.describe(), "pd.Series"), pd.Series)
+    check_series(
+        assert_type(s.describe(), "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
 
     with pytest_warns_bounded(
         Pandas4Warning,
@@ -1590,47 +2074,57 @@ def test_types_describe() -> None:
 
 def test_at_time() -> None:
     s = pd.Series([1, 2, 3], index=pd.date_range("2020", periods=3, freq="12h"))
-    check(assert_type(s.at_time("12:00"), "pd.Series[int]"), pd.Series, np.integer)
-    check(
-        assert_type(s.at_time(datetime.time(12), axis=0), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.at_time("12:00"), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
-        assert_type(s.at_time("12:00", asof=False, axis=None), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.at_time(datetime.time(12), axis=0), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(
+            s.at_time("12:00", asof=False, axis=None), "pd.Series[int, DtypeObj]"
+        ),
+        np.dtypes.Int64DType,
         np.integer,
     )
 
 
 def test_between_time() -> None:
     s = pd.Series([1, 2, 3], index=pd.date_range("2020", periods=3, freq="12h"))
-    check(
-        assert_type(s.between_time("00:00", "01:00"), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.between_time("00:00", "01:00"), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
+    check_series(
         assert_type(
             s.between_time(
                 datetime.time(0), datetime.time(1), inclusive="left", axis="index"
             ),
-            "pd.Series[int]",
+            "pd.Series[int, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
-        assert_type(s.between_time("00:00", "01:00", axis=None), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s.between_time("00:00", "01:00", axis=None), "pd.Series[int, DtypeObj]"
+        ),
+        np.dtypes.Int64DType,
         np.integer,
     )
 
 
 def test_types_resample() -> None:
     s = pd.Series(range(9), index=pd.date_range("1/1/2000", periods=9, freq="min"))
-    check(
-        assert_type(s.resample("3min").sum(), "pd.Series[int]"), pd.Series, np.integer
+    check_series(
+        assert_type(s.resample("3min").sum(), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+        np.integer,
     )
     # origin and offset params added in 1.1.0 https://pandas.pydata.org/docs/whatsnew/v1.1.0.html
     s.resample("20min", origin="epoch", offset=pd.Timedelta(value=2, unit="minutes"))
@@ -1639,22 +2133,22 @@ def test_types_resample() -> None:
 
 # set_flags() method added in 1.2.0 https://pandas.pydata.org/docs/whatsnew/v1.2.0.html
 def test_types_set_flags() -> None:
-    check(
+    check_series(
         assert_type(
             pd.Series([1, 2], index=["a", "b"]).set_flags(
                 allows_duplicate_labels=False
             ),
-            "pd.Series[int]",
+            "pd.Series[int, np.dtype[np.int64]]",
         ),
-        pd.Series,
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
+    check_series(
         assert_type(
             pd.Series([3, 4], index=["a", "a"]).set_flags(allows_duplicate_labels=True),
-            "pd.Series[int]",
+            "pd.Series[int, np.dtype[np.int64]]",
         ),
-        pd.Series,
+        np.dtypes.Int64DType,
         np.integer,
     )
     pd.Series([5, 2], index=["a", "a"])
@@ -1662,9 +2156,13 @@ def test_types_set_flags() -> None:
 
 def test_types_eq() -> None:
     s1 = pd.Series([1, 2, 3])
-    check(assert_type(s1 == 1, "pd.Series[bool]"), pd.Series, np.bool)
+    check_series(
+        assert_type(s1 == 1, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType, np.bool
+    )
     s2 = pd.Series([1, 2, 4])
-    check(assert_type(s1 == s2, "pd.Series[bool]"), pd.Series, np.bool)
+    check_series(
+        assert_type(s1 == s2, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType, np.bool
+    )
 
 
 def test_types_rename_axis() -> None:
@@ -1672,24 +2170,47 @@ def test_types_rename_axis() -> None:
     s.index.name = "a"
 
     # Rename index with `mapper`
-    check(assert_type(s.rename_axis("A"), "pd.Series[int]"), pd.Series)
-    check(assert_type(s.rename_axis(["A"]), "pd.Series[int]"), pd.Series)
-    check(assert_type(s.rename_axis(None), "pd.Series[int]"), pd.Series)
+    check_series(
+        assert_type(s.rename_axis("A"), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(s.rename_axis(["A"]), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(s.rename_axis(None), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+    )
 
     # Rename index with `index`
-    check(assert_type(s.rename_axis(index="A"), "pd.Series[int]"), pd.Series)
-    check(assert_type(s.rename_axis(index=["A"]), "pd.Series[int]"), pd.Series)
-    check(assert_type(s.rename_axis(index={"a": "A"}), "pd.Series[int]"), pd.Series)
-    check(
+    check_series(
+        assert_type(s.rename_axis(index="A"), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(s.rename_axis(index=["A"]), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(
+            s.rename_axis(index={"a": "A"}), "pd.Series[int, np.dtype[np.int64]]"
+        ),
+        np.dtypes.Int64DType,
+    )
+    check_series(
         assert_type(
             s.rename_axis(
                 index=lambda name: name.upper()  # pyright: ignore[reportUnknownMemberType] # pyrefly: ignore[unknown-attribute-access]
             ),
-            "pd.Series[int]",
+            "pd.Series[int, np.dtype[np.int64]]",
         ),
-        pd.Series,
+        np.dtypes.Int64DType,
     )
-    check(assert_type(s.rename_axis(index=None), "pd.Series[int]"), pd.Series)
+    check_series(
+        assert_type(s.rename_axis(index=None), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         s.rename_axis(columns="A")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
@@ -1739,32 +2260,53 @@ def test_types_values() -> None:
 def test_types_rename() -> None:
     # Scalar
     s1 = pd.Series([1, 2, 3]).rename("A")
-    check(assert_type(s1, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s1, "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
     # Hashable Sequence
     s2 = pd.Series([1, 2, 3]).rename(("A", "B"))
-    check(assert_type(s2, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s2, "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
     # Optional
     s3 = pd.Series([1, 2, 3]).rename(None)
-    check(assert_type(s3, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s3, "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
     # Functions
     def add1(x: int) -> int:
         return x + 1
 
     s4 = pd.Series([1, 2, 3]).rename(add1)
-    check(assert_type(s4, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s4, "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
     # Dictionary
     s5 = pd.Series([1, 2, 3]).rename({1: 10})
-    check(assert_type(s5, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s5, "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
     # inplace
     with pytest_warns_inplace_pandas4("Series"):
-        check(
+        check_series(
             assert_type(
-                pd.Series([1, 2, 3]).rename("A", inplace=True), "pd.Series[int]"
+                pd.Series([1, 2, 3]).rename("A", inplace=True),
+                "pd.Series[int, np.dtype[np.int64]]",
             ),
-            pd.Series,
+            np.dtypes.Int64DType,
             np.integer,
         )
     with pytest_warns_inplace_pandas4("Series"):
@@ -1773,11 +2315,12 @@ def test_types_rename() -> None:
             type(None),
         )
     with pytest_warns_inplace_pandas4("Series"):
-        check(
+        check_series(
             assert_type(
-                pd.Series([1, 2, 3]).rename(index=None, inplace=True), "pd.Series[int]"
+                pd.Series([1, 2, 3]).rename(index=None, inplace=True),
+                "pd.Series[int, np.dtype[np.int64]]",
             ),
-            pd.Series,
+            np.dtypes.Int64DType,
             np.integer,
         )
     with pytest_warns_inplace_pandas4("Series"):
@@ -1797,7 +2340,9 @@ def test_types_rename() -> None:
 def test_types_ne() -> None:
     s1 = pd.Series([1, 2, 3])
     s2 = pd.Series([1, 2, 4])
-    check(assert_type(s1 != s2, "pd.Series[bool]"), pd.Series, np.bool)
+    check_series(
+        assert_type(s1 != s2, "pd.Series[bool, DtypeObj]"), np.dtypes.BoolDType, np.bool
+    )
 
 
 def test_types_ewm() -> None:
@@ -1805,33 +2350,39 @@ def test_types_ewm() -> None:
     check(
         assert_type(
             s1.ewm(com=0.3, min_periods=0, adjust=False, ignore_na=True),
-            "ExponentialMovingWindow[pd.Series]",
+            "ExponentialMovingWindow[pd.Series[Any, DtypeObj]]",
         ),
         ExponentialMovingWindow,
     )
     check(
         assert_type(
             s1.ewm(com=0.3, min_periods=0, adjust=False, ignore_na=True),
-            "ExponentialMovingWindow[pd.Series]",
+            "ExponentialMovingWindow[pd.Series[Any, DtypeObj]]",
         ),
         ExponentialMovingWindow,
     )
     check(
-        assert_type(s1.ewm(alpha=0.4), "ExponentialMovingWindow[pd.Series]"),
+        assert_type(
+            s1.ewm(alpha=0.4), "ExponentialMovingWindow[pd.Series[Any, DtypeObj]]"
+        ),
         ExponentialMovingWindow,
     )
     check(
-        assert_type(s1.ewm(span=1.6), "ExponentialMovingWindow[pd.Series]"),
+        assert_type(
+            s1.ewm(span=1.6), "ExponentialMovingWindow[pd.Series[Any, DtypeObj]]"
+        ),
         ExponentialMovingWindow,
     )
     check(
-        assert_type(s1.ewm(halflife=0.7), "ExponentialMovingWindow[pd.Series]"),
+        assert_type(
+            s1.ewm(halflife=0.7), "ExponentialMovingWindow[pd.Series[Any, DtypeObj]]"
+        ),
         ExponentialMovingWindow,
     )
     check(
         assert_type(
             s1.ewm(com=0.3, min_periods=0, adjust=False, ignore_na=True),
-            "ExponentialMovingWindow[pd.Series]",
+            "ExponentialMovingWindow[pd.Series[Any, DtypeObj]]",
         ),
         ExponentialMovingWindow,
     )
@@ -1839,21 +2390,35 @@ def test_types_ewm() -> None:
 
 def test_types_astype() -> None:
     s1 = pd.Series([1, 2, 8, 9])
-    check(assert_type(s1.astype("int32"), "pd.Series[int]"), pd.Series, np.int32)
+    check_series(
+        assert_type(s1.astype("int32"), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int32DType,
+        np.int32,
+    )
 
     df = pd.DataFrame({"A": s1})
     s2 = df["A"]
-    check(
-        assert_type(s2.astype("category"), "pd.Series[pd.CategoricalDtype[Any]]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s2.astype("category"), "pd.Series[pd.CategoricalDtype[Any], DtypeObj]"
+        ),
+        pd.CategoricalDtype,
         np.int64,
     )
 
     s3 = pd.Series(pd.Series([1, 2, 3, 1, 3]), dtype="category")
-    check(assert_type(s3, "pd.Series[pd.CategoricalDtype[int]]"), pd.Series, np.int64)
+    check_series(
+        assert_type(s3, "pd.Series[pd.CategoricalDtype[int], DtypeObj]"),
+        pd.CategoricalDtype,
+        np.int64,
+    )
 
     s4 = pd.Series(pd.Index([1, 2, 3, 1, 3]), dtype="category")
-    check(assert_type(s4, "pd.Series[pd.CategoricalDtype[int]]"), pd.Series, np.int64)
+    check_series(
+        assert_type(s4, "pd.Series[pd.CategoricalDtype[int], DtypeObj]"),
+        pd.CategoricalDtype,
+        np.int64,
+    )
 
 
 def test_types_dot() -> None:
@@ -1863,12 +2428,20 @@ def test_types_dot() -> None:
     df1 = pd.DataFrame([[0, 1], [-2, 3], [4, -5], [6, 7]])
     n1 = np.array([[0, 1], [1, 2], [-1, -1], [2, 0]])
     check(assert_type(s1.dot(s2), Any), np.int64)
-    check(assert_type(s1.dot(df1), pd.Series), pd.Series, np.int64)
+    check_series(
+        assert_type(s1.dot(df1), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.int64,
+    )
     check(assert_type(s1.dot(np.ones(4)), Any), np.float64)
     check(assert_type(s1.dot(np.eye(4)), np_1darray), np_1darray)
     check(assert_type(s1.dot(n1), Any), np_1darray_int64)
     check(assert_type(s1 @ s2, Any), np.int64)
-    check(assert_type(s1 @ df1, pd.Series), pd.Series, np.int64)
+    check_series(
+        assert_type(s1 @ df1, "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.int64,
+    )
     check(assert_type(s1 @ np.ones(4), Any), np.float64)
     check(assert_type(s1 @ np.eye(4), np_1darray), np_1darray)
     check(assert_type(s1 @ n1, Any), np_1darray_int64)
@@ -1878,8 +2451,12 @@ def test_types_dot() -> None:
 
 def test_series_min_max_sub_axis() -> None:
     df = pd.DataFrame({"x": [1, 2, 3, 4, 5], "y": [5, 4, 3, 2, 1]})
-    check(assert_type(df.min(axis=1), pd.Series), pd.Series)
-    check(assert_type(df.max(axis=1), pd.Series), pd.Series)
+    check_series(
+        assert_type(df.min(axis=1), "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
+    check_series(
+        assert_type(df.max(axis=1), "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
 
 
 def test_reset_index() -> None:
@@ -1894,103 +2471,153 @@ def test_reset_index() -> None:
     r3 = s.reset_index("ab")
     check(assert_type(r3, pd.DataFrame), pd.DataFrame)
     r4 = s.reset_index(drop=True)
-    check(assert_type(r4, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(r4, "pd.Series[int, DtypeObj]"), np.dtypes.Int64DType, np.integer
+    )
     r5 = s.reset_index(["ab"], drop=True)
-    check(assert_type(r5, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(r5, "pd.Series[int, DtypeObj]"), np.dtypes.Int64DType, np.integer
+    )
     r6 = s.reset_index(["ab"], drop=True, allow_duplicates=True)
-    check(assert_type(r6, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(r6, "pd.Series[int, DtypeObj]"), np.dtypes.Int64DType, np.integer
+    )
     with pytest_warns_inplace_pandas4("Series"):
         assert assert_type(s.reset_index(inplace=True, drop=True), None) is None
 
 
 def test_series_dtype() -> None:
     s = pd.Series(["abc", "def"], dtype=str)
-    check(assert_type(s, "pd.Series[str]"), pd.Series, str)
+    check_series(assert_type(s, "pd.Series[str, DtypeObj]"), pd.StringDtype, str)
 
 
 def test_types_replace() -> None:
     # GH 44
     s = pd.Series([1, 2, 3])
-    check(assert_type(s.replace(1, 2), "pd.Series[int]"), pd.Series, np.integer)
-    check(
-        assert_type(s.replace(1, 2, inplace=False), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.replace(1, 2), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
-        assert_type(s.replace(1, 2, inplace=True), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s.replace(1, 2, inplace=False), "pd.Series[int, np.dtype[np.int64]]"
+        ),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(
+            s.replace(1, 2, inplace=True), "pd.Series[int, np.dtype[np.int64]]"
+        ),
+        np.dtypes.Int64DType,
         np.integer,
     )
 
 
 def test_series_replace() -> None:
-    s = check(
-        assert_type(pd.Series(["a", "ab", "ba"], name="col1"), "pd.Series[str]"),
-        pd.Series,
+    s = check_series(
+        assert_type(
+            pd.Series(["a", "ab", "ba"], name="col1"), "pd.Series[str, DtypeObj]"
+        ),
+        pd.StringDtype,
         str,
     )
     pattern = re.compile(r"^a.*")
     replace_dict = {"a": "b"}
-    check(assert_type(s.replace("a", "x"), "pd.Series[str]"), pd.Series, str)
-    check(assert_type(s.replace(pattern, "x"), "pd.Series[str]"), pd.Series, str)
-    check(assert_type(s.replace({"a": "z"}), "pd.Series[str]"), pd.Series, str)
-    check(assert_type(s.replace(replace_dict), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(s.replace("a", "x"), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+        str,
+    )
+    check_series(
+        assert_type(s.replace(pattern, "x"), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+        str,
+    )
+    check_series(
+        assert_type(s.replace({"a": "z"}), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+        str,
+    )
+    check_series(
+        assert_type(s.replace(replace_dict), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+        str,
+    )
     # pandas-dev/pandas-stubs#1861
-    check(assert_type(s.replace({"": pd.NA}), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(s.replace({"": pd.NA}), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+        str,
+    )
     # TODO: https://github.com/facebook/pyrefly/issues/4913
-    check(
+    check_series(
         assert_type(  # pyrefly: ignore[assert-type]
-            s.replace(pd.Series({"a": "z"})), "pd.Series[str]"
+            s.replace(pd.Series({"a": "z"})), "pd.Series[str, DtypeObj]"
         ),
-        pd.Series,
+        pd.StringDtype,
         str,
     )
-    check(
-        assert_type(s.replace({pattern: "z"}, regex=True), "pd.Series[str]"),
-        pd.Series,
+    check_series(
+        assert_type(s.replace({pattern: "z"}, regex=True), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
         str,
     )
-    check(assert_type(s.replace(["a"], ["x"]), "pd.Series[str]"), pd.Series, str)
-    check(
-        assert_type(s.replace([pattern], ["x"], regex=True), "pd.Series[str]"),
-        pd.Series,
+    check_series(
+        assert_type(s.replace(["a"], ["x"]), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
         str,
     )
-    check(
-        assert_type(s.replace(r"^a.*", "x", regex=True), "pd.Series[str]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s.replace([pattern], ["x"], regex=True), "pd.Series[str, DtypeObj]"
+        ),
+        pd.StringDtype,
         str,
     )
-    check(
-        assert_type(s.replace(value="x", regex=r"^a.*"), "pd.Series[str]"),
-        pd.Series,
+    check_series(
+        assert_type(s.replace(r"^a.*", "x", regex=True), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
         str,
     )
-    check(
-        assert_type(s.replace(value="x", regex=[r"^a.*"]), "pd.Series[str]"),
-        pd.Series,
+    check_series(
+        assert_type(s.replace(value="x", regex=r"^a.*"), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
         str,
     )
-    check(
-        assert_type(s.replace(value="x", regex=pattern), "pd.Series[str]"),
-        pd.Series,
+    check_series(
+        assert_type(s.replace(value="x", regex=[r"^a.*"]), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
         str,
     )
-    check(
-        assert_type(s.replace(value="x", regex=[pattern]), "pd.Series[str]"),
-        pd.Series,
+    check_series(
+        assert_type(s.replace(value="x", regex=pattern), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
         str,
     )
-    check(assert_type(s.replace(regex={"a": "x"}), "pd.Series[str]"), pd.Series, str)
-    check(
-        assert_type(s.replace(regex=pd.Series({"a": "x"})), "pd.Series[str]"),
-        pd.Series,
+    check_series(
+        assert_type(s.replace(value="x", regex=[pattern]), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+        str,
+    )
+    check_series(
+        assert_type(s.replace(regex={"a": "x"}), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+        str,
+    )
+    check_series(
+        assert_type(s.replace(regex=pd.Series({"a": "x"})), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
         str,
     )
 
     s_i = pd.Series([1])
-    check(assert_type(s_i.replace({1: 2}), "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s_i.replace({1: 2}), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         s.replace({"1": "2"}, regex={"1": "2"})  # type: ignore[call-overload] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
@@ -2001,90 +2628,105 @@ def test_cat_accessor() -> None:
     s: pd.Series[str] = pd.Series(
         pd.Categorical(["a", "b", "a"], categories=["a", "b"])
     )
-    check(assert_type(s.cat.codes, "pd.Series[int]"), pd.Series, np.int8)
+    check_series(
+        assert_type(s.cat.codes, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int8DType,
+        np.int8,
+    )
 
     ser = pd.Series([1, 2, 3], name="A").astype("category")
-    check(
+    check_series(
         assert_type(
-            ser.cat.set_categories([1, 2, 3]), "pd.Series[pd.CategoricalDtype[int]]"
+            ser.cat.set_categories([1, 2, 3]),
+            "pd.Series[pd.CategoricalDtype[int], DtypeObj]",
         ),
-        pd.Series,
+        pd.CategoricalDtype,
         np.integer,
     )
-    check(
+    check_series(
         assert_type(
             ser.cat.reorder_categories([2, 3, 1], ordered=True),
-            "pd.Series[pd.CategoricalDtype[int]]",
+            "pd.Series[pd.CategoricalDtype[int], DtypeObj]",
         ),
-        pd.Series,
+        pd.CategoricalDtype,
         np.integer,
     )
-    check(
+    check_series(
         assert_type(
-            ser.cat.rename_categories([1, 2, 3]), "pd.Series[pd.CategoricalDtype[int]]"
+            ser.cat.rename_categories([1, 2, 3]),
+            "pd.Series[pd.CategoricalDtype[int], DtypeObj]",
         ),
-        pd.Series,
+        pd.CategoricalDtype,
         np.integer,
     )
-    check(
+    check_series(
         assert_type(
-            ser.cat.remove_unused_categories(), "pd.Series[pd.CategoricalDtype[int]]"
+            ser.cat.remove_unused_categories(),
+            "pd.Series[pd.CategoricalDtype[int], DtypeObj]",
         ),
-        pd.Series,
+        pd.CategoricalDtype,
         np.integer,
     )
-    check(
+    check_series(
         assert_type(
-            ser.cat.remove_categories([2]), "pd.Series[pd.CategoricalDtype[int]]"
+            ser.cat.remove_categories([2]),
+            "pd.Series[pd.CategoricalDtype[int], DtypeObj]",
         ),
-        pd.Series,
+        pd.CategoricalDtype,
         np.integer,
     )
-    check(
+    check_series(
         assert_type(
-            ser.cat.remove_categories(2), "pd.Series[pd.CategoricalDtype[int]]"
+            ser.cat.remove_categories(2),
+            "pd.Series[pd.CategoricalDtype[int], DtypeObj]",
         ),
-        pd.Series,
+        pd.CategoricalDtype,
     )
-    check(
+    check_series(
         assert_type(
             ser.cat.remove_categories(pd.Index([2])),
-            "pd.Series[pd.CategoricalDtype[int]]",
+            "pd.Series[pd.CategoricalDtype[int], DtypeObj]",
         ),
-        pd.Series,
+        pd.CategoricalDtype,
     )
-    check(
+    check_series(
         assert_type(
             ser.cat.reorder_categories(pd.Index([3, 2, 1])),
-            "pd.Series[pd.CategoricalDtype[int]]",
+            "pd.Series[pd.CategoricalDtype[int], DtypeObj]",
         ),
-        pd.Series,
+        pd.CategoricalDtype,
     )
-    check(
+    check_series(
         assert_type(
             ser.cat.reorder_categories(pd.Series([3, 2, 1])),
-            "pd.Series[pd.CategoricalDtype[int]]",
+            "pd.Series[pd.CategoricalDtype[int], DtypeObj]",
         ),
-        pd.Series,
+        pd.CategoricalDtype,
     )
     if TYPE_CHECKING_INVALID_USAGE:
         # the new order and the removals must have the categories' type
         str_index = pd.Index(["a", "b", "c"])
         ser.cat.reorder_categories(str_index)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
         ser.cat.remove_categories(str_index)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-    check(
-        assert_type(ser.cat.add_categories([4]), "pd.Series[pd.CategoricalDtype[int]]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            ser.cat.add_categories([4]), "pd.Series[pd.CategoricalDtype[int], DtypeObj]"
+        ),
+        pd.CategoricalDtype,
         np.integer,
     )
-    check(
-        assert_type(ser.cat.as_ordered(), "pd.Series[pd.CategoricalDtype[int]]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            ser.cat.as_ordered(), "pd.Series[pd.CategoricalDtype[int], DtypeObj]"
+        ),
+        pd.CategoricalDtype,
         np.integer,
     )
-    check(
-        assert_type(ser.cat.as_unordered(), "pd.Series[pd.CategoricalDtype[int]]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            ser.cat.as_unordered(), "pd.Series[pd.CategoricalDtype[int], DtypeObj]"
+        ),
+        pd.CategoricalDtype,
         np.integer,
     )
 
@@ -2113,12 +2755,17 @@ def test_cat_ctor_values() -> None:
 
 def test_take() -> None:
     s = pd.Series(np.arange(10), name="a")
-    check(assert_type(s.take([0, 1]), pd.Series), pd.Series)
-    check(
-        assert_type(s.take([np.int64(0), np.int64(1)]), pd.Series),
-        pd.Series,
+    check_series(
+        assert_type(s.take([0, 1]), "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
     )
-    check(assert_type(s.take(np.array([0, 1])), pd.Series), pd.Series)
+    check_series(
+        assert_type(s.take([np.int64(0), np.int64(1)]), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(s.take(np.array([0, 1])), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
 
 
 def test_types_iter() -> None:
@@ -2145,18 +2792,24 @@ def test_categorical_codes() -> None:
     check(assert_type(cat.codes, np_1darray[np.signedinteger]), np_1darray[np.int8])
 
     sr_int = pd.Series([1], dtype="category")
-    check(
-        assert_type(sr_int, "pd.Series[pd.CategoricalDtype[int]]"),
-        pd.Series,
+    check_series(
+        assert_type(sr_int, "pd.Series[pd.CategoricalDtype[int], DtypeObj]"),
+        pd.CategoricalDtype,
         np.integer,
     )
 
     sr_str = pd.Series(["a", "b"], dtype="category")
-    check(assert_type(sr_str, "pd.Series[pd.CategoricalDtype[str]]"), pd.Series, str)
+    check_series(
+        assert_type(sr_str, "pd.Series[pd.CategoricalDtype[str], DtypeObj]"),
+        pd.CategoricalDtype,
+        str,
+    )
 
     sr_float = pd.Series([1.0, 2.0], dtype="category")
-    check(
-        assert_type(sr_float, "pd.Series[pd.CategoricalDtype[float]]"), pd.Series, float
+    check_series(
+        assert_type(sr_float, "pd.Series[pd.CategoricalDtype[float], DtypeObj]"),
+        pd.CategoricalDtype,
+        float,
     )
 
 
@@ -2166,30 +2819,78 @@ def test_resample() -> None:
     index = pd.date_range("1/1/2000", periods=N, freq="min")
     x = list(range(N))
     s = pd.Series(x, index=index, dtype=float)
-    check(assert_type(s.resample("2min").std(), "pd.Series[float]"), pd.Series, float)
-    check(assert_type(s.resample("2min").var(), "pd.Series[float]"), pd.Series, float)
-    check(
-        assert_type(s.resample("2min").quantile(), "pd.Series[float]"), pd.Series, float
+    check_series(
+        assert_type(s.resample("2min").std(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
     )
-    check(assert_type(s.resample("2min").sum(), "pd.Series[float]"), pd.Series, float)
-    check(assert_type(s.resample("2min").prod(), "pd.Series[float]"), pd.Series, float)
-    check(assert_type(s.resample("2min").min(), "pd.Series[float]"), pd.Series, float)
-    check(assert_type(s.resample("2min").max(), "pd.Series[float]"), pd.Series, float)
-    check(assert_type(s.resample("2min").first(), "pd.Series[float]"), pd.Series, float)
-    check(assert_type(s.resample("2min").last(), "pd.Series[float]"), pd.Series, float)
-    check(assert_type(s.resample("2min").mean(), "pd.Series[float]"), pd.Series, float)
-    check(assert_type(s.resample("2min").sem(), "pd.Series[float]"), pd.Series, float)
-    check(
-        assert_type(s.resample("2min").median(), "pd.Series[float]"), pd.Series, float
+    check_series(
+        assert_type(s.resample("2min").var(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    check_series(
+        assert_type(s.resample("2min").quantile(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    check_series(
+        assert_type(s.resample("2min").sum(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    check_series(
+        assert_type(s.resample("2min").prod(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    check_series(
+        assert_type(s.resample("2min").min(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    check_series(
+        assert_type(s.resample("2min").max(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    check_series(
+        assert_type(s.resample("2min").first(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    check_series(
+        assert_type(s.resample("2min").last(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    check_series(
+        assert_type(s.resample("2min").mean(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    check_series(
+        assert_type(s.resample("2min").sem(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    check_series(
+        assert_type(s.resample("2min").median(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
     )
     check(assert_type(s.resample("2min").ohlc(), pd.DataFrame), pd.DataFrame)
 
 
 def test_squeeze() -> None:
     s1 = pd.Series([1, 2, 3])
-    check(assert_type(s1.squeeze(), "pd.Series[int] | Scalar"), pd.Series, np.integer)
+    check_series(
+        assert_type(s1.squeeze(), "pd.Series[int, DtypeObj] | Scalar"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
     s2 = pd.Series([1])
-    check(assert_type(s2.squeeze(), "pd.Series[int] | Scalar"), np.integer)
+    check(assert_type(s2.squeeze(), "pd.Series[int, DtypeObj] | Scalar"), np.integer)
 
 
 def test_to_xarray() -> None:
@@ -2201,8 +2902,16 @@ def test_neg() -> None:
     # GH 253
     sr = pd.Series([1, 2, 3])
     sr_int = pd.Series([1, 2, 3], dtype=int)
-    check(assert_type(-sr, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(-sr_int, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(-sr, "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(-sr_int, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
 
 def test_getattr() -> None:
@@ -2218,11 +2927,11 @@ def test_dtype_type() -> None:
     check(assert_type(s1.dtype.kind, _DTypeKind), str)
 
     s2 = pd.Series([1], dtype="Int64")
-    check(assert_type(s2.dtype, DtypeObj), ExtensionDtype)
+    check(assert_type(s2.dtype, pd.Int64Dtype), pd.Int64Dtype)
     check(assert_type(s2.dtype.kind, _DTypeKind), str)
 
     s3 = pd.Series([1, 2, 3])
-    check(assert_type(s3.dtype, DtypeObj), np.dtype)
+    check(assert_type(s3.dtype, "np.dtype[np.int64]"), np.dtypes.Int64DType)
     check(assert_type(s3.dtype.kind, _DTypeKind), str)
 
 
@@ -3009,31 +3718,51 @@ def test_where() -> None:
     def cond1(x: int) -> bool:
         return x % 2 == 0
 
-    check(assert_type(sr.where(cond1, other=0), "pd.Series[int]"), pd.Series, np.int_)
+    check_series(
+        assert_type(sr.where(cond1, other=0), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.int_,
+    )
 
     def cond2(x: pd.Series[int]) -> pd.Series[bool]:
         return x > 1
 
-    check(assert_type(sr.where(cond2, other=0), "pd.Series[int]"), pd.Series, np.int_)
+    check_series(
+        assert_type(sr.where(cond2, other=0), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.int_,
+    )
 
     cond3 = pd.Series([False, True, True])
-    check(assert_type(sr.where(cond3, other=0), "pd.Series[int]"), pd.Series, np.int_)
+    check_series(
+        assert_type(sr.where(cond3, other=0), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.int_,
+    )
 
     sr = pd.Series([1, 2, 3])
-    check(
-        assert_type(sr.where(sr > 1, 0.5), "pd.Series[float]"), pd.Series, np.floating
+    check_series(
+        assert_type(sr.where(sr > 1, 0.5), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        np.floating,
     )
 
     sr_n = pd.Series([1.0, 2.3, 3.5])
-    check(
-        assert_type(sr_n.where(sr > 1, 0), "pd.Series[float]"), pd.Series, np.floating
+    check_series(
+        assert_type(sr_n.where(sr > 1, 0), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        np.floating,
     )
 
 
 def test_where_with_none() -> None:
     # https://github.com/vega/altair/issues/3961
     s = pd.Series([1.5, 2.6])
-    check(assert_type(s.where(s > 1, None), "pd.Series[float]"), pd.Series, float)
+    check_series(
+        assert_type(s.where(s > 1, None), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
 
 
 def test_bitwise_operators() -> None:
@@ -3041,23 +3770,59 @@ def test_bitwise_operators() -> None:
     s2 = pd.Series([9, 10, 11, 12], dtype=int)
     # for issue #348 (bitwise operators on Series should support int)
     # The bitwise integers return platform-dependent numpy integers in the Series
-    check(assert_type(s & 3, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(3 & s, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s & 3, "pd.Series[int, DtypeObj]"), np.dtypes.Int64DType, np.integer
+    )
+    check_series(
+        assert_type(3 & s, "pd.Series[int, DtypeObj]"), np.dtypes.Int64DType, np.integer
+    )
 
-    check(assert_type(s | 3, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(3 | s, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s | 3, "pd.Series[int, DtypeObj]"), np.dtypes.Int64DType, np.integer
+    )
+    check_series(
+        assert_type(3 | s, "pd.Series[int, DtypeObj]"), np.dtypes.Int64DType, np.integer
+    )
 
-    check(assert_type(s ^ 3, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(3 ^ s, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s ^ 3, "pd.Series[int, DtypeObj]"), np.dtypes.Int64DType, np.integer
+    )
+    check_series(
+        assert_type(3 ^ s, "pd.Series[int, DtypeObj]"), np.dtypes.Int64DType, np.integer
+    )
 
-    check(assert_type(s & s2, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s2 & s, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s & s2, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s2 & s, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
-    check(assert_type(s | s2, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s2 | s, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s | s2, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s2 | s, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
-    check(assert_type(s ^ s2, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s2 ^ s, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s ^ s2, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s2 ^ s, "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         _0 = s & [1, 2, 3, 4]  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
@@ -3074,27 +3839,51 @@ def test_logical_operators() -> None:
     # GH 380
     df = pd.DataFrame({"a": [1, 2, 3], "b": [2, 3, 4]})
 
-    check(
-        assert_type((df["a"] >= 2) & (df["b"] >= 2), "pd.Series[bool]"),
-        pd.Series,
+    check_series(
+        assert_type((df["a"] >= 2) & (df["b"] >= 2), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
         np.bool_,
     )
-    check(
-        assert_type((df["a"] >= 2) | (df["b"] >= 2), "pd.Series[bool]"),
-        pd.Series,
+    check_series(
+        assert_type((df["a"] >= 2) | (df["b"] >= 2), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
         np.bool_,
     )
-    check(
-        assert_type((df["a"] >= 2) ^ (df["b"] >= 2), "pd.Series[bool]"),
-        pd.Series,
+    check_series(
+        assert_type((df["a"] >= 2) ^ (df["b"] >= 2), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
         np.bool_,
     )
-    check(assert_type((df["a"] >= 2) & True, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type((df["a"] >= 2) | True, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type((df["a"] >= 2) ^ True, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(True & (df["a"] >= 2), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(True | (df["a"] >= 2), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(True ^ (df["a"] >= 2), "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type((df["a"] >= 2) & True, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type((df["a"] >= 2) | True, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type((df["a"] >= 2) ^ True, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(True & (df["a"] >= 2), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(True | (df["a"] >= 2), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(True ^ (df["a"] >= 2), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         _0 = (df["a"] >= 2) & [True, False, True]  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
@@ -3109,8 +3898,12 @@ def test_AnyArrayLike_and_clip() -> None:
     ser = pd.Series([1, 2, 3])
     s1 = ser.clip(lower=ser)
     s2 = ser.clip(upper=ser)
-    check(assert_type(s1, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s2, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s1, "pd.Series[int, DtypeObj]"), np.dtypes.Int64DType, np.integer
+    )
+    check_series(
+        assert_type(s2, "pd.Series[int, DtypeObj]"), np.dtypes.Int64DType, np.integer
+    )
 
 
 def test_pandera_generic() -> None:
@@ -3130,9 +3923,11 @@ def test_pandera_generic() -> None:
 def test_series_iloc_series_bool() -> None:
     """Check that Series.__getitem__ supports a Series of boolean."""
     sr = pd.Series([0, 1, 2])
-    check(
-        assert_type(sr.iloc[pd.Series([True, False, False])], "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            sr.iloc[pd.Series([True, False, False])], "pd.Series[int, DtypeObj]"
+        ),
+        np.dtypes.Int64DType,
         np.integer,
     )
 
@@ -3142,9 +3937,17 @@ def test_loc_str() -> None:
     sr = pd.Series([1, 2, 3, 4], index=["a", "b", "c", "d"])
 
     check(assert_type(sr.loc["b"], int), np.integer)
-    check(assert_type(sr.loc[["b"]], "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(sr.loc[["b"]], "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
     check(assert_type(sr.loc[np.str_("a")], int), np.integer)
-    check(assert_type(sr.loc[[np.str_("b")]], "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(sr.loc[[np.str_("b")]], "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
 
 def test_change_to_dict_return_type() -> None:
@@ -3164,15 +3967,19 @@ def test_astype_other() -> None:
 
     # Test self-consistent with s.dtype (#747)
     # NOTE: https://github.com/python/typing/issues/801#issuecomment-1646171898
-    check(assert_type(s.astype(s.dtype), pd.Series), pd.Series, np.integer)
+    check_series(
+        assert_type(s.astype(s.dtype), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
     # test DecimalDtype
     orseries = pd.Series([Decimal(x) for x in [1, 2, 3]])
     newtype = DecimalDtype()
     decseries = orseries.astype(newtype)
-    check(
-        assert_type(decseries, pd.Series),
-        pd.Series,
+    check_series(
+        assert_type(decseries, "pd.Series[Any, DtypeObj]"),
+        DecimalDtype,
         Decimal,
     )
 
@@ -3252,7 +4059,11 @@ def test_all_astype_args_tested() -> None:
 def test_check_xs() -> None:
     s4 = pd.Series([1, 4])
     s4.xs(0, axis=0)
-    check(assert_type(s4, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s4, "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         s4.xs([0])  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
@@ -3263,29 +4074,33 @@ def test_types_apply_set() -> None:
     series_of_lists: pd.Series = pd.Series(
         {"list1": [1, 2, 3], "list2": ["a", "b", "c"], "list3": [True, False, True]}
     )
-    check(assert_type(series_of_lists.apply(set), pd.Series), pd.Series, set)
+    check_series(
+        assert_type(series_of_lists.apply(set), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+        set,
+    )
 
 
 def test_prefix_summix_axis() -> None:
     s = pd.Series([1, 2, 3, 4])
-    check(
-        assert_type(s.add_suffix("_item", axis=0), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.add_suffix("_item", axis=0), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
-        assert_type(s.add_suffix("_item", axis="index"), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.add_suffix("_item", axis="index"), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
-        assert_type(s.add_prefix("_item", axis=0), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.add_prefix("_item", axis=0), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
-        assert_type(s.add_prefix("_item", axis="index"), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.add_prefix("_item", axis="index"), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
 
@@ -3304,21 +4119,32 @@ def test_convert_dtypes_convert_floating() -> None:
         upper="4.0.0",
     ):
         dfn = df.convert_dtypes(convert_floating=False)
-    check(assert_type(dfn, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(dfn, "pd.Series[int, np.dtype[np.int64]]"),
+        pd.Int64Dtype,
+        np.integer,
+    )
 
 
 def test_convert_dtypes_dtype_backend() -> None:
     s = pd.Series([1, 2, 3, 4])
     s1 = s.convert_dtypes(dtype_backend="numpy_nullable")
-    check(assert_type(s1, "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s1, "pd.Series[int, np.dtype[np.int64]]"), pd.Int64Dtype, np.integer
+    )
     s2 = s.convert_dtypes(dtype_backend="pyarrow")
-    check(assert_type(s2, "pd.Series[int]"), pd.Series, int)
+    check_series(
+        assert_type(s2, "pd.Series[int, np.dtype[np.int64]]"), pd.ArrowDtype, int
+    )
 
 
 def test_apply_returns_none() -> None:
     # GH 557
     s = pd.Series([1, 2, 3])
-    check(assert_type(s.apply(lambda _: None), pd.Series), pd.Series)
+    check_series(
+        assert_type(s.apply(lambda _: None), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+    )
 
 
 def test_to_json_mode() -> None:
@@ -3354,19 +4180,23 @@ def test_to_json_index_none(tmp_path: Path) -> None:
 
 def test_interpolate() -> None:
     s = pd.Series(range(3))
-    check(
-        assert_type(s.interpolate(method="linear"), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.interpolate(method="linear"), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
-        assert_type(s.interpolate(method="linear", inplace=False), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s.interpolate(method="linear", inplace=False), "pd.Series[int, DtypeObj]"
+        ),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
-        assert_type(s.interpolate(method="linear", inplace=True), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s.interpolate(method="linear", inplace=True), "pd.Series[int, DtypeObj]"
+        ),
+        np.dtypes.Int64DType,
         np.integer,
     )
 
@@ -3374,9 +4204,9 @@ def test_interpolate() -> None:
 def test_groupby_diff() -> None:
     # GH 658
     s = pd.Series([1.0, 2.0, 3.0, np.nan])
-    check(
-        assert_type(s.groupby(level=0).diff(), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(s.groupby(level=0).diff(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
         float,
     )
 
@@ -3420,44 +4250,80 @@ def test_types_mask() -> None:
     s = pd.Series([1, 2, 3, 4, 5])
 
     # Test case with a boolean condition and a scalar value
-    check(assert_type(s.mask(s > 3, 10), "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s.mask(s > 3, 10), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
     def cond(x: int) -> bool:
         return x % 2 == 0
 
     # Test case with a callable condition and a scalar value
-    check(assert_type(s.mask(cond, 10), "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s.mask(cond, 10), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
     # Test case with a boolean condition and a callable
     def double(x: int) -> int:
         return x * 2
 
-    check(assert_type(s.mask(s > 3, double), "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(s.mask(s > 3, double), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
     # Test cases with None and pd.NA as other
-    check(assert_type(s.mask(s > 3, None), "pd.Series[int]"), pd.Series, np.float64)
-    check(assert_type(s.mask(s > 3, pd.NA), "pd.Series[int]"), pd.Series, np.float64)
+    check_series(
+        assert_type(s.mask(s > 3, None), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Float64DType,
+        np.float64,
+    )
+    check_series(
+        assert_type(s.mask(s > 3, pd.NA), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Float64DType,
+        np.float64,
+    )
 
     # check with a type for other that is wider than the series content
-    check(assert_type(s.mask(s > 3, 3.5), "pd.Series[float]"), pd.Series, np.float64)
+    check_series(
+        assert_type(s.mask(s > 3, 3.5), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        np.float64,
+    )
 
 
 def test_rank() -> None:
-    check(
-        assert_type(pd.Series([1, 2]).rank(), "pd.Series[float]"), pd.Series, np.float64
+    check_series(
+        assert_type(pd.Series([1, 2]).rank(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        np.float64,
     )
 
 
 def test_round() -> None:
     # GH 791
     check(assert_type(round(pd.DataFrame([])), pd.DataFrame), pd.DataFrame)
-    check(assert_type(round(pd.Series([1], dtype=int)), "pd.Series[int]"), pd.Series)
+    check_series(
+        assert_type(round(pd.Series([1], dtype=int)), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
 
 
 def test_repeat() -> None:
     s = pd.Series([1, 2])
-    check(assert_type(s.repeat(2), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s.repeat([1, 2], axis=None), "pd.Series[int]"), pd.Series)
+    check_series(
+        assert_type(s.repeat(2), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.repeat([1, 2], axis=None), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         # pandas raises ValueError for any axis other than None
         s.repeat(2, axis=0)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
@@ -3486,50 +4352,52 @@ def test_get(c: str, b: bool) -> None:
 
 def test_series_new_empty() -> None:
     # GH 826
-    check(assert_type(pd.Series(), pd.Series), pd.Series)
+    check_series(
+        assert_type(pd.Series(), "pd.Series[Any, DtypeObj]"), np.dtypes.ObjectDType
+    )
 
 
 def test_series_mapping() -> None:
     # GH 831
     # TODO: https://github.com/facebook/pyrefly/issues/4913
-    check(
+    check_series(
         assert_type(  # pyrefly: ignore[assert-type]
             pd.Series(
                 {
                     pd.Timestamp(2023, 1, 2): "b",
                 }
             ),
-            "pd.Series[str]",
+            "pd.Series[str, DtypeObj]",
         ),
-        pd.Series,
+        pd.StringDtype,
         str,
     )
 
     # TODO: https://github.com/facebook/pyrefly/issues/4913
-    check(
+    check_series(
         assert_type(  # pyrefly: ignore[assert-type]
             pd.Series(
                 {
                     ("a", "b"): "c",
                 }
             ),
-            "pd.Series[str]",
+            "pd.Series[str, DtypeObj]",
         ),
-        pd.Series,
+        pd.StringDtype,
         str,
     )
 
 
 def test_timestamp_series() -> None:
     series = pd.Series([pd.Timestamp(2024, 4, 4)])
-    check(
-        assert_type(series + YearEnd(0), "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(series + YearEnd(0), "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
-    check(
-        assert_type(series - YearEnd(0), "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(series - YearEnd(0), "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
 
@@ -3548,14 +4416,14 @@ def test_pipe() -> None:
     ) -> pd.Series:
         return ser
 
-    check(
+    check_series(
         assert_type(
             ser.pipe(
                 first_arg_series, 1, [1.0, 2.0], argument_2="hi", keyword_only=(1, 2)
             ),
-            pd.Series,
+            "pd.Series[Any, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.Int64DType,
     )
 
     if TYPE_CHECKING_INVALID_USAGE:
@@ -3612,7 +4480,12 @@ def test_pipe() -> None:
     def first_arg_not_series(argument_1: int, ser: pd.Series) -> pd.Series:
         return ser
 
-    check(assert_type(ser.pipe((first_arg_not_series, "ser"), 1), pd.Series), pd.Series)
+    check_series(
+        assert_type(
+            ser.pipe((first_arg_not_series, "ser"), 1), "pd.Series[Any, DtypeObj]"
+        ),
+        np.dtypes.Int64DType,
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         ser.pipe(  # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
@@ -3633,114 +4506,137 @@ def test_pipe() -> None:
 
 def test_series_apply() -> None:
     s = pd.Series(["A", "B", "AB"])
-    check(assert_type(s.apply(tuple), pd.Series), pd.Series)
-    check(assert_type(s.apply(list), pd.Series), pd.Series)
-    check(assert_type(s.apply(set), pd.Series), pd.Series)
-    check(assert_type(s.apply(frozenset), pd.Series), pd.Series)
+    check_series(
+        assert_type(s.apply(tuple), "pd.Series[Any, DtypeObj]"), np.dtypes.ObjectDType
+    )
+    check_series(
+        assert_type(s.apply(list), "pd.Series[Any, DtypeObj]"), np.dtypes.ObjectDType
+    )
+    check_series(
+        assert_type(s.apply(set), "pd.Series[Any, DtypeObj]"), np.dtypes.ObjectDType
+    )
+    check_series(
+        assert_type(s.apply(frozenset), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+    )
 
 
 def test_diff() -> None:
     s = pd.Series([1, 1, 2, 3, 5, 8])
     # int -> float
-    check(assert_type(s.diff(), "pd.Series[float]"), pd.Series, float)
+    check_series(
+        assert_type(s.diff(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
+    nullable_int = s.astype("Int64").diff()
+    check(assert_type(nullable_int.dtype, pd.Int64Dtype), pd.Int64Dtype)
+    check(assert_type(nullable_int.iloc[-1], int), np.int64)
     # unint -> float
-    check(assert_type(s.astype(np.uint32).diff(), "pd.Series[float]"), pd.Series, float)
+    check_series(
+        assert_type(s.astype(np.uint32).diff(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
     # float -> float
-    check(assert_type(s.astype(float).diff(), "pd.Series[float]"), pd.Series, float)
+    check_series(
+        assert_type(s.astype(float).diff(), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        float,
+    )
     # datetime.date -> timeDelta
-    check(
+    check_series(
         assert_type(
             pd.Series(
                 [datetime.datetime.now().date(), datetime.datetime.now().date()]
             ).diff(),
-            "pd.Series[pd.Timedelta]",
+            "pd.Series[pd.Timedelta, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.TimeDelta64DType,
         pd.Timedelta,
         index_to_check_for_type=-1,
     )
     # timestamp -> timedelta
     times = pd.Series([pd.Timestamp(0), pd.Timestamp(1)])
-    check(
-        assert_type(times.diff(), "pd.Series[pd.Timedelta]"),
-        pd.Series,
+    check_series(
+        assert_type(times.diff(), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
         pd.Timedelta,
         index_to_check_for_type=-1,
     )
     # timedelta -> timedelta64
-    check(
+    check_series(
         assert_type(
             pd.Series([pd.Timedelta(0), pd.Timedelta(1)]).diff(),
-            "pd.Series[pd.Timedelta]",
+            "pd.Series[pd.Timedelta, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.TimeDelta64DType,
         pd.Timedelta,
         index_to_check_for_type=-1,
     )
     # period -> object
-    check(
+    check_series(
         assert_type(
             pd.Series(
                 pd.period_range(start="2017-01-01", end="2017-02-01", freq="D")
             ).diff(),
-            "pd.Series[BaseOffset]",
+            "pd.Series[BaseOffset, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.ObjectDType,
         BaseOffset,
         index_to_check_for_type=-1,
     )
     # bool -> Any
-    check(
-        assert_type(pd.Series([True, True, False, False, True]).diff(), pd.Series),
-        pd.Series,
+    check_series(
+        assert_type(
+            pd.Series([True, True, False, False, True]).diff(),
+            "pd.Series[Any, DtypeObj]",
+        ),
+        np.dtypes.ObjectDType,
         bool,
         index_to_check_for_type=-1,
     )
-    # nullable bool -> Any
-    check(
-        assert_type(
-            pd.Series([True, True, False, False, True], dtype="boolean").diff(),
-            pd.Series,
-        ),
-        pd.Series,
-        np.bool_,
-        index_to_check_for_type=-1,
-    )
+    # nullable bool -> nullable bool
+    nullable_bool = pd.Series([True, True, False, False, True], dtype="boolean").diff()
+    check(assert_type(nullable_bool.dtype, pd.BooleanDtype), pd.BooleanDtype)
+    check(assert_type(nullable_bool.iloc[-1], bool), np.bool_)
     # Any -> Any
     s_o = s.astype(object)
-    assert_type(s_o, pd.Series)
+    assert_type(s_o, "pd.Series[Any, DtypeObj]")
     # TODO: remove the ignore astral-sh/ty#4055
-    check(
+    check_series(
         assert_type(  # ty: ignore[type-assertion-failure]
             s_o.diff(),
-            "pd.Series[Any]",
+            "pd.Series[Any, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.ObjectDType,
         float,
     )
     df = pd.DataFrame({"a": range(4), "b": pd.date_range("2026-01-30", "2026-02-02")})
     # TODO: remove the ignore astral-sh/ty#4055
-    check(
+    check_series(
         assert_type(  # ty: ignore[type-assertion-failure]
             df["a"].diff(),
-            "pd.Series[Any]",
+            "pd.Series[Any, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.Float64DType,
         float,
     )
     # TODO: remove the ignore astral-sh/ty#4055
-    check(
+    check_series(
         assert_type(  # ty: ignore[type-assertion-failure]
             df["b"].diff(),
-            "pd.Series[Any]",
+            "pd.Series[Any, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.TimeDelta64DType,
         pd.Timedelta,
         index_to_check_for_type=-1,
     )
     # complex -> complex
-    check(
-        assert_type(s.astype(complex).diff(), "pd.Series[complex]"), pd.Series, complex
+    check_series(
+        assert_type(s.astype(complex).diff(), "pd.Series[complex, DtypeObj]"),
+        np.dtypes.Complex128DType,
+        complex,
     )
 
     if TYPE_CHECKING_INVALID_USAGE:
@@ -3761,24 +4657,26 @@ def test_diff() -> None:
 def test_operator_constistency() -> None:
     # created for #748
     s = pd.Series([1, 2, 3])
-    check(
-        assert_type(s * np.timedelta64(1, "s"), "pd.Series[pd.Timedelta]"),
-        pd.Series,
+    check_series(
+        assert_type(s * np.timedelta64(1, "s"), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
         pd.Timedelta,
     )
-    check(
-        assert_type(np.timedelta64(1, "s") * s, "pd.Series[pd.Timedelta]"),
-        pd.Series,
+    check_series(
+        assert_type(np.timedelta64(1, "s") * s, "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
         pd.Timedelta,
     )
-    check(
-        assert_type(s.mul(np.timedelta64(1, "s")), "pd.Series[pd.Timedelta]"),
-        pd.Series,
+    check_series(
+        assert_type(s.mul(np.timedelta64(1, "s")), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
         pd.Timedelta,
     )
-    check(
-        assert_type(s.rmul(np.timedelta64(1, "s")), "pd.Series[pd.Timedelta]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s.rmul(np.timedelta64(1, "s")), "pd.Series[pd.Timedelta, DtypeObj]"
+        ),
+        np.dtypes.TimeDelta64DType,
         pd.Timedelta,
     )
 
@@ -3787,32 +4685,37 @@ def test_map() -> None:
     s = pd.Series([1, 2, 3])
 
     mapping = {1: "a", 2: "b", 3: "c"}
-    check(
-        assert_type(s.map(mapping, na_action="ignore"), "pd.Series[str]"),
-        pd.Series,
+    check_series(
+        assert_type(s.map(mapping, na_action="ignore"), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
         str,
     )
 
     def to_str(x: int) -> str:
         return str(x)
 
-    check(
-        assert_type(s.map(to_str, na_action="ignore"), "pd.Series[str]"), pd.Series, str
+    check_series(
+        assert_type(s.map(to_str, na_action="ignore"), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+        str,
     )
 
     series = pd.Series(["a", "b", "c"])
-    check(
-        assert_type(s.map(series, na_action="ignore"), "pd.Series[str]"), pd.Series, str
+    check_series(
+        assert_type(s.map(series, na_action="ignore"), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+        str,
     )
 
     unknown_series = pd.Series([1, 0, None])
-    check(
+    check_series(
         # pyrefly now infers Series[bool | None] here (mypy/pyright still infer
         # Series[Any], matching pd.Series below)
         assert_type(  # pyrefly: ignore[assert-type]
-            unknown_series.map({1: True, 0: False, None: None}), pd.Series
+            unknown_series.map({1: True, 0: False, None: None}),
+            "pd.Series[Any, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.ObjectDType,
     )
 
 
@@ -3820,11 +4723,17 @@ def test_map_na() -> None:
     s = pd.Series([1, pd.NA, 3])
 
     mapping = {1: "a", 2: "b", 3: "c"}
-    check(assert_type(s.map(mapping, na_action=None), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(s.map(mapping, na_action=None), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+        str,
+    )
 
     user_dict = UserDict({1: "a", 2: "b", 3: "c"})
-    check(
-        assert_type(s.map(user_dict, na_action=None), "pd.Series[str]"), pd.Series, str
+    check_series(
+        assert_type(s.map(user_dict, na_action=None), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+        str,
     )
 
     def to_str_na(x: int | NAType) -> str | NAType:
@@ -3832,21 +4741,27 @@ def test_map_na() -> None:
             return str(x)
         return x
 
-    check(
-        assert_type(s.map(to_str_na, na_action=None), "pd.Series[str]"), pd.Series, str
+    check_series(
+        assert_type(s.map(to_str_na, na_action=None), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+        str,
     )
 
     series = pd.Series(["a", "b", "c"])
-    check(assert_type(s.map(series, na_action=None), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(s.map(series, na_action=None), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+        str,
+    )
 
     sr = pd.Series([2, 4, 5])
 
     def func(x: int, y: int) -> int:
         return x + y
 
-    check(
-        assert_type(sr.map(func, na_action="ignore", y=2), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(sr.map(func, na_action="ignore", y=2), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
 
@@ -3858,9 +4773,11 @@ def test_map_engine() -> None:
         return str(x)
 
     # engine=None with na_action="ignore": func takes S1, returns S2
-    check(
-        assert_type(s.map(to_str, na_action="ignore", engine=None), "pd.Series[str]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            s.map(to_str, na_action="ignore", engine=None), "pd.Series[str, DtypeObj]"
+        ),
+        pd.StringDtype,
         str,
     )
 
@@ -3868,19 +4785,20 @@ def test_map_engine() -> None:
     def nullable_to_str(x: int | NAType) -> str | NAType:
         return str(x) if isinstance(x, int) else x
 
-    check(
+    check_series(
         assert_type(
-            s.map(nullable_to_str, na_action=None, engine=None), "pd.Series[str]"
+            s.map(nullable_to_str, na_action=None, engine=None),
+            "pd.Series[str, DtypeObj]",
         ),
-        pd.Series,
+        pd.StringDtype,
         str,
     )
 
     # Mapping/Series: engine must be None (omitted or explicit)
     mapping = {1: "a", 2: "b", 3: "c"}
-    check(
-        assert_type(s.map(mapping, engine=None), "pd.Series[str]"),
-        pd.Series,
+    check_series(
+        assert_type(s.map(mapping, engine=None), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
         str,
     )
 
@@ -3891,7 +4809,8 @@ def test_map_engine() -> None:
             return f
 
         assert_type(
-            s.map(to_str, na_action="ignore", engine=jit_decorator), "pd.Series[str]"
+            s.map(to_str, na_action="ignore", engine=jit_decorator),
+            "pd.Series[str, DtypeObj]",
         )
 
 
@@ -3901,7 +4820,9 @@ def test_case_when() -> None:
     b = pd.Series([0, 3, 4, 5])
 
     c0 = [(a.gt(0), a), (b.gt(0), b)]
-    check(assert_type(c.case_when(c0), pd.Series), pd.Series)
+    check_series(
+        assert_type(c.case_when(c0), "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
 
     def foo_factory(
         thresh: int,
@@ -3912,7 +4833,9 @@ def test_case_when() -> None:
         return foo
 
     c1 = [(foo_factory(2), a), (foo_factory(0), b)]
-    check(assert_type(c.case_when(c1), pd.Series), pd.Series)
+    check_series(
+        assert_type(c.case_when(c1), "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
 
 
 def test_series_unique_timestamp() -> None:
@@ -3931,11 +4854,12 @@ def test_apply_dateoffset() -> None:
     # GH 454
     months = [1, 2, 3]
     s = pd.Series(months)
-    check(
+    check_series(
         assert_type(
-            s.apply(lambda x: pd.DateOffset(months=x)), "pd.Series[BaseOffset]"
+            s.apply(lambda x: pd.DateOffset(months=x)),
+            "pd.Series[BaseOffset, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.ObjectDType,
         pd.DateOffset,
     )
 
@@ -3949,23 +4873,35 @@ def test_series_typed_dict() -> None:
 
     my_dict = MyDict(a="", b="")
     sr = pd.Series(my_dict)
-    check(assert_type(sr, pd.Series), pd.Series)
+    check_series(assert_type(sr, "pd.Series[Any, DtypeObj]"), pd.StringDtype)
 
 
 def test_series_empty_dtype() -> None:
     """Test for the creation of a Series from an empty list GH571 to map to a Series."""
     new_tab = []  # type: ignore[var-annotated]
-    check(assert_type(pd.Series(new_tab), pd.Series), pd.Series)
-    check(assert_type(pd.Series([]), pd.Series), pd.Series)
+    check_series(
+        assert_type(pd.Series(new_tab), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+    )
+    check_series(
+        assert_type(pd.Series([]), "pd.Series[Any, DtypeObj]"), np.dtypes.ObjectDType
+    )
     # ensure that an empty string does not get matched to Sequence[Never]
-    check(assert_type(pd.Series(""), "pd.Series[str]"), pd.Series)
-    check(assert_type(pd.Series("", dtype=str), "pd.Series[str]"), pd.Series)
-    check(assert_type(pd.Series("", dtype="string"), "pd.Series[str]"), pd.Series)
-    check(
+    check_series(assert_type(pd.Series(""), "pd.Series[str, DtypeObj]"), pd.StringDtype)
+    check_series(
+        assert_type(pd.Series("", dtype=str), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+    )
+    check_series(
+        assert_type(pd.Series("", dtype="string"), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+    )
+    check_series(
         assert_type(
-            pd.Series("", dtype="category"), "pd.Series[pd.CategoricalDtype[str]]"
+            pd.Series("", dtype="category"),
+            "pd.Series[pd.CategoricalDtype[str], DtypeObj]",
         ),
-        pd.Series,
+        pd.CategoricalDtype,
     )
 
 
@@ -3987,8 +4923,16 @@ def test_series_bool_fails() -> None:
 def test_series_from_dict_views() -> None:
     # GH 812
     d = {"a": 1, "b": 2}
-    check(assert_type(pd.Series(d.keys()), "pd.Series[str]"), pd.Series, str)
-    check(assert_type(pd.Series(d.values()), "pd.Series[int]"), pd.Series, np.integer)
+    check_series(
+        assert_type(pd.Series(d.keys()), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+        str,
+    )
+    check_series(
+        assert_type(pd.Series(d.values()), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
 
 def test_series_keys_type() -> None:
@@ -3999,40 +4943,51 @@ def test_series_keys_type() -> None:
 
 def test_series_int_float() -> None:
     # pyright infers mixtures of int and float in a list as list[int | float]
-    check(assert_type(pd.Series([1, 2, 3]), "pd.Series[int]"), pd.Series, np.integer)
-    check(
-        assert_type(pd.Series([1.0, 2.0, 3.0]), "pd.Series[float]"),
-        pd.Series,
+    check_series(
+        assert_type(pd.Series([1, 2, 3]), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(pd.Series([1.0, 2.0, 3.0]), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
         np.float64,
     )
-    check(
-        assert_type(pd.Series([1, 2.0, 3]), "pd.Series[float]"), pd.Series, np.float64
+    check_series(
+        assert_type(pd.Series([1, 2.0, 3]), "pd.Series[float, DtypeObj]"),
+        np.dtypes.Float64DType,
+        np.float64,
     )
 
 
 def test_series_reindex() -> None:
     """Test Series.reindex without any arguments and with tolerance."""
     s = pd.Series([1, 2, 3], index=[0, 1, 2])
-    check(assert_type(s.reindex([2, 1, 0]), "pd.Series[int]"), pd.Series, np.integer)
-    check(
+    check_series(
+        assert_type(s.reindex([2, 1, 0]), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
         assert_type(
-            s.reindex([2, 1, 0], method="backfill", tolerance=1), "pd.Series[int]"
+            s.reindex([2, 1, 0], method="backfill", tolerance=1),
+            "pd.Series[int, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.Int64DType,
         np.integer,
     )
 
     sr = pd.Series([1, 2], pd.to_datetime(["2023-01-01", "2023-01-02"]))
-    check(
+    check_series(
         assert_type(
             sr.reindex(
                 index=pd.to_datetime(["2023-01-02", "2023-01-03"]),
                 method="ffill",
                 tolerance=pd.Timedelta("1D"),
             ),
-            "pd.Series[int]",
+            "pd.Series[int, DtypeObj]",
         ),
-        pd.Series,
+        np.dtypes.Int64DType,
         np.integer,
     )
 
@@ -4046,12 +5001,12 @@ def test_series_reindex() -> None:
 def test_series_reindex_like() -> None:
     s = pd.Series([1, 2, 3], index=[0, 1, 2])
     other = pd.Series([1, 2], index=[1, 0])
-    check(
+    check_series(
         assert_type(
             s.reindex_like(other),
-            "pd.Series[int]",
+            "pd.Series[int, np.dtype[np.int64]]",
         ),
-        pd.Series,
+        np.dtypes.Int64DType,
         np.integer,
     )
 
@@ -4087,12 +5042,20 @@ def test_align() -> None:
     s0 = pd.Series(data={0: 1, 3: 3, 5: 5})
     s1 = pd.Series(data={0: 1, 2: 2})
     aligned_s0, aligned_s1 = s0.align(s1)
-    check(assert_type(aligned_s0, pd.Series), pd.Series)
-    check(assert_type(aligned_s1, pd.Series), pd.Series)
+    check_series(
+        assert_type(aligned_s0, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(aligned_s1, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
 
     aligned_s0, aligned_s1 = s0.align(s1, fill_value=0, axis=0, level=0)
-    check(assert_type(aligned_s0, pd.Series), pd.Series)
-    check(assert_type(aligned_s1, pd.Series), pd.Series)
+    check_series(
+        assert_type(aligned_s0, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
+    check_series(
+        assert_type(aligned_s1, "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         _0 = s0.align(s1, fill_value=0, axis=0, level=0, copy=False)  # type: ignore[call-arg] # pyright: ignore[reportCallIssue,reportUnknownVariableType] # pyrefly: ignore[unexpected-keyword] # ty: ignore[unknown-argument]
@@ -4105,7 +5068,10 @@ def test_unknown() -> None:
         pass
 
     foo(s)
-    check(assert_type(s + pd.Series([1]), pd.Series), pd.Series)
+    check_series(
+        assert_type(s + pd.Series([1]), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+    )
 
 
 def test_series_items() -> None:
@@ -4116,10 +5082,14 @@ def test_series_items() -> None:
 
 def test_cumsum_timedelta() -> None:
     s = pd.Series(pd.to_timedelta([1, 2, 3], "h"))
-    check(assert_type(s.cumsum(), "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
-    check(
-        assert_type(pd.Timestamp(0) + s.cumsum(), "pd.Series[pd.Timestamp]"),
-        pd.Series,
+    check_series(
+        assert_type(s.cumsum(), "pd.Series[pd.Timedelta, DtypeObj]"),
+        np.dtypes.TimeDelta64DType,
+        pd.Timedelta,
+    )
+    check_series(
+        assert_type(pd.Timestamp(0) + s.cumsum(), "pd.Series[pd.Timestamp, DtypeObj]"),
+        np.dtypes.DateTime64DType,
         pd.Timestamp,
     )
 
@@ -4127,10 +5097,13 @@ def test_cumsum_timedelta() -> None:
 def test_series_unstack() -> None:
     df = pd.DataFrame([[1, 3, 5], [2, 4, 6]])
     s = df.transpose().stack([*range(df.index.nlevels)])
-    check(assert_type(s, pd.Series | pd.DataFrame), pd.Series)
+    check_series(
+        assert_type(s, "pd.Series[Any, DtypeObj] | pd.DataFrame"), np.dtypes.Int64DType
+    )
     check(
         assert_type(
-            s.unstack([*range(s.index.nlevels // 2)]), pd.Series | pd.DataFrame
+            s.unstack([*range(s.index.nlevels // 2)]),
+            "pd.Series[Any, DtypeObj] | pd.DataFrame",
         ),
         pd.DataFrame,
     )
@@ -4140,14 +5113,16 @@ def test_series_index_type() -> None:
     index = {"a": 3, "c": 4}
     lst = [1, 2]
 
-    check(
-        assert_type(pd.Series(lst, index=index), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(pd.Series(lst, index=index), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
         np.integer,
     )
-    check(
-        assert_type(pd.Series([1, 2], index=index.keys()), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            pd.Series([1, 2], index=index.keys()), "pd.Series[int, np.dtype[np.int64]]"
+        ),
+        np.dtypes.Int64DType,
         np.integer,
     )
 
@@ -4181,9 +5156,13 @@ def test_timedelta_index_cumprod() -> None:
 def test_series_str_methods() -> None:
     """Test the returns of StringMethods match the type of the input series GH1149."""
     s_str = pd.Series(["a", "b"])
-    check(assert_type(s_str, "pd.Series[str]"), pd.Series, str)
-    check(assert_type(s_str.str.upper(), "pd.Series[str]"), pd.Series, str)
-    check(assert_type(s_str.str.lower(), "pd.Series[str]"), pd.Series, str)
+    check_series(assert_type(s_str, "pd.Series[str, DtypeObj]"), pd.StringDtype, str)
+    check_series(
+        assert_type(s_str.str.upper(), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
+    check_series(
+        assert_type(s_str.str.lower(), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
 
 
 def test_series_str_methods_iter() -> None:
@@ -4206,11 +5185,20 @@ def test_series_explode() -> None:
     """Test Series.explode method."""
     s = pd.Series([[1, 2, 3], "foo", [], [3, 4]])
 
-    check(assert_type(s.explode(), pd.Series), pd.Series)
-    check(assert_type(s.explode(ignore_index=True), pd.Series), pd.Series)
+    check_series(
+        assert_type(s.explode(), "pd.Series[Any, DtypeObj]"), np.dtypes.ObjectDType
+    )
+    check_series(
+        assert_type(s.explode(ignore_index=True), "pd.Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+    )
 
     s_str = pd.Series(["a,b,c"])
-    check(assert_type(s_str.str.split(",").explode(), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(s_str.str.split(",").explode(), "pd.Series[str, DtypeObj]"),
+        pd.StringDtype,
+        str,
+    )
 
 
 def test_series_index_setter() -> None:
@@ -4293,29 +5281,89 @@ def test_relops_any() -> None:
     df = pd.DataFrame({"x": [1, 2, 3]})
     left = df["x"]
 
-    check(assert_type(left < 2, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left <= 2, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left > 2, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left >= 2, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(2 < left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(2 <= left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(2 > left, "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(2 >= left, "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(left < 2, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left <= 2, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left > 2, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left >= 2, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(2 < left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(2 <= left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(2 > left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(2 >= left, "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
-    check(assert_type(left.lt(2), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.le(2), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.gt(2), "pd.Series[bool]"), pd.Series, np.bool_)
-    check(assert_type(left.ge(2), "pd.Series[bool]"), pd.Series, np.bool_)
+    check_series(
+        assert_type(left.lt(2), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.le(2), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.gt(2), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
+    check_series(
+        assert_type(left.ge(2), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
+        np.bool_,
+    )
 
 
 def test_to_period() -> None:
     idx = pd.date_range("2024-01-01", periods=3, freq="h")
     s = pd.Series([1, 2, 3], index=idx)
-    check(assert_type(s.to_period(), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s.to_period("h"), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s.to_period(freq="D"), "pd.Series[int]"), pd.Series, np.integer)
-    check(
-        assert_type(s.to_period().to_timestamp(), "pd.Series[int]"),
-        pd.Series,
+    check_series(
+        assert_type(s.to_period(), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.to_period("h"), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.to_period(freq="D"), "pd.Series[int, np.dtype[np.int64]]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(s.to_period().to_timestamp(), "pd.Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
         np.integer,
     )

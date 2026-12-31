@@ -12,8 +12,10 @@ from typing import (
     Never,
     assert_type,
 )
+from typing import Any  # noqa: F401
 
 import numpy as np
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 from pandas.core.frame import DataFrame
 from pandas.core.groupby.generic import (
     DataFrameGroupBy,
@@ -26,6 +28,7 @@ from pandas.core.series import Series
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    check_series,
 )
 
 DR = date_range("1999-1-1", periods=365, freq="D")
@@ -81,7 +84,11 @@ def test_std_var() -> None:
 
 
 def test_size_count() -> None:
-    check(assert_type(DF.resample("ME").size(), "Series[int]"), Series, np.integer)
+    check_series(
+        assert_type(DF.resample("ME").size(), "Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
     check(assert_type(DF.resample("ME").count(), DataFrame), DataFrame)
 
 
@@ -169,7 +176,10 @@ def test_pipe() -> None:
     def h(val: DatetimeIndexResampler[DataFrame]) -> Series:
         return val.mean().mean()
 
-    check(assert_type(DF.resample("ME").pipe(h), Series), Series)
+    check_series(
+        assert_type(DF.resample("ME").pipe(h), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
 
     def i(val: DatetimeIndexResampler[DataFrame]) -> float:
         return float(val.mean().mean().mean())
@@ -220,49 +230,111 @@ def test_transform() -> None:
 
 def test_iter_series() -> None:
     for v in S.resample("ME"):
-        check(assert_type(v, tuple[Hashable, Series]), tuple)
+        check(assert_type(v, "tuple[Hashable, Series[Any, DtypeObj]]"), tuple)
 
     if TYPE_CHECKING_INVALID_USAGE:
         S.resample("ME", axis=0)  # type: ignore[call-arg] # pyright: ignore[reportCallIssue] # pyrefly: ignore[unexpected-keyword] # ty: ignore[unknown-argument]
 
 
 def test_agg_funcs_series() -> None:
-    check(assert_type(S.resample("ME").sum(), Series), Series)
-    check(assert_type(S.resample("ME").prod(), Series), Series)
-    check(assert_type(S.resample("ME").min(), Series), Series)
-    check(assert_type(S.resample("ME").max(), Series), Series)
-    check(assert_type(S.resample("ME").first(), Series), Series)
-    check(assert_type(S.resample("ME").last(), Series), Series)
-    check(assert_type(S.resample("ME").mean(), Series), Series)
-    check(assert_type(S.resample("ME").sum(), Series), Series)
-    check(assert_type(S.resample("ME").median(), Series), Series)
+    check_series(
+        assert_type(S.resample("ME").sum(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.resample("ME").prod(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.resample("ME").min(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.resample("ME").max(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.resample("ME").first(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.resample("ME").last(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.resample("ME").mean(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.resample("ME").sum(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.resample("ME").median(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
     check(assert_type(S.resample("ME").ohlc(), DataFrame), DataFrame)
-    check(assert_type(S.resample("ME").nunique(), "Series[int]"), Series, np.integer)
+    check_series(
+        assert_type(S.resample("ME").nunique(), "Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
 
 def test_quantile_series() -> None:
-    check(assert_type(S.resample("ME").quantile(0.5), Series), Series)
-    check(assert_type(S.resample("ME").quantile([0.5, 0.7]), Series), Series)
-    check(
-        assert_type(S.resample("ME").quantile(np.array([0.5, 0.7])), Series),
-        Series,
+    check_series(
+        assert_type(S.resample("ME").quantile(0.5), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.resample("ME").quantile([0.5, 0.7]), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(
+            S.resample("ME").quantile(np.array([0.5, 0.7])), "Series[Any, DtypeObj]"
+        ),
+        np.dtypes.Float64DType,
     )
 
 
 def test_std_var_series() -> None:
-    check(assert_type(S.resample("ME").std(), Series), Series)
-    check(assert_type(S.resample("ME").var(2), Series), Series)
+    check_series(
+        assert_type(S.resample("ME").std(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.resample("ME").var(2), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
 
 
 def test_size_count_series() -> None:
-    check(assert_type(S.resample("ME").size(), "Series[int]"), Series, np.integer)
-    check(assert_type(S.resample("ME").count(), "Series[int]"), Series, np.integer)
+    check_series(
+        assert_type(S.resample("ME").size(), "Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
+    check_series(
+        assert_type(S.resample("ME").count(), "Series[int, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
 
 def test_filling_series() -> None:
-    check(assert_type(S.resample("ME").ffill(), Series), Series)
-    check(assert_type(S.resample("ME").nearest(), Series), Series)
-    check(assert_type(S.resample("ME").bfill(), Series), Series)
+    check_series(
+        assert_type(S.resample("ME").ffill(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.resample("ME").nearest(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.resample("ME").bfill(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
 
 
 def test_fillna_series() -> None:
@@ -272,9 +344,18 @@ def test_fillna_series() -> None:
 
 
 def test_aggregate_series() -> None:
-    check(assert_type(S.resample("ME").aggregate(np.sum), Series), Series)
-    check(assert_type(S.resample("ME").agg(np.sum), Series), Series)
-    check(assert_type(S.resample("ME").apply(np.sum), Series), Series)
+    check_series(
+        assert_type(S.resample("ME").aggregate(np.sum), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.resample("ME").agg(np.sum), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.resample("ME").apply(np.sum), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
     check(
         assert_type(S.resample("ME").aggregate([np.sum, np.mean]), DataFrame),
         DataFrame,
@@ -291,7 +372,10 @@ def test_aggregate_series() -> None:
         DataFrame,
     )
 
-    check(assert_type(S.resample("ME").aggregate(s2scalar), Series), Series)
+    check_series(
+        assert_type(S.resample("ME").aggregate(s2scalar), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
     check(
         assert_type(S.resample("ME").aggregate(lo="min", mean=s2scalar), DataFrame),
         DataFrame,
@@ -304,19 +388,33 @@ def test_aggregate_series() -> None:
 
 
 def test_asfreq_series() -> None:
-    check(assert_type(S.resample("ME").asfreq(-1.0), Series), Series)
+    check_series(
+        assert_type(S.resample("ME").asfreq(-1.0), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
 
 
 def test_interpolate_series() -> None:
-    check(assert_type(S.resample("ME").interpolate(), Series), Series)
-    check(assert_type(S.resample("ME").interpolate(method="time"), Series), Series)
+    check_series(
+        assert_type(S.resample("ME").interpolate(), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(
+            S.resample("ME").interpolate(method="time"), "Series[Any, DtypeObj]"
+        ),
+        np.dtypes.Float64DType,
+    )
 
 
 def test_pipe_series() -> None:
     def f(val: DatetimeIndexResampler[Series]) -> Series:
         return Series(val)
 
-    check(assert_type(S.resample("ME").pipe(f), Series), Series)
+    check_series(
+        assert_type(S.resample("ME").pipe(f), "Series[Any, DtypeObj]"),
+        np.dtypes.ObjectDType,
+    )
 
     def g(val: DatetimeIndexResampler[Series]) -> float:
         return float(val.mean().mean())
@@ -333,14 +431,20 @@ def test_transform_series() -> None:
     def f(val: Series) -> Series:
         return -1 * val
 
-    check(assert_type(S.resample("ME").transform(f), Series), Series)
+    check_series(
+        assert_type(S.resample("ME").transform(f), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
 
 
 def test_aggregate_series_combinations() -> None:
     def s2series(val: Series) -> Series:
         return Series(val)
 
-    check(assert_type(S.resample("ME").aggregate(np.sum), Series), Series)
+    check_series(
+        assert_type(S.resample("ME").aggregate(np.sum), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
     check(
         assert_type(S.resample("ME").aggregate([np.mean]), DataFrame),
         DataFrame,
@@ -359,9 +463,18 @@ def test_aggregate_series_combinations() -> None:
         ),
         DataFrame,
     )
-    check(assert_type(S.resample("ME").aggregate("sum"), Series), Series)
-    check(assert_type(S.resample("ME").aggregate(s2series), Series), Series)
-    check(assert_type(S.resample("ME").aggregate(s2scalar), Series), Series)
+    check_series(
+        assert_type(S.resample("ME").aggregate("sum"), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.resample("ME").aggregate(s2series), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
+    check_series(
+        assert_type(S.resample("ME").aggregate(s2scalar), "Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
 
 
 def test_aggregate_frame_combinations() -> None:

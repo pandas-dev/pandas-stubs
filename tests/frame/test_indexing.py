@@ -26,11 +26,13 @@ from pandas.api.typing import (
     NaTType,
     NAType,
 )
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 import pytest
 
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    check_series,
 )
 from tests._typing import ExtScalarOrNA
 
@@ -41,8 +43,10 @@ def test_types_getitem() -> None:
     s = pd.Series(["col1", "col2"])
     select_df = pd.DataFrame({"col1": [True, True], "col2": [False, True]})
     a = np.array(["col1", "col2"])
-    check(assert_type(df["col1"], pd.Series), pd.Series)
-    check(assert_type(df[5], pd.Series), pd.Series)
+    check_series(
+        assert_type(df["col1"], "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
+    check_series(assert_type(df[5], "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType)
     check(assert_type(df[["col1", "col2"]], pd.DataFrame), pd.DataFrame)
     check(assert_type(df[1:], pd.DataFrame), pd.DataFrame)
     check(assert_type(df[s], pd.DataFrame), pd.DataFrame)
@@ -61,12 +65,17 @@ def test_types_getitem_with_hashable() -> None:
     df = pd.DataFrame(
         data=[[12.2, 10], [8.8, 15]], columns=[MyEnum.FIRST, MyEnum.SECOND]
     )
-    check(assert_type(df[MyEnum.FIRST], pd.Series), pd.Series)
+    check_series(
+        assert_type(df[MyEnum.FIRST], "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Float64DType,
+    )
     check(assert_type(df[1:], pd.DataFrame), pd.DataFrame)
     check(assert_type(df[:2], pd.DataFrame), pd.DataFrame)
 
     df2 = pd.DataFrame(data=[[12.2, 10], [8.8, 15]], columns=[3, 4])
-    check(assert_type(df2[3], pd.Series), pd.Series)
+    check_series(
+        assert_type(df2[3], "pd.Series[Any, DtypeObj]"), np.dtypes.Float64DType
+    )
     check(assert_type(df2[[3]], pd.DataFrame), pd.DataFrame)
     check(assert_type(df2[[3, 4]], pd.DataFrame), pd.DataFrame)
 
@@ -107,7 +116,11 @@ def test_types_setitem() -> None:
     df["periods"] = [period, period]
     df["mapped_periods"] = {0: period}
     df[["periods", "mapped_periods"]] = [[period, period], [period, period]]
-    check(assert_type(df["mapped_periods"], pd.Series), pd.Series, pd.Period)
+    check_series(
+        assert_type(df["mapped_periods"], "pd.Series[Any, DtypeObj]"),
+        pd.PeriodDtype,
+        pd.Period,
+    )
     if TYPE_CHECKING_INVALID_USAGE:
         df["invalid"] = {1, 2}  # type: ignore[call-overload] # pyright: ignore[reportArgumentType, reportCallIssue] # pyrefly: ignore[unsupported-operation] # ty: ignore[invalid-assignment]
 
@@ -136,12 +149,17 @@ def test_types_iloc_iat() -> None:
 
     # https://github.com/microsoft/python-type-stubs/issues/31
     check(assert_type(df.iloc[:, [0]], pd.DataFrame), pd.DataFrame)
-    check(assert_type(df.iloc[:, 0], pd.Series), pd.Series)
+    check_series(
+        assert_type(df.iloc[:, 0], "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
 
 
 def test_types_loc_at() -> None:
     df = pd.DataFrame(data={"col1": [1, 2], "col2": [3, 4]})
-    check(assert_type(df.loc[[0], "col1"], pd.Series), pd.Series)
+    check_series(
+        assert_type(df.loc[[0], "col1"], "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
     check(
         assert_type(df.loc[0, "col1"], ExtScalarOrNA),
         np.integer,
@@ -310,9 +328,11 @@ def test_indexslice_getitem() -> None:
         pd.DataFrame,
     )
     # GH 314
-    check(
-        assert_type(df.loc[pd.IndexSlice[pd.Index([2, 4]), :], "z"], pd.Series),
-        pd.Series,
+    check_series(
+        assert_type(
+            df.loc[pd.IndexSlice[pd.Index([2, 4]), :], "z"], "pd.Series[Any, DtypeObj]"
+        ),
+        np.dtypes.Int64DType,
     )
 
 
@@ -342,25 +362,27 @@ def test_indexslice_getitem_multiindex_columns() -> None:
         assert_type(df_with_string.loc[:, pd.IndexSlice[:, "a"]], pd.DataFrame),
         pd.DataFrame,
     )
-    check(
-        assert_type(df.loc[:, pd.IndexSlice["a", 3]], pd.Series),
-        pd.Series,
+    check_series(
+        assert_type(df.loc[:, pd.IndexSlice["a", 3]], "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
     )
     check(
         assert_type(df_three_levels.loc[:, pd.IndexSlice["a", 1, :]], pd.DataFrame),
         pd.DataFrame,
     )
-    check(
-        assert_type(df.loc[:, ("a", 1)], pd.Series),
-        pd.Series,
+    check_series(
+        assert_type(df.loc[:, ("a", 1)], "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
     )
-    check(
-        assert_type(df_three_levels.loc[:, ("a", 1, "x")], pd.Series),
-        pd.Series,
+    check_series(
+        assert_type(df_three_levels.loc[:, ("a", 1, "x")], "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
     )
-    check(
-        assert_type(df_four_levels.loc[:, ("a", 1, "x", "i")], pd.Series),
-        pd.Series,
+    check_series(
+        assert_type(
+            df_four_levels.loc[:, ("a", 1, "x", "i")], "pd.Series[Any, DtypeObj]"
+        ),
+        np.dtypes.Int64DType,
     )
 
 
@@ -384,8 +406,12 @@ def test_getmultiindex_columns() -> None:
         pd.DataFrame,
     )
     check(assert_type(df[[df.columns[0]]], pd.DataFrame), pd.DataFrame)
-    check(assert_type(df[df.columns[0]], pd.Series), pd.Series)
-    check(assert_type(df[li[0]], pd.Series), pd.Series)
+    check_series(
+        assert_type(df[df.columns[0]], "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
+    check_series(
+        assert_type(df[li[0]], "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
 
 
 def test_frame_isin() -> None:
@@ -455,38 +481,103 @@ def test_frame_scalars_slice() -> None:
 
     # Note: bool_ cannot be tested since the index is object and pandas does not
     # support boolean access using loc except when the index is boolean
-    check(assert_type(df.loc[str_], pd.Series | pd.DataFrame), pd.Series)
-    check(assert_type(df.loc[bytes_], pd.Series | pd.DataFrame), pd.Series)
-    check(assert_type(df.loc[date], pd.Series | pd.DataFrame), pd.Series)
-    check(assert_type(df.loc[datetime_], pd.Series | pd.DataFrame), pd.Series)
-    check(assert_type(df.loc[timedelta], pd.Series | pd.DataFrame), pd.Series)
-    check(assert_type(df.loc[int_], pd.Series | pd.DataFrame), pd.Series)
-    check(assert_type(df.loc[float_], pd.Series | pd.DataFrame), pd.Series)
-    check(assert_type(df.loc[complex_], pd.Series | pd.DataFrame), pd.Series)
-    check(assert_type(df.loc[timestamp], pd.Series | pd.DataFrame), pd.Series)
-    check(assert_type(df.loc[pd_timedelta], pd.Series | pd.DataFrame), pd.Series)
-    check(assert_type(df.loc[none], pd.Series), pd.Series)
+    check_series(
+        assert_type(df.loc[str_], "pd.Series[Any, DtypeObj] | pd.DataFrame"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(df.loc[bytes_], "pd.Series[Any, DtypeObj] | pd.DataFrame"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(df.loc[date], "pd.Series[Any, DtypeObj] | pd.DataFrame"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(df.loc[datetime_], "pd.Series[Any, DtypeObj] | pd.DataFrame"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(df.loc[timedelta], "pd.Series[Any, DtypeObj] | pd.DataFrame"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(df.loc[int_], "pd.Series[Any, DtypeObj] | pd.DataFrame"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(df.loc[float_], "pd.Series[Any, DtypeObj] | pd.DataFrame"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(df.loc[complex_], "pd.Series[Any, DtypeObj] | pd.DataFrame"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(df.loc[timestamp], "pd.Series[Any, DtypeObj] | pd.DataFrame"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(df.loc[pd_timedelta], "pd.Series[Any, DtypeObj] | pd.DataFrame"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(df.loc[none], "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
 
-    check(assert_type(df.loc[:, str_], pd.Series), pd.Series)
-    check(assert_type(df.loc[:, bytes_], pd.Series), pd.Series)
-    check(assert_type(df.loc[:, date], pd.Series), pd.Series)
-    check(assert_type(df.loc[:, datetime_], pd.Series), pd.Series)
-    check(assert_type(df.loc[:, timedelta], pd.Series), pd.Series)
-    check(assert_type(df.loc[:, int_], pd.Series), pd.Series)
-    check(assert_type(df.loc[:, float_], pd.Series), pd.Series)
-    check(assert_type(df.loc[:, complex_], pd.Series), pd.Series)
-    check(assert_type(df.loc[:, timestamp], pd.Series), pd.Series)
-    check(assert_type(df.loc[:, pd_timedelta], pd.Series), pd.Series)
-    check(assert_type(df.loc[:, none], pd.Series), pd.Series)
+    check_series(
+        assert_type(df.loc[:, str_], "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
+    check_series(
+        assert_type(df.loc[:, bytes_], "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
+    check_series(
+        assert_type(df.loc[:, date], "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
+    check_series(
+        assert_type(df.loc[:, datetime_], "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(df.loc[:, timedelta], "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(df.loc[:, int_], "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
+    check_series(
+        assert_type(df.loc[:, float_], "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
+    check_series(
+        assert_type(df.loc[:, complex_], "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(df.loc[:, timestamp], "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(df.loc[:, pd_timedelta], "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(df.loc[:, none], "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
 
     # GH749
 
     multi_idx = pd.MultiIndex.from_product([["a", "b"], [1, 2]], names=["alpha", "num"])
     df2 = pd.DataFrame({"col1": range(4)}, index=multi_idx)
-    check(assert_type(df2.loc[str_], pd.Series | pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(df2.loc[str_], "pd.Series[Any, DtypeObj] | pd.DataFrame"),
+        pd.DataFrame,
+    )
 
     df3 = pd.DataFrame({"x": range(2)}, index=pd.Index(["a", "b"]))
-    check(assert_type(df3.loc[str_], pd.Series | pd.DataFrame), pd.Series)
+    check_series(
+        assert_type(df3.loc[str_], "pd.Series[Any, DtypeObj] | pd.DataFrame"),
+        np.dtypes.Int64DType,
+    )
 
     # https://github.com/microsoft/python-type-stubs/issues/62
     df7 = pd.DataFrame({"x": [1, 2, 3]}, index=pd.Index(["a", "b", "c"]))
@@ -497,8 +588,13 @@ def test_frame_scalars_slice() -> None:
 def test_boolean_loc() -> None:
     # Booleans can only be used in loc when the index is boolean
     df = pd.DataFrame([[0, 1], [1, 0]], columns=[True, False], index=[True, False])
-    check(assert_type(df.loc[True], pd.Series | pd.DataFrame), pd.Series)
-    check(assert_type(df.loc[:, False], pd.Series), pd.Series)
+    check_series(
+        assert_type(df.loc[True], "pd.Series[Any, DtypeObj] | pd.DataFrame"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(df.loc[:, False], "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType
+    )
 
 
 def test_setitem_list() -> None:
@@ -684,7 +780,10 @@ def test_loc_slice() -> None:
         {"x": [1, 2, 3, 4]},
         index=pd.MultiIndex.from_product([[1, 2], ["a", "b"]], names=["num", "let"]),
     )
-    check(assert_type(df1.loc[1, :], pd.Series | pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(df1.loc[1, :], "pd.Series[Any, DtypeObj] | pd.DataFrame"),
+        pd.DataFrame,
+    )
     check(assert_type(df1[::-1], pd.DataFrame), pd.DataFrame)
 
     # GH1299
@@ -712,7 +811,10 @@ def test_loc_callable() -> None:
     def select2(df: pd.DataFrame) -> list[Hashable]:
         return [i for i in df.index if cast(int, i) % 2 == 1]
 
-    check(assert_type(df.loc[select2, "x"], pd.Series), pd.Series)
+    check_series(
+        assert_type(df.loc[select2, "x"], "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
 
     def select3(_: pd.DataFrame) -> int:
         return 1
@@ -770,10 +872,22 @@ def test_loc_returns_series() -> None:
     ind = pd.MultiIndex.from_product([[10, 20], [80, 90]])
     df2 = df.set_index(ind)
 
-    check(assert_type(df.loc[10, :], pd.Series | pd.DataFrame), pd.Series)
-    check(assert_type(df.loc[10, ["x", "y"]], pd.Series | pd.DataFrame), pd.Series)
-    check(assert_type(df2.loc[10, ["x", "y"]], pd.Series | pd.DataFrame), pd.DataFrame)
-    check(assert_type(df.loc[[10, 20], "x"], pd.Series), pd.Series)
+    check_series(
+        assert_type(df.loc[10, :], "pd.Series[Any, DtypeObj] | pd.DataFrame"),
+        np.dtypes.Int64DType,
+    )
+    check_series(
+        assert_type(df.loc[10, ["x", "y"]], "pd.Series[Any, DtypeObj] | pd.DataFrame"),
+        np.dtypes.Int64DType,
+    )
+    check(
+        assert_type(df2.loc[10, ["x", "y"]], "pd.Series[Any, DtypeObj] | pd.DataFrame"),
+        pd.DataFrame,
+    )
+    check_series(
+        assert_type(df.loc[[10, 20], "x"], "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+    )
 
 
 def test_frame_single_slice() -> None:
@@ -791,14 +905,21 @@ def test_frame_index_timestamp() -> None:
     s = pd.Series([1, 2], index=[dt1, dt2])
     df = pd.DataFrame(s)
     # Next result is Series or DataFrame because the index could be a MultiIndex
-    check(assert_type(df.loc[dt1, :], pd.Series | pd.DataFrame), pd.Series)
+    check_series(
+        assert_type(df.loc[dt1, :], "pd.Series[Any, DtypeObj] | pd.DataFrame"),
+        np.dtypes.Int64DType,
+    )
     check(assert_type(df.loc[[dt1], :], pd.DataFrame), pd.DataFrame)
     df2 = pd.DataFrame({"x": s})
     check(
         assert_type(df2.loc[dt1, "x"], ExtScalarOrNA),
         np.integer,
     )
-    check(assert_type(df2.loc[[dt1], "x"], pd.Series), pd.Series, np.integer)
+    check_series(
+        assert_type(df2.loc[[dt1], "x"], "pd.Series[Any, DtypeObj]"),
+        np.dtypes.Int64DType,
+        np.integer,
+    )
 
 
 def test_df_loc_dict() -> None:
@@ -883,7 +1004,7 @@ def test_frame_list_like_keys() -> None:
 
     # pandas-dev/pandas#41062: a frozenset is a label, not a list-like of labels
     dff = pd.DataFrame({fs: [1, 2]})
-    check(assert_type(dff[fs], pd.Series), pd.Series)
+    check_series(assert_type(dff[fs], "pd.Series[Any, DtypeObj]"), np.dtypes.Int64DType)
 
     # Valid controls
     check(assert_type(df[arr], pd.DataFrame), pd.DataFrame)

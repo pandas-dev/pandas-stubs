@@ -3,12 +3,14 @@ from typing import assert_type
 
 import numpy as np
 import pandas as pd
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 from pandas.api.typing.aliases import IntervalClosedType
 from pandas.core.arrays import BooleanArray
 
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
     check,
+    check_series,
 )
 from tests._typing import np_1darray_bool
 
@@ -28,9 +30,9 @@ def test_masks() -> None:
     )
     check(assert_type(ii.contains([1, 2, 3]), np_1darray_bool), np_1darray_bool)
     check(assert_type(ii.contains((0.5, 1.5, 2.5)), np_1darray_bool), np_1darray_bool)
-    check(
-        assert_type(ii.contains(pd.Series([1, 2, 3])), "pd.Series[bool]"),
-        pd.Series,
+    check_series(
+        assert_type(ii.contains(pd.Series([1, 2, 3])), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
         np.bool,
     )
     check(assert_type(ii.contains(pd.array([1, 2, 3])), BooleanArray), BooleanArray)
@@ -57,9 +59,11 @@ def test_contains_float() -> None:
         assert_type(ii.contains(np.array([0.5, 1.5, 2.5])), np_1darray_bool),
         np_1darray_bool,
     )
-    check(
-        assert_type(ii.contains(pd.Series([0.5, 1.5, 2.5])), "pd.Series[bool]"),
-        pd.Series,
+    check_series(
+        assert_type(
+            ii.contains(pd.Series([0.5, 1.5, 2.5])), "pd.Series[bool, DtypeObj]"
+        ),
+        np.dtypes.BoolDType,
         np.bool,
     )
 
@@ -82,9 +86,9 @@ def test_contains_datetimelike() -> None:
         assert_type(ii_dt.contains(np.datetime64("2025-01-01")), np_1darray_bool),
         np_1darray_bool,
     )
-    check(
-        assert_type(ii_dt.contains(pd.Series(dates)), "pd.Series[bool]"),
-        pd.Series,
+    check_series(
+        assert_type(ii_dt.contains(pd.Series(dates)), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
         np.bool,
     )
     if TYPE_CHECKING_INVALID_USAGE:
@@ -105,9 +109,9 @@ def test_contains_datetimelike() -> None:
         assert_type(ii_td.contains(np.timedelta64(1, "D")), np_1darray_bool),
         np_1darray_bool,
     )
-    check(
-        assert_type(ii_td.contains(pd.Series(deltas)), "pd.Series[bool]"),
-        pd.Series,
+    check_series(
+        assert_type(ii_td.contains(pd.Series(deltas)), "pd.Series[bool, DtypeObj]"),
+        np.dtypes.BoolDType,
         np.bool,
     )
     if TYPE_CHECKING_INVALID_USAGE:

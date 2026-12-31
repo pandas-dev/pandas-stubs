@@ -5,13 +5,14 @@ from typing import (
 
 import numpy as np
 import pandas as pd
+from pandas.api.typing.aliases import DtypeObj  # noqa: F401
 import pytest
 
 from pandas.errors import Pandas4Warning
 
 from tests import (
     TYPE_CHECKING_INVALID_USAGE,
-    check,
+    check_series,
     pytest_warns_bounded,
 )
 from tests._typing import (
@@ -24,7 +25,9 @@ from tests._typing import (
 def left() -> "pd.Series[str]":
     """Left operand"""
     lo = pd.Series(["1", "23", "456"])
-    return check(assert_type(lo, "pd.Series[str]"), pd.Series, str)
+    return check_series(
+        assert_type(lo, "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
 
 
 def test_add_py_scalar(left: "pd.Series[str]") -> None:
@@ -34,19 +37,27 @@ def test_add_py_scalar(left: "pd.Series[str]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         _0 = left + i  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-    check(assert_type(left + r0, "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left + r0, "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         _1 = i + left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-    check(assert_type(r0 + left, "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(r0 + left, "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.add(i)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    check(assert_type(left.add(r0), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left.add(r0), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.radd(i)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType, reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    check(assert_type(left.radd(r0), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left.radd(r0), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
 
 
 def test_add_py_sequence(left: "pd.Series[str]") -> None:
@@ -57,23 +68,33 @@ def test_add_py_sequence(left: "pd.Series[str]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         _0 = left + i  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-    check(assert_type(left + r0, "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left + r0, "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
     with pytest_warns_bounded(
         Pandas4Warning, "Operation with tuple", lower="3.1.0", upper="4.0.0"
     ):
-        check(assert_type(left + r1, "pd.Series[str]"), pd.Series, str)
+        check_series(
+            assert_type(left + r1, "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+        )
 
     if TYPE_CHECKING_INVALID_USAGE:
         _1 = i + left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-    check(assert_type(r0 + left, "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(r0 + left, "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
     with pytest_warns_bounded(
         Pandas4Warning, "Operation with tuple", lower="3.1.0", upper="4.0.0"
     ):
-        check(assert_type(r1 + left, "pd.Series[str]"), pd.Series, str)
+        check_series(
+            assert_type(r1 + left, "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+        )
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.add(i)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    check(assert_type(left.add(r0), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left.add(r0), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
 
     with (
         pytest_warns_bounded(
@@ -83,11 +104,15 @@ def test_add_py_sequence(left: "pd.Series[str]") -> None:
             upper="4.0.0",
         ),
     ):
-        check(assert_type(left.add(r1), "pd.Series[str]"), pd.Series, str)
+        check_series(
+            assert_type(left.add(r1), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+        )
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.radd(i)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    check(assert_type(left.radd(r0), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left.radd(r0), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
 
     with pytest_warns_bounded(
         Pandas4Warning,
@@ -95,7 +120,9 @@ def test_add_py_sequence(left: "pd.Series[str]") -> None:
         lower="3.1.0",
         upper="4.0.0",
     ):
-        check(assert_type(left.radd(r1), "pd.Series[str]"), pd.Series, str)
+        check_series(
+            assert_type(left.radd(r1), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+        )
 
 
 def test_add_numpy_array(left: "pd.Series[str]") -> None:
@@ -105,7 +132,9 @@ def test_add_numpy_array(left: "pd.Series[str]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         assert_type(left + i, Never)
-    check(assert_type(left + r0, "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left + r0, "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
 
     # `numpy` typing gives `npt.NDArray[np.int64]` in the static type
     # checking, where our `__radd__` cannot override. At runtime, they return
@@ -115,15 +144,19 @@ def test_add_numpy_array(left: "pd.Series[str]") -> None:
     # `numpy` typing gives `npt.NDArray[np.int64]` in the static type
     # checking, where our `__radd__` cannot override. At runtime, they return
     # `Series`.
-    check(assert_type(r0 + left, np_ndarray_str), pd.Series, str)
+    check_series(assert_type(r0 + left, np_ndarray_str), pd.StringDtype, str)
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.add(i)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    check(assert_type(left.add(r0), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left.add(r0), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.radd(i)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType, reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    check(assert_type(left.radd(r0), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left.radd(r0), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
 
 
 def test_add_pd_index(left: "pd.Series[str]") -> None:
@@ -133,19 +166,27 @@ def test_add_pd_index(left: "pd.Series[str]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         _0 = left + i  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-    check(assert_type(left + r0, "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left + r0, "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         _1 = i + left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-    check(assert_type(r0 + left, "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(r0 + left, "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.add(i)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    check(assert_type(left.add(r0), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left.add(r0), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.radd(i)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType, reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    check(assert_type(left.radd(r0), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left.radd(r0), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
 
 
 def test_add_pd_series(left: "pd.Series[str]") -> None:
@@ -155,16 +196,24 @@ def test_add_pd_series(left: "pd.Series[str]") -> None:
 
     if TYPE_CHECKING_INVALID_USAGE:
         _0 = left + i  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-    check(assert_type(left + r0, "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left + r0, "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         _1 = i + left  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-    check(assert_type(r0 + left, "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(r0 + left, "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.add(i)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType,reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    check(assert_type(left.add(r0), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left.add(r0), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
 
     if TYPE_CHECKING_INVALID_USAGE:
         left.radd(i)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType, reportCallIssue] # pyrefly: ignore[no-matching-overload]
-    check(assert_type(left.radd(r0), "pd.Series[str]"), pd.Series, str)
+    check_series(
+        assert_type(left.radd(r0), "pd.Series[str, DtypeObj]"), pd.StringDtype, str
+    )
