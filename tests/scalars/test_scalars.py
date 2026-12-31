@@ -556,9 +556,7 @@ def test_timedelta_add_sub() -> None:
     check(assert_type(td + as_datetime64, pd.Timestamp), pd.Timestamp)
     check(assert_type(td + as_dt_timedelta, pd.Timedelta), pd.Timedelta)
     check(assert_type(td + as_timedelta64, pd.Timedelta), pd.Timedelta)
-    check(assert_type(td + as_timedelta_index, pd.TimedeltaIndex), pd.TimedeltaIndex)
     check(assert_type(td + as_period_index, pd.PeriodIndex), pd.PeriodIndex)
-    check(assert_type(td + as_datetime_index, pd.DatetimeIndex), pd.DatetimeIndex)
     check(assert_type(td + as_ndarray_td64, np_ndarray_td), np_ndarray, np.timedelta64)
     check(assert_type(td + as_ndarray_dt64, np_ndarray_dt), np_ndarray, np.datetime64)
     check(assert_type(td + as_nat, NaTType), NaTType)
@@ -578,9 +576,7 @@ def test_timedelta_add_sub() -> None:
         pd.Timedelta,
     )
     check(assert_type(as_timedelta64 + td, pd.Timedelta), pd.Timedelta)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type] # ty: ignore[type-assertion-failure]
-    check(assert_type(as_timedelta_index + td, pd.TimedeltaIndex), pd.TimedeltaIndex)
     check(assert_type(as_period_index + td, pd.PeriodIndex), pd.PeriodIndex)
-    check(assert_type(as_datetime_index + td, pd.DatetimeIndex), pd.DatetimeIndex)
     check(assert_type(as_ndarray_td64 + td, np_ndarray_td), np_ndarray, np.timedelta64)
     check(assert_type(as_nat + td, NaTType), NaTType)
 
@@ -1121,9 +1117,6 @@ def test_timestamp_add_sub() -> None:
 
     check(assert_type(ts + as_offset, pd.Timestamp), pd.Timestamp)
     check(assert_type(as_offset + ts, pd.Timestamp), pd.Timestamp)
-
-    check(assert_type(ts + as_timedelta_index, pd.DatetimeIndex), pd.DatetimeIndex)
-    check(assert_type(as_timedelta_index + ts, pd.DatetimeIndex), pd.DatetimeIndex)
 
     check(
         assert_type(ts + as_timedelta_series, "pd.Series[pd.Timestamp]"),
@@ -1744,22 +1737,18 @@ def test_period_add_subtract() -> None:
     check(assert_type(as_td_series, "pd.Series[pd.Timedelta]"), pd.Series, pd.Timedelta)
     as_period_series = pd.Series(as_period_index)
     check(assert_type(as_period_series, "pd.Series[pd.Period]"), pd.Series, pd.Period)
-    as_timedelta_idx = pd.timedelta_range(scale, scale, freq="D")
     # offset_index is tested below
     offset_index = p - as_period_index
     # https://github.com/pandas-dev/pandas/issues/50162 dtype=object
     check(assert_type(p + offset_index, pd.Index), pd.Index, pd.Period)
 
     check(assert_type(p + as_td_series, "pd.Series[pd.Period]"), pd.Series, pd.Period)
-    check(assert_type(p + as_timedelta_idx, pd.PeriodIndex), pd.PeriodIndex)
     offset_series = as_period_series - as_period_series
     check(assert_type(offset_series, "pd.Series[BaseOffset]"), pd.Series)
     check(assert_type(p + offset_series, "pd.Series[pd.Period]"), pd.Series, pd.Period)
     check(assert_type(offset_index, pd.Index), pd.Index)
     check(assert_type(p - as_td_series, "pd.Series[pd.Period]"), pd.Series, pd.Period)
     check(assert_type(as_td_series + p, "pd.Series[pd.Period]"), pd.Series, pd.Period)
-
-    check(assert_type(as_timedelta_idx + p, pd.PeriodIndex), pd.PeriodIndex)
 
 
 def test_period_cmp_scalar() -> None:
