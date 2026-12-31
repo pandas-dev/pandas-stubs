@@ -131,7 +131,7 @@ class IntervalArray(IntervalArrayIndexMixin, ExtensionArray):
     @override
     def shift(self, periods: int = 1, fill_value: object = ...) -> IntervalArray: ...
     @override
-    def take(  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-param-name-override] # ty: ignore[lost-keyword-for-regular-parameter]
+    def take(
         self,
         indices: TakeIndexer,
         *,

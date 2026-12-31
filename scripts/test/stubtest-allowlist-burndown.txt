@@ -81,11 +81,9 @@ pandas._typing.WindowingRankType
 pandas._typing.XMLParsers
 pandas._version
 pandas.core.algorithms.value_counts
-pandas.core.arrays._mixins.NDArrayBackedExtensionArray.take
 pandas.core.arrays.arrow.array.ArrowExtensionArray.take
 pandas.core.arrays.arrow.array.ArrowExtensionArray.to_numpy
 pandas.core.arrays.arrow.dtype
-pandas.core.arrays.base.ExtensionArray.take
 pandas.core.arrays.base.ExtensionArray.to_numpy
 pandas.core.arrays.boolean.BooleanDtype.type
 pandas.core.arrays.categorical.Categorical.__init__
@@ -98,11 +96,9 @@ pandas.core.arrays.datetimelike.TimelikeOps.factorize
 pandas.core.arrays.datetimes.DatetimeArray.__init__
 pandas.core.arrays.interval.IntervalOrNA
 pandas.core.arrays.masked.BaseMaskedArray.__init__
-pandas.core.arrays.masked.BaseMaskedArray.take
 pandas.core.arrays.masked.BaseMaskedArray.to_numpy
 pandas.core.arrays.numeric.NumericArray.__init__
 pandas.core.arrays.numpy_.NumpyExtensionArray.__init__
-pandas.core.arrays.numpy_.NumpyExtensionArray.take
 pandas.core.arrays.numpy_.NumpyExtensionArray.to_numpy
 pandas.core.arrays.period.PeriodArray.daysinmonth
 pandas.core.arrays.sparse.array.SparseArray.__init__
@@ -111,7 +107,6 @@ pandas.core.arrays.sparse.array.SparseArray.any
 pandas.core.arrays.sparse.array.SparseArray.astype
 pandas.core.arrays.sparse.array.SparseArray.mean
 pandas.core.arrays.sparse.array.SparseArray.searchsorted
-pandas.core.arrays.sparse.array.SparseArray.take
 pandas.core.arrays.string_.StringArray.__init__
 pandas.core.arrays.string_.StringDtype.__init__
 pandas.core.arrays.string_.StringDtype.name

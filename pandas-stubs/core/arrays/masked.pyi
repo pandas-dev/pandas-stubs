@@ -18,6 +18,7 @@ from pandas._typing import (
     Scalar,
     ScalarIndexer,
     SequenceIndexer,
+    TakeIndexer,
     np_1darray,
 )
 
@@ -36,6 +37,15 @@ class BaseMaskedArray(ExtensionArray):
         na_value: Scalar = ...,
     ) -> np_1darray: ...
     __array_priority__: int = 1000
+    @override
+    def take(  # pyright: ignore[reportIncompatibleMethodOverride] # pyrefly: ignore[bad-param-name-override] # ty: ignore[lost-keyword-for-regular-parameter]
+        self,
+        indexer: TakeIndexer,
+        *,
+        allow_fill: bool = False,
+        fill_value: Scalar | None = None,
+        axis: AxisInt = 0,
+    ) -> Self: ...
     def __array__(
         self, dtype: NpDtype | None = None, copy: bool | None = None
     ) -> np_1darray: ...
