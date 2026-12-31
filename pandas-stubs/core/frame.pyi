@@ -1603,6 +1603,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         raw: _bool = ...,
         result_type: None = None,
         args: SequenceNotStr[Any] = ...,
+        by_row: Literal[False, "compat"] = "compat",
         **kwargs: Any,
     ) -> Self: ...
     @overload
@@ -1614,6 +1615,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         raw: _bool = ...,
         result_type: None = None,
         args: SequenceNotStr[Any] = ...,
+        by_row: Literal[False, "compat"] = "compat",
         **kwargs: Any,
     ) -> Series[S2]: ...
     # Since non-scalar type T is not supported in Series[T],
@@ -1626,6 +1628,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         raw: _bool = ...,
         result_type: None = None,
         args: SequenceNotStr[Any] = ...,
+        by_row: Literal[False, "compat"] = "compat",
         **kwargs: Any,
     ) -> Series: ...
 
@@ -1640,6 +1643,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         args: SequenceNotStr[Any] = ...,
         *,
         result_type: Literal["expand", "reduce"],
+        by_row: Literal[False, "compat"] = "compat",
         **kwargs: Any,
     ) -> Series[S2]: ...
     @overload
@@ -1651,6 +1655,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         args: SequenceNotStr[Any] = ...,
         *,
         result_type: Literal["expand"],
+        by_row: Literal[False, "compat"] = "compat",
         **kwargs: Any,
     ) -> Self: ...
     @overload
@@ -1662,6 +1667,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         args: SequenceNotStr[Any] = ...,
         *,
         result_type: Literal["reduce"],
+        by_row: Literal[False, "compat"] = "compat",
         **kwargs: Any,
     ) -> Series: ...
     @overload
@@ -1675,6 +1681,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         args: SequenceNotStr[Any] = ...,
         *,
         result_type: Literal["broadcast"],
+        by_row: Literal[False, "compat"] = "compat",
         **kwargs: Any,
     ) -> Self: ...
 
@@ -1688,6 +1695,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         args: SequenceNotStr[Any] = ...,
         *,
         result_type: Literal["reduce"],
+        by_row: Literal[False, "compat"] = "compat",
         **kwargs: Any,
     ) -> Series: ...
 
@@ -1702,6 +1710,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         result_type: None = None,
         args: SequenceNotStr[Any] = ...,
         axis: AxisColumn,
+        by_row: Literal[False, "compat"] = "compat",
         **kwargs: Any,
     ) -> Series[S2]: ...
     @overload
@@ -1713,6 +1722,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         result_type: None = None,
         args: SequenceNotStr[Any] = ...,
         axis: AxisColumn,
+        by_row: Literal[False, "compat"] = "compat",
         **kwargs: Any,
     ) -> Series: ...
     @overload
@@ -1724,6 +1734,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         result_type: None = None,
         args: SequenceNotStr[Any] = ...,
         axis: AxisColumn,
+        by_row: Literal[False, "compat"] = "compat",
         **kwargs: Any,
     ) -> Self: ...
     @overload
@@ -1736,6 +1747,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         raw: _bool = ...,
         result_type: None = None,
         args: SequenceNotStr[Any] = ...,
+        by_row: Literal[False, "compat"] = "compat",
         **kwargs: Any,
     ) -> Series: ...
 
@@ -1749,8 +1761,59 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         args: SequenceNotStr[Any] = ...,
         axis: AxisColumn,
         result_type: Literal["reduce"],
+        by_row: Literal[False, "compat"] = "compat",
         **kwargs: Any,
     ) -> Self: ...
+
+    # by_row controls how pandas calls functions in a list or mapping.
+    @overload
+    def apply(
+        self,
+        func: _str,
+        axis: Axis = 0,
+        raw: _bool = ...,
+        result_type: Literal["expand", "reduce", "broadcast"] | None = None,
+        args: SequenceNotStr[Any] = ...,
+        by_row: Literal[False, "compat"] = "compat",
+        **kwargs: Any,
+    ) -> Any: ...
+    @overload
+    def apply(
+        self,
+        func: Mapping[Any, _str],
+        axis: Axis = 0,
+        raw: _bool = ...,
+        result_type: Literal["expand", "reduce", "broadcast"] | None = None,
+        args: SequenceNotStr[Any] = ...,
+        by_row: Literal[False, "compat"] = "compat",
+        **kwargs: Any,
+    ) -> Series: ...
+    @overload
+    def apply(
+        self,
+        func: (
+            list[AggFuncTypeBase[...]]
+            | tuple[AggFuncTypeBase[...], ...]
+            | Mapping[Any, list[AggFuncTypeBase[...]]]
+        ),
+        axis: Axis = 0,
+        raw: _bool = ...,
+        result_type: Literal["expand", "reduce", "broadcast"] | None = None,
+        args: SequenceNotStr[Any] = ...,
+        by_row: Literal[False, "compat"] = "compat",
+        **kwargs: Any,
+    ) -> DataFrame: ...
+    @overload
+    def apply(
+        self,
+        func: AggFuncTypeDictFrame[Any, ...],
+        axis: Axis = 0,
+        raw: _bool = ...,
+        result_type: Literal["expand", "reduce", "broadcast"] | None = None,
+        args: SequenceNotStr[Any] = ...,
+        by_row: Literal[False, "compat"] = "compat",
+        **kwargs: Any,
+    ) -> Series | DataFrame: ...
 
     # Add spacing between apply() overloads and remaining annotations
     def map(
