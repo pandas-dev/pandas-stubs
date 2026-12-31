@@ -2228,6 +2228,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         inclusive: IntervalClosedType = "both",
         axis: Axis | None = None,
     ) -> Self: ...
+    @final
     def bfill(
         self,
         *,
@@ -2357,6 +2358,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         min_periods: int = 1,
         method: CalculationMethod = "single",
     ) -> Expanding[Self]: ...
+    @final
     def ffill(
         self,
         *,
@@ -2414,13 +2416,14 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     def head(self, n: int = 5) -> Self: ...
     @final
     def infer_objects(self) -> Self: ...
+    @final
     def interpolate(
         self,
         method: InterpolateOptions = ...,
         *,
         axis: Axis = 0,
         limit: int | None = ...,
-        limit_direction: Literal["forward", "backward", "both"] = ...,
+        limit_direction: Literal["forward", "backward", "both"] | None = None,
         limit_area: Literal["inside", "outside"] | None = ...,
         inplace: bool = False,
         **kwargs: Any,
