@@ -4160,6 +4160,25 @@ def test_set_columns() -> None:
     df.columns = pd.Series([1, "a"])
     df.columns = (1, 2)
     df.columns = (1, "a")
+
+    # GH 1560
+    df.columns = ["A", "B"]
+    check(assert_type(df.columns, "pd.Index[str]"), pd.Index, str)
+
+    for name in ("ID", "KEY"):
+        if name in df.columns:
+            raise ValueError(name)
+
+    # TODO: Remove the ignore once Pyright includes microsoft/pyright#11605.
+    check(
+        assert_type(
+            df.columns,  # pyright: ignore[reportAssertTypeFailure]
+            "pd.Index[str]",
+        ),
+        pd.Index,
+        str,
+    )
+
     if TYPE_CHECKING_INVALID_USAGE:
         df.columns = "abc"  # type: ignore[assignment] # pyright: ignore[reportAttributeAccessIssue] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-assignment]
 
