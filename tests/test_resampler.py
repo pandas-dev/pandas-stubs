@@ -73,6 +73,11 @@ def test_quantile() -> None:
         assert_type(DF.resample("ME").quantile(np.array([0.5, 0.7])), DataFrame),
         DataFrame,
     )
+    check(assert_type(DF.resample("ME").quantile((0.5, 0.7)), DataFrame), DataFrame)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        DF.resample("ME").quantile(["0.5", "0.7"])  # type: ignore[list-item] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+        DF.resample("ME").quantile(Series(["0.5", "0.7"]))  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
 
 
 def test_std_var() -> None:
@@ -246,6 +251,22 @@ def test_quantile_series() -> None:
     check(
         assert_type(S.resample("ME").quantile(np.array([0.5, 0.7])), Series),
         Series,
+    )
+    check(assert_type(S.resample("ME").quantile((0.5, 0.7)), Series), Series)
+
+    s = Series([1, 2, 3], index=date_range("2024-01-01", periods=3, freq="12h"))
+    check(assert_type(s.resample("D").quantile(), "Series[float]"), Series, float)
+    check(
+        assert_type(s.resample("D").quantile([0.5, 0.7]), "Series[float]"),
+        Series,
+        float,
+    )
+    check(
+        assert_type(
+            s.resample("D").quantile(0.5, interpolation="lower"), "Series[int]"
+        ),
+        Series,
+        np.integer,
     )
 
 

@@ -1,6 +1,7 @@
 from collections.abc import (
     Callable,
     Mapping,
+    Sequence,
 )
 from typing import (
     Any,
@@ -16,6 +17,7 @@ from pandas.core.frame import DataFrame
 from pandas.core.groupby.generic import SeriesGroupBy
 from pandas.core.groupby.groupby import BaseGroupBy
 from pandas.core.groupby.grouper import Grouper
+from pandas.core.indexes.api import Index
 from pandas.core.series import Series
 from typing_extensions import override
 
@@ -26,6 +28,7 @@ from pandas._typing import (
     HashableT,
     InterpolateOptions,
     NDFrameT,
+    QuantileFloatInterpolation,
     Scalar,
     TimeGrouperOrigin,
     TimestampConvention,
@@ -165,9 +168,30 @@ class Resampler(BaseGroupBy[NDFrameT]):
     @overload
     def count(self: Resampler[DataFrame]) -> DataFrame: ...
     @final
+    @overload
+    def quantile(
+        self: Resampler[Series[Never]],
+        q: (
+            float | Sequence[float] | np_ndarray_float | Index[float] | Series[float]
+        ) = 0.5,
+        **kwargs: Any,
+    ) -> Series: ...
+    @overload
+    def quantile(
+        self: Resampler[Series[int]],
+        q: (
+            float | Sequence[float] | np_ndarray_float | Index[float] | Series[float]
+        ) = 0.5,
+        *,
+        interpolation: QuantileFloatInterpolation = "linear",
+        **kwargs: Any,
+    ) -> Series[float]: ...
+    @overload
     def quantile(
         self,
-        q: float | list[float] | np_ndarray_float | Series[float] = 0.5,
+        q: (
+            float | Sequence[float] | np_ndarray_float | Index[float] | Series[float]
+        ) = 0.5,
         **kwargs: Any,
     ) -> NDFrameT: ...
 

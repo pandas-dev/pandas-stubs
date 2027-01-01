@@ -11,6 +11,7 @@ from typing import (
     Concatenate,
     Generic,
     Literal,
+    Never,
     Self,
     TypeAlias,
     TypeVar,
@@ -45,7 +46,6 @@ from typing_extensions import override
 from pandas._libs.tslibs import BaseOffset
 from pandas._typing import (
     S1,
-    AnyArrayLike,
     CalculationMethod,
     CovariantList,
     Dtype,
@@ -54,6 +54,8 @@ from pandas._typing import (
     MaskType,
     NDFrameT,
     P,
+    QuantileFloatInterpolation,
+    QuantileInterpolation,
     RandomState,
     Scalar,
     T,
@@ -66,6 +68,7 @@ from pandas._typing import (
     np_1darray_anyint,
     np_1darray_int64,
     np_ndarray_dt,
+    np_ndarray_float,
 )
 
 from pandas.plotting import PlotAccessor
@@ -286,10 +289,31 @@ class GroupBy(BaseGroupBy[NDFrameT]):
         self,
     ) -> GroupByNthSelector[Self]: ...
     @final
+    @overload
+    def quantile(
+        self: GroupBy[Series[Never]],
+        q: (
+            float | Sequence[float] | np_ndarray_float | Index[float] | Series[float]
+        ) = 0.5,
+        interpolation: QuantileInterpolation = "linear",
+        numeric_only: bool = False,
+    ) -> Series: ...
+    @overload
+    def quantile(
+        self: GroupBy[Series[int]],
+        q: (
+            float | Sequence[float] | np_ndarray_float | Index[float] | Series[float]
+        ) = 0.5,
+        interpolation: QuantileFloatInterpolation = "linear",
+        numeric_only: bool = False,
+    ) -> Series[float]: ...
+    @overload
     def quantile(
         self,
-        q: float | AnyArrayLike = 0.5,
-        interpolation: str = "linear",
+        q: (
+            float | Sequence[float] | np_ndarray_float | Index[float] | Series[float]
+        ) = 0.5,
+        interpolation: QuantileInterpolation = "linear",
         numeric_only: bool = False,
     ) -> NDFrameT: ...
     @final
