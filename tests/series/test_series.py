@@ -3414,6 +3414,8 @@ def test_series_to_string_float_fmt() -> None:
         str,
     )
     check(assert_type(sr.to_string(float_format="%.2f"), str), str)
+    check(assert_type(sr.to_string(float_format=None), str), str)
+    check(assert_type(sr.to_string(io.StringIO(), float_format=None), None), type(None))
 
 
 def test_types_mask() -> None:
