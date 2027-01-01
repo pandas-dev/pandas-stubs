@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import sys
 from typing import (
     Any,
     Literal,
@@ -607,6 +608,18 @@ def test_timedelta_add_sub() -> None:
     check(assert_type(as_datetime - td, dt.datetime), dt.datetime)
     check(assert_type(as_date - td, dt.date), dt.date)
     check(assert_type(as_datetime64 - td, pd.Timestamp), pd.Timestamp)
+    # pandas-dev/pandas-stubs#1511: ty rejects np.datetime64 - dt.datetime, and so do
+    # pyright and pyrefly with the NumPy stubs used before Python 3.12
+    as_datetime64_s = np.datetime64("2012-01-01 08:00:05")
+    if sys.version_info >= (3, 12):
+        check(
+            assert_type(  # ty: ignore[type-assertion-failure,unused-ignore-comment,unused-ignore-comment]
+                as_datetime64_s
+                - as_datetime,  # ty: ignore[unsupported-operator,unused-ignore-comment,unused-ignore-comment]
+                dt.timedelta,
+            ),
+            dt.timedelta,
+        )
     # pyright, pyrefly and ty can't know that as_dt_timedelta - td calls
     # td.__rsub__(as_dt_timedelta), not as_dt_timedelta.__sub__(td)
     # https://github.com/microsoft/pyright/issues/4088
