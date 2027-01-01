@@ -885,7 +885,7 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
     ) -> Index: ...
     @overload
     def __sub__(self, other: Index[Never], /) -> Index: ...
-    # Must precede `Supports_ProtoSub`: mypy and pyrefly match it for `bool` (python/mypy#20061, facebook/pyrefly#5089)
+    # Must precede `Supports_ProtoSub`: pyrefly matches it for `bool` (facebook/pyrefly#5089)
     @overload
     def __sub__(self: Index[bool], other: bool | SequenceNotStr[bool], /) -> Never: ...
     @overload
@@ -933,7 +933,7 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
     ) -> Index: ...
     @overload
     def __rsub__(self, other: Index[Never], /) -> Index: ...
-    # Must precede `Supports_ProtoRSub`: mypy and pyrefly match it for `bool` (python/mypy#20061, facebook/pyrefly#5089)
+    # Must precede `Supports_ProtoRSub`: pyrefly matches it for `bool` (facebook/pyrefly#5089)
     @overload
     def __rsub__(self: Index[bool], other: bool | SequenceNotStr[bool], /) -> Never: ...
     @overload
@@ -1044,6 +1044,8 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
         ),
         /,
     ) -> Index[S2_NSDT]: ...
+    @overload
+    def __mul__(self: Index[int], other: Index[_str], /) -> Index[_str]: ...
     @overload
     def __rmul__(
         self: Index[Never], other: complex | ArrayLike | SequenceNotStr[S1] | Index, /
@@ -1274,6 +1276,8 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
         other: float | Sequence[float] | np_ndarray_float | Index[float],
         /,
     ) -> Index[float]: ...
+    @overload
+    def __floordiv__(self: Index[bool], other: Index[float], /) -> Index[float]: ...
     @overload
     def __rfloordiv__(  # type: ignore[overload-overlap]
         self: Index[Never], other: ScalarArrayIndexReal, /

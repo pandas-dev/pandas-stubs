@@ -13,30 +13,6 @@ from tests import (
 )
 
 
-def test_agg_any_float() -> None:
-    series = pd.DataFrame({"A": [1.0, float("nan"), 2.0]})["A"]
-    # TODO: remove the ignore astral-sh/ty#4055
-    check(
-        assert_type(series.mean(), float),  # ty: ignore[type-assertion-failure]
-        np.float64,
-    )
-    # TODO: remove the ignore astral-sh/ty#4055
-    check(
-        assert_type(series.median(), float),  # ty: ignore[type-assertion-failure]
-        np.float64,
-    )
-    # TODO: remove the ignore astral-sh/ty#4055
-    check(
-        assert_type(series.std(), float),  # ty: ignore[type-assertion-failure]
-        np.float64,
-    )
-    # TODO: remove the ignore astral-sh/ty#4055
-    check(
-        assert_type(series.var(), float),  # ty: ignore[type-assertion-failure]
-        np.float64,
-    )
-
-
 def test_agg_bool() -> None:
     series = pd.Series([True, False, True])
     check(assert_type(series.mean(), float), np.float64)

@@ -1149,8 +1149,9 @@ def test_timedelta64_and_arithmatic_operator() -> None:
     # GH 758
     s4 = s1.astype(object)
     # TODO: pandas-dev/pandas-stubs#1799 investigate and report to ty
+    # pandas-dev/pandas-stubs#1781 mypy does not narrow an `Any` receiver
     check(
-        assert_type(  # ty: ignore[type-assertion-failure]
+        assert_type(  # type: ignore[assert-type] # ty: ignore[type-assertion-failure]
             s4 - td1, "pd.Series[pd.Timestamp]"
         ),
         pd.Series,

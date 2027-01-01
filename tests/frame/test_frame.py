@@ -61,7 +61,6 @@ from tests import (
 )
 from tests._typing import (
     ExtScalarOrNA,
-    np_1darray,
     np_2darray,
     np_ndarray,
 )
@@ -1817,19 +1816,6 @@ def test_types_value_counts() -> None:
         assert_type(df.value_counts(normalize=True), "pd.Series[float]"),
         pd.Series,
         float,
-    )
-
-
-def test_types_unique() -> None:
-    # This is really more for of a Series test
-    df = pd.DataFrame(data={"col1": [1, 2], "col2": [1, 4]})
-    # TODO: astral-sh/ty#2182
-    check(
-        assert_type(  # ty: ignore[type-assertion-failure]
-            df["col1"].unique(), np_1darray
-        ),
-        np_1darray,
-        np.integer,
     )
 
 

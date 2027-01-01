@@ -937,9 +937,9 @@ def test_frame_list_like_keys() -> None:
         df.loc[dc] = 1  # type: ignore[call-overload] # pyright: ignore[reportArgumentType, reportCallIssue] # pyrefly: ignore[unsupported-operation] # ty: ignore[invalid-assignment]
         _4 = df.loc[:, st]  # type: ignore[index] # pyright: ignore[reportArgumentType, reportCallIssue, reportUnknownVariableType] # pyrefly: ignore[bad-index] # ty: ignore[invalid-argument-type]
         _5 = df.loc[:, dc]  # type: ignore[index] # pyright: ignore[reportArgumentType, reportCallIssue, reportUnknownVariableType] # pyrefly: ignore[bad-index] # ty: ignore[invalid-argument-type]
-        # (slice, set) is structurally Hashable, so only ty rejects these setters
-        df.loc[:, st] = 1  # ty: ignore[invalid-assignment]
-        df.loc[:, dc] = 1  # ty: ignore[invalid-assignment]
+        # (slice, set) is structurally Hashable, so only mypy and ty reject these setters
+        df.loc[:, st] = 1  # type: ignore[index] # ty: ignore[invalid-assignment]
+        df.loc[:, dc] = 1  # type: ignore[index] # ty: ignore[invalid-assignment]
         _6 = df.iloc[st]  # type: ignore[call-overload] # pyright: ignore[reportArgumentType, reportCallIssue, reportUnknownVariableType] # pyrefly: ignore[bad-index] # ty: ignore[invalid-argument-type]
         _7 = df.iloc[dc]  # type: ignore[call-overload] # pyright: ignore[reportArgumentType, reportCallIssue, reportUnknownVariableType] # pyrefly: ignore[bad-index] # ty: ignore[invalid-argument-type]
         df.iloc[st] = 1  # type: ignore[call-overload] # pyright: ignore[reportArgumentType, reportCallIssue] # pyrefly: ignore[unsupported-operation] # ty: ignore[invalid-assignment]
