@@ -1352,6 +1352,28 @@ def test_types_sum() -> None:
     check(assert_type(df.sum(axis=1), pd.Series), pd.Series)
 
 
+def test_types_prod() -> None:
+    df = pd.DataFrame(data={"col1": [2, 1, 3, 4], "col2": [3, 4, 5, 7]})
+    check(assert_type(df.prod(), pd.Series), pd.Series)
+    check(
+        assert_type(
+            df.prod(axis=1, skipna=False, numeric_only=True, min_count=1), pd.Series
+        ),
+        pd.Series,
+    )
+    check(assert_type(df.product(), pd.Series), pd.Series)
+    check(
+        assert_type(
+            df.product(axis=1, skipna=False, numeric_only=True, min_count=1), pd.Series
+        ),
+        pd.Series,
+    )
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        _0 = df.prod(skipna=None)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        _1 = df.product(skipna=None)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+
+
 def test_types_cumsum() -> None:
     df = pd.DataFrame(data={"col1": [2, 1], "col2": [3, 4]})
     check(assert_type(df.cumsum(), pd.DataFrame), pd.DataFrame)
@@ -1784,6 +1806,36 @@ def test_types_std() -> None:
     check(assert_type(df.std(), pd.Series), pd.Series)
     check(assert_type(df.std(axis=1, ddof=1), pd.Series), pd.Series)
     check(assert_type(df.std(skipna=True, numeric_only=False), pd.Series), pd.Series)
+
+
+def test_types_sem() -> None:
+    df = pd.DataFrame(data={"col1": [2, 1, 3, 4], "col2": [3, 4, 5, 7]})
+    check(assert_type(df.sem(), pd.Series), pd.Series)
+    check(
+        assert_type(df.sem(axis=1, skipna=False, ddof=0, numeric_only=True), pd.Series),
+        pd.Series,
+    )
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        _0 = df.sem(skipna=None)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+
+
+def test_types_kurt() -> None:
+    df = pd.DataFrame(data={"col1": [2, 1, 3, 4], "col2": [3, 4, 5, 7]})
+    check(assert_type(df.kurt(), pd.Series), pd.Series)
+    check(
+        assert_type(df.kurt(axis=1, skipna=False, numeric_only=True), pd.Series),
+        pd.Series,
+    )
+    check(assert_type(df.kurtosis(), pd.Series), pd.Series)
+    check(
+        assert_type(df.kurtosis(axis=1, skipna=False, numeric_only=True), pd.Series),
+        pd.Series,
+    )
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        _0 = df.kurt(skipna=None)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        _1 = df.kurtosis(skipna=None)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
 
 def test_types_mode() -> None:

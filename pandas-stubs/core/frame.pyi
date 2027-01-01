@@ -2432,19 +2432,12 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     def kurt(
         self,
         *,
-        axis: Axis | None = ...,
-        skipna: _bool | None = True,
+        axis: Axis | None = 0,
+        skipna: _bool = True,
         numeric_only: _bool = False,
         **kwargs: Any,
     ) -> Series: ...
-    def kurtosis(
-        self,
-        *,
-        axis: Axis | None = ...,
-        skipna: _bool | None = True,
-        numeric_only: _bool = False,
-        **kwargs: Any,
-    ) -> Series: ...
+    kurtosis = kurt
     @final
     def last_valid_index(self) -> Scalar: ...
     def le(
@@ -2588,7 +2581,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         self,
         *,
         axis: Axis | None = 0,
-        skipna: _bool | None = True,
+        skipna: _bool = True,
         numeric_only: _bool = False,
         min_count: int = 0,
         **kwargs: Any,
@@ -2736,7 +2729,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         self,
         *,
         axis: Axis | None = 0,
-        skipna: _bool | None = True,
+        skipna: _bool = True,
         ddof: int = 1,
         numeric_only: _bool = False,
         **kwargs: Any,

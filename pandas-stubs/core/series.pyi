@@ -5119,7 +5119,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         *,
         # TODO: restore the default of 0 once pandas 3.2 is released (pandas-dev/pandas#73014)
         axis: AxisIndex | None = None,
-        skipna: _bool | None = True,
+        skipna: _bool = True,
         numeric_only: _bool = False,
         min_count: int = 0,
         **kwargs: Any,
@@ -5177,7 +5177,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         *,
         # TODO: restore the default of 0 once pandas 3.2 is released (pandas-dev/pandas#73014)
         axis: AxisIndex | None = None,
-        skipna: _bool | None = True,
+        skipna: _bool = True,
         ddof: int = 1,
         numeric_only: _bool = False,
         **kwargs: Any,
