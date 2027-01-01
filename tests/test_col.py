@@ -116,6 +116,8 @@ def test_indexing() -> None:
     check(assert_type(df.loc[pd.col("a") > 1, ["a", "b"]], pd.DataFrame), pd.DataFrame)
 
     df.loc[pd.col("a") > 1] = 0
+    df.loc[pd.col("a") > 1, "b"] = 0
+    df.loc[pd.col("a") > 1, ["a", "b"]] = 0
 
     # `Series` has no columns, so expression indexing fails at runtime
     if TYPE_CHECKING_INVALID_USAGE:
