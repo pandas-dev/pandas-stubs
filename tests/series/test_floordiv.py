@@ -306,7 +306,7 @@ def test_floordiv_td_scalar(left_td: pd.Series) -> None:
     if TYPE_CHECKING_INVALID_USAGE:
         _12 = c // left_td  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
         _13 = s // left_td  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation]
-    # TODO: pandas-dev/pandas-stubs#2266 a `Series[Any]` left operand is read as numeric, the result is int
+    # TODO: pandas-dev/pandas-stubs#2266 a `Series[Any]` right operand is read as numeric, the result is int
     check(assert_type(d // left_td, "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
     check(assert_type(d64 // left_td, "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
     check(assert_type(td // left_td, "pd.Series[int]"), pd.Series, np.integer)  # type: ignore[assert-type] # pyright: ignore[reportAssertTypeFailure] # pyrefly: ignore[assert-type]
