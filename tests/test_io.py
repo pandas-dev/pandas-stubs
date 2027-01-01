@@ -673,14 +673,20 @@ def test_parquet(tmp_path: Path) -> None:
     check(assert_type(DF.to_parquet(path_str), None), type(None))
     check(assert_type(DF.to_parquet(), bytes), bytes)
     check(assert_type(read_parquet(path_str), DataFrame), DataFrame)
-    check(assert_type(read_parquet(path_str, "pyarrow"), DataFrame), DataFrame)
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        match="all arguments of read_parquet except for the argument 'source'",
+        lower="3.2.0",
+        upper="4.0.0",
+    ):
+        check(assert_type(read_parquet(path_str, "pyarrow"), DataFrame), DataFrame)
     with pytest_warns_bounded(
         Pandas4Warning,
         match="engine='auto' is deprecated",
         lower="3.1.0",
         upper="4.0.0",
     ):
-        check(assert_type(read_parquet(path_str, "auto"), DataFrame), DataFrame)
+        check(assert_type(read_parquet(path_str, engine="auto"), DataFrame), DataFrame)
     check(
         assert_type(
             read_parquet(
@@ -1834,12 +1840,24 @@ def test_read_html(tmp_path: Path) -> None:
     path_str = str(tmp_path / str(uuid.uuid4()))
     check(assert_type(DF.to_html(path_str), None), type(None))
     check(assert_type(read_html(path_str), list[DataFrame]), list)
-    check(assert_type(read_html(path_str, flavor=None), list[DataFrame]), list)
-    check(assert_type(read_html(path_str, flavor="bs4"), list[DataFrame]), list)
-    check(assert_type(read_html(path_str, flavor=["bs4"]), list[DataFrame]), list)
-    check(
-        assert_type(read_html(path_str, flavor=["bs4", "lxml"]), list[DataFrame]), list
+    warns_flavor = partial(
+        pytest_warns_bounded,
+        Pandas4Warning,
+        match="The 'flavor' keyword in read_html is deprecated",
+        lower="3.2.0",
+        upper="4.0.0",
     )
+    with warns_flavor():
+        check(assert_type(read_html(path_str, flavor=None), list[DataFrame]), list)
+    with warns_flavor():
+        check(assert_type(read_html(path_str, flavor="bs4"), list[DataFrame]), list)
+    with warns_flavor():
+        check(assert_type(read_html(path_str, flavor=["bs4"]), list[DataFrame]), list)
+    with warns_flavor():
+        check(
+            assert_type(read_html(path_str, flavor=["bs4", "lxml"]), list[DataFrame]),
+            list,
+        )
 
 
 def test_csv_quoting(tmp_path: Path) -> None:
@@ -1850,6 +1868,9 @@ def test_csv_quoting(tmp_path: Path) -> None:
         assert_type(DF.to_csv(path_str, quoting=csv.QUOTE_NONNUMERIC), None), type(None)
     )
     check(assert_type(DF.to_csv(path_str, quoting=csv.QUOTE_MINIMAL), None), type(None))
+    check(assert_type(DF.to_csv(path_str, quoting=None), None), type(None))
+    check(assert_type(DF.to_csv(quoting=None), str), str)
+    check(assert_type(DF["a"].to_csv(quoting=None), str), str)
 
 
 def test_sqlalchemy_selectable(tmp_path: Path) -> None:
@@ -1940,24 +1961,30 @@ def test_read_sql_dtype_backend(tmp_path: Path) -> None:
         ),
         pd.DataFrame,
     )
-    check(
-        assert_type(
-            read_sql(
-                "select * from test",
-                conn2,
-                None,
-                True,
-                None,
-                None,
-                None,
-                None,
-                "numpy_nullable",
-                int,
+    with pytest_warns_bounded(
+        Pandas4Warning,
+        match="all arguments of read_sql except for the arguments 'sql' and 'con'",
+        lower="3.2.0",
+        upper="4.0.0",
+    ):
+        check(
+            assert_type(
+                read_sql(
+                    "select * from test",
+                    conn2,
+                    None,
+                    True,
+                    None,
+                    None,
+                    None,
+                    None,
+                    "numpy_nullable",
+                    int,
+                ),
+                pd.DataFrame,
             ),
             pd.DataFrame,
-        ),
-        pd.DataFrame,
-    )
+        )
     conn2.close()
 
 

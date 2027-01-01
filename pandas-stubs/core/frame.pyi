@@ -44,6 +44,8 @@ from pandas import (
     Timestamp,
 )
 from pandas._stubs_only import (
+    BooleanMask,
+    LabelListLike,
     Orderables,
     PivotAggFuncTypes,
     PivotTableColumnsTypes,
@@ -2216,7 +2218,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         self,
         time: _str | dt.time,
         asof: _bool = False,
-        axis: Axis | None = 0,
+        axis: Axis | None = None,
     ) -> Self: ...
     @final
     def between_time(
@@ -2224,8 +2226,9 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         start_time: _str | dt.time,
         end_time: _str | dt.time,
         inclusive: IntervalClosedType = "both",
-        axis: Axis | None = 0,
+        axis: Axis | None = None,
     ) -> Self: ...
+    @final
     def bfill(
         self,
         *,
@@ -2279,7 +2282,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     def copy(self, deep: _bool = True) -> Self: ...
     def cummax(
         self,
-        axis: Axis | None = None,
+        axis: Axis | None = 0,
         skipna: _bool = True,
         numeric_only: _bool = False,
         *args: Any,
@@ -2287,7 +2290,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     ) -> Self: ...
     def cummin(
         self,
-        axis: Axis | None = None,
+        axis: Axis | None = 0,
         skipna: _bool = True,
         numeric_only: _bool = False,
         *args: Any,
@@ -2295,7 +2298,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     ) -> Self: ...
     def cumprod(
         self,
-        axis: Axis | None = None,
+        axis: Axis | None = 0,
         skipna: _bool = True,
         numeric_only: _bool = False,
         *args: Any,
@@ -2303,7 +2306,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     ) -> Self: ...
     def cumsum(
         self,
-        axis: Axis | None = None,
+        axis: Axis | None = 0,
         skipna: _bool = True,
         numeric_only: _bool = False,
         *args: Any,
@@ -2355,6 +2358,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         min_periods: int = 1,
         method: CalculationMethod = "single",
     ) -> Expanding[Self]: ...
+    @final
     def ffill(
         self,
         *,
@@ -2365,10 +2369,17 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     ) -> Self: ...
     def filter(
         self,
-        items: ListLike | None = ...,
+        arg: (
+            LabelListLike[HashableT] | Expression | Callable[[Self], BooleanMask] | None
+        ) = None,
+        /,
         like: _str | None = ...,
         regex: _str | None = ...,
         axis: Axis | None = None,
+        *,
+        items: LabelListLike[HashableT] | None = None,
+        cond: Expression | BooleanMask | Callable[[Self], BooleanMask] | None = None,
+        na: Literal["raise"] | bool = False,
     ) -> Self: ...
     @final
     def first_valid_index(self) -> Scalar: ...
@@ -2405,13 +2416,14 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     def head(self, n: int = 5) -> Self: ...
     @final
     def infer_objects(self) -> Self: ...
+    @final
     def interpolate(
         self,
         method: InterpolateOptions = ...,
         *,
         axis: Axis = 0,
         limit: int | None = ...,
-        limit_direction: Literal["forward", "backward", "both"] = ...,
+        limit_direction: Literal["forward", "backward", "both"] | None = None,
         limit_area: Literal["inside", "outside"] | None = ...,
         inplace: bool = False,
         **kwargs: Any,

@@ -313,6 +313,10 @@ def test_types_groupby_agg() -> None:
         assert_type(df.groupby("col1")["col3"].agg([min, max]), pd.DataFrame),
         pd.DataFrame,
     )
+    check(
+        assert_type(df.groupby("col1")["col3"].agg(lo="min", hi="max"), pd.DataFrame),
+        pd.DataFrame,
+    )
     check(assert_type(df.groupby("col1").agg(min), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.groupby("col1").agg([min, max]), pd.DataFrame), pd.DataFrame)
     agg_dict2 = {"col2": min, "col3": max, 0: min}

@@ -897,11 +897,48 @@ def test_types_filter() -> None:
     check(assert_type(df.filter(items=["col1"]), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.filter(regex="co.*"), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.filter(like="1"), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.filter(pd.col("col1") > 1), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.filter(lambda d: d["col1"] > 1), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.filter(cond=pd.col("col1") > 1), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.filter(cond=df["col1"] > 1), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(df.filter(cond=np.array([True, False])), pd.DataFrame), pd.DataFrame
+    )
+    check(
+        assert_type(df.filter(cond=[False, True], axis=1), pd.DataFrame), pd.DataFrame
+    )
+    check(
+        assert_type(df.filter(cond=pd.Index([True, False]), axis=1), pd.DataFrame),
+        pd.DataFrame,
+    )
+    mask = pd.array([True, None], dtype="boolean")
+    check(assert_type(df.filter(cond=mask, na=True), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.filter(cond=[True, None]), pd.DataFrame), pd.DataFrame)
+    arrow_mask = pd.array([True, None], dtype="bool[pyarrow]")
+    check(assert_type(df.filter(cond=arrow_mask), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.filter(cond=lambda _: arrow_mask), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(df.filter(cond=lambda d: d["col1"] > 1, na="raise"), pd.DataFrame),
+        pd.DataFrame,
+    )
     # GH964 Docs state `items` is `list-like`
     check(
         assert_type(df.filter(items=("col2", "col2", 1, (4,))), pd.DataFrame),
         pd.DataFrame,
     )
+    check(assert_type(df.filter(["col1"]), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.filter(items=df.columns), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.filter(items=pd.Series(["col1"])), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.filter(items=np.array(["col1"])), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.filter(items=pd.array(["col1"])), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.filter(items=range(2), axis=0), pd.DataFrame), pd.DataFrame)
+    if TYPE_CHECKING_INVALID_USAGE:
+        df.filter(cond=(True, False))  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        df.filter(cond=mask, na="ignore")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        df.filter("col1")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        df.filter(items="col1")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        df.filter([["col1"]])  # type: ignore[type-var] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        df.filter(items=[["col1"]])  # type: ignore[type-var] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
 
 def test_types_setting() -> None:
@@ -1319,6 +1356,7 @@ def test_types_cumsum() -> None:
     df = pd.DataFrame(data={"col1": [2, 1], "col2": [3, 4]})
     check(assert_type(df.cumsum(), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.cumsum(axis=0), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.cumsum(axis=None), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.cumsum(numeric_only=True), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.cumsum(numeric_only=False), pd.DataFrame), pd.DataFrame)
 
@@ -1327,6 +1365,7 @@ def test_types_cummin() -> None:
     df = pd.DataFrame(data={"col1": [2, 1], "col2": [3, 4]})
     check(assert_type(df.cummin(), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.cummin(axis=0), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.cummin(axis=None), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.cummin(numeric_only=True), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.cummin(numeric_only=False), pd.DataFrame), pd.DataFrame)
 
@@ -1335,6 +1374,7 @@ def test_types_cummax() -> None:
     df = pd.DataFrame(data={"col1": [2, 1], "col2": [3, 4]})
     check(assert_type(df.cummax(), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.cummax(axis=0), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.cummax(axis=None), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.cummax(numeric_only=True), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.cummax(numeric_only=False), pd.DataFrame), pd.DataFrame)
 
@@ -1343,6 +1383,7 @@ def test_types_cumprod() -> None:
     df = pd.DataFrame(data={"col1": [2, 1], "col2": [3, 4]})
     check(assert_type(df.cumprod(), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.cumprod(axis=0), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.cumprod(axis=None), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.cumprod(numeric_only=True), pd.DataFrame), pd.DataFrame)
     check(assert_type(df.cumprod(numeric_only=False), pd.DataFrame), pd.DataFrame)
 
@@ -2375,6 +2416,15 @@ def test_types_pivot_table() -> None:
     check(
         assert_type(
             df.pivot_table(
+                index="col1", aggfunc={"col2": "mean", "col4": ["min", "max"]}
+            ),
+            pd.DataFrame,
+        ),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(
+            df.pivot_table(
                 index="col1", columns="col3", values=["col2", "col4"], aggfunc="nunique"
             ),
             pd.DataFrame,
@@ -2421,6 +2471,9 @@ def test_types_pivot_table() -> None:
         ),
         pd.DataFrame,
     )
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        df.pivot_table(index="col1", aggfunc={"col2": ["not_a_function"]})  # type: ignore[list-item] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-assignment] # ty: ignore[invalid-argument-type]
 
 
 def test_pivot_table_aggfunc_string_reduction(sample_df: pd.DataFrame) -> None:
@@ -3189,6 +3242,38 @@ def test_types_to_html() -> None:
     # col_space accepting list or dict added in 1.1.0 https://pandas.pydata.org/docs/whatsnew/v1.1.0.html
     check(assert_type(df.to_html(col_space=[1, 2]), str), str)
     check(assert_type(df.to_html(col_space={"col1": 1, "col2": 3}), str), str)
+
+
+def test_at_time() -> None:
+    df = pd.DataFrame(
+        {"a": [1, 2, 3]}, index=pd.date_range("2020", periods=3, freq="12h")
+    )
+    check(assert_type(df.at_time("12:00"), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(df.at_time(datetime.time(12), axis=None), pd.DataFrame),
+        pd.DataFrame,
+    )
+    check(assert_type(df.T.at_time("12:00", axis=1), pd.DataFrame), pd.DataFrame)
+
+
+def test_between_time() -> None:
+    df = pd.DataFrame(
+        {"a": [1, 2, 3]}, index=pd.date_range("2020", periods=3, freq="12h")
+    )
+    check(assert_type(df.between_time("00:00", "01:00"), pd.DataFrame), pd.DataFrame)
+    check(
+        assert_type(
+            df.between_time(
+                datetime.time(0), datetime.time(1), inclusive="left", axis=None
+            ),
+            pd.DataFrame,
+        ),
+        pd.DataFrame,
+    )
+    check(
+        assert_type(df.T.between_time("00:00", "01:00", axis="columns"), pd.DataFrame),
+        pd.DataFrame,
+    )
 
 
 def test_types_resample() -> None:
@@ -4920,6 +5005,7 @@ def test_interpolate() -> None:
         assert_type(df.interpolate(method="linear", inplace=True), pd.DataFrame),
         pd.DataFrame,
     )
+    check(assert_type(df.interpolate(limit_direction=None), pd.DataFrame), pd.DataFrame)
 
 
 def test_itertuples() -> None:
