@@ -173,6 +173,9 @@ FloatNotNumpy16DtypeArg: TypeAlias = (
     | PyArrowFloatDtypeArg
 )
 
+_BoolIndexOrderingOperand: TypeAlias = (
+    np.bool_ | Sequence[bool | np.bool_] | np_1darray_bool
+)
 _FloatIndexOrderingOperand: TypeAlias = (
     float
     | NumpyRealScalar
@@ -688,6 +691,12 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
     @overload  # type: ignore[override]
     @override
     def __le__(  # pyrefly: ignore[bad-override]
+        self: Index[bool],
+        other: _BoolIndexOrderingOperand,
+        /,
+    ) -> np_1darray_bool: ...
+    @overload
+    def __le__(
         self: Index[float],
         other: _FloatIndexOrderingOperand,
         /,
@@ -699,6 +708,12 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
     @overload  # type: ignore[override]
     @override
     def __ge__(  # pyrefly: ignore[bad-override]
+        self: Index[bool],
+        other: _BoolIndexOrderingOperand,
+        /,
+    ) -> np_1darray_bool: ...
+    @overload
+    def __ge__(
         self: Index[float],
         other: _FloatIndexOrderingOperand,
         /,
@@ -710,6 +725,12 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
     @overload  # type: ignore[override]
     @override
     def __lt__(  # pyrefly: ignore[bad-override]
+        self: Index[bool],
+        other: _BoolIndexOrderingOperand,
+        /,
+    ) -> np_1darray_bool: ...
+    @overload
+    def __lt__(
         self: Index[float],
         other: _FloatIndexOrderingOperand,
         /,
@@ -721,6 +742,12 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
     @overload  # type: ignore[override]
     @override
     def __gt__(  # pyrefly: ignore[bad-override]
+        self: Index[bool],
+        other: _BoolIndexOrderingOperand,
+        /,
+    ) -> np_1darray_bool: ...
+    @overload
+    def __gt__(
         self: Index[float],
         other: _FloatIndexOrderingOperand,
         /,
