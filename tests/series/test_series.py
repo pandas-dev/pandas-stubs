@@ -4319,3 +4319,26 @@ def test_to_period() -> None:
         pd.Series,
         np.integer,
     )
+
+
+def test_relops_fill_value_other_dtypes() -> None:
+    """Test fill_value for comparisons of non-string Series (GH 1797)."""
+    ints = pd.Series([1, 2, 3])
+    check(assert_type(ints.eq(2, fill_value=2.5), "pd.Series[bool]"), pd.Series)
+    check(assert_type(ints.lt(2, fill_value=0), "pd.Series[bool]"), pd.Series)
+
+    bools = pd.Series([True, False])
+    check(assert_type(bools.ne(bools, fill_value=False), "pd.Series[bool]"), pd.Series)
+
+    stamps = pd.Series(pd.date_range("2020-01-01", periods=2))
+    stamp = pd.Timestamp("2020-01-01")
+    days = np.array(["2020-01-02", "2020-01-03"], np.datetime64)
+    check(assert_type(stamps.eq(stamp, fill_value=stamp), "pd.Series[bool]"), pd.Series)
+    check(assert_type(stamps.lt(days, fill_value=stamp), "pd.Series[bool]"), pd.Series)
+
+    deltas = pd.Series(pd.to_timedelta([1, 2], unit="D"))
+    delta = pd.Timedelta(1, "D")
+    check(assert_type(deltas.ge(delta, fill_value=delta), "pd.Series[bool]"), pd.Series)
+
+    nullable = pd.Series([1, None], dtype="Int64")
+    check(assert_type(nullable.gt(0, fill_value=pd.NA), "pd.Series[bool]"), pd.Series)
