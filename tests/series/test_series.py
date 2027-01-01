@@ -639,6 +639,26 @@ def test_types_sum() -> None:
     assert_type(s3.sum(min_count=4), "float")
 
 
+def test_types_prod() -> None:
+    s = pd.Series([-10, 2, 3, 10])
+    check(assert_type(s.prod(), Scalar), np.integer)
+    check(
+        assert_type(s.prod(skipna=False, numeric_only=True, min_count=1), Scalar),
+        np.integer,
+    )
+    check(assert_type(s.prod(axis=None), Scalar), np.integer)
+    check(assert_type(s.product(), Scalar), np.integer)
+    check(
+        assert_type(s.product(skipna=False, numeric_only=True, min_count=1), Scalar),
+        np.integer,
+    )
+    check(assert_type(s.product(axis=None), Scalar), np.integer)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        _0 = s.prod(skipna=None)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        _1 = s.product(skipna=None)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+
+
 def test_types_cumsum() -> None:
     s = pd.Series([1, 2, 3, np.nan])
     check(assert_type(s.cumsum(), "pd.Series[float]"), pd.Series, np.floating)
@@ -923,6 +943,30 @@ def test_types_std() -> None:
     s = pd.Series([-10, 2, 3, 10])
     check(assert_type(s.std(axis=0, ddof=1), float), float)
     check(assert_type(s.std(skipna=True, numeric_only=False), float), float)
+
+
+def test_types_sem() -> None:
+    s = pd.Series([-10, 2, 3, 10])
+    check(assert_type(s.sem(), Scalar), np.float64)
+    check(
+        assert_type(s.sem(skipna=False, ddof=0, numeric_only=True), Scalar), np.float64
+    )
+    check(assert_type(s.sem(axis=None), Scalar), np.float64)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        _0 = s.sem(skipna=None)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+
+
+def test_types_kurt() -> None:
+    s = pd.Series([-10, 2, 3, 10])
+    check(assert_type(s.kurt(), Scalar), float)
+    check(assert_type(s.kurt(skipna=False, numeric_only=True), Scalar), float)
+    check(assert_type(s.kurtosis(), Scalar), float)
+    check(assert_type(s.kurtosis(skipna=False, numeric_only=True), Scalar), float)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        _0 = s.kurt(skipna=None)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        _1 = s.kurtosis(skipna=None)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
 
 def test_types_idxmin() -> None:
