@@ -6,7 +6,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from tests import TYPE_CHECKING_INVALID_USAGE, check
+from tests import (
+    TYPE_CHECKING_INVALID_USAGE,
+    check,
+)
 
 
 @pytest.fixture
