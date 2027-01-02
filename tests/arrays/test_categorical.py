@@ -158,6 +158,47 @@ def test_categorical_from_codes() -> None:
     check(assert_type(cat2, Categorical), Categorical)
 
 
+def test_categorical_from_codes_categories() -> None:
+    """Test categories other than an Index in from_codes of Categorical."""
+    codes = [0, 1, 0]
+    check(
+        assert_type(Categorical.from_codes(codes, ["a", "b"]), "Categorical[str]"),
+        Categorical,
+    )
+    check(
+        assert_type(
+            Categorical.from_codes(codes, categories=("a", "b"), ordered=True),
+            "Categorical[str]",
+        ),
+        Categorical,
+    )
+    check(
+        assert_type(Categorical.from_codes(codes, [1, 2]), "Categorical[int]"),
+        Categorical,
+    )
+    check(
+        assert_type(Categorical.from_codes(codes, [0.5, 1.5]), "Categorical[float]"),
+        Categorical,
+    )
+    check(
+        assert_type(
+            Categorical.from_codes(codes, pd.Series(["a", "b"])), "Categorical[str]"
+        ),
+        Categorical,
+    )
+    check(
+        assert_type(Categorical.from_codes(codes, np.array(["a", "b"])), Categorical),
+        Categorical,
+    )
+    check(
+        assert_type(
+            Categorical.from_codes(codes, pd.to_datetime(["2024-01-01", "2024-01-02"])),
+            Categorical,
+        ),
+        Categorical,
+    )
+
+
 def test_categorical_from_codes_ndarray() -> None:
     """Test from_codes class method for Categorical."""
     codes = np.array([0, 1, 2, 0, 1])
