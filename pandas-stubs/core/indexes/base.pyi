@@ -173,6 +173,9 @@ FloatNotNumpy16DtypeArg: TypeAlias = (
     | PyArrowFloatDtypeArg
 )
 
+_BoolIndexOrderingOperand: TypeAlias = (
+    np.bool_ | Sequence[bool | np.bool_] | np_1darray_bool
+)
 _FloatIndexOrderingOperand: TypeAlias = (
     float
     | NumpyRealScalar
@@ -688,6 +691,12 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
     @overload  # type: ignore[override]
     @override
     def __le__(  # pyrefly: ignore[bad-override]
+        self: Index[bool],
+        other: _BoolIndexOrderingOperand,
+        /,
+    ) -> np_1darray_bool: ...
+    @overload
+    def __le__(
         self: Index[float],
         other: _FloatIndexOrderingOperand,
         /,
@@ -699,6 +708,12 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
     @overload  # type: ignore[override]
     @override
     def __ge__(  # pyrefly: ignore[bad-override]
+        self: Index[bool],
+        other: _BoolIndexOrderingOperand,
+        /,
+    ) -> np_1darray_bool: ...
+    @overload
+    def __ge__(
         self: Index[float],
         other: _FloatIndexOrderingOperand,
         /,
@@ -710,6 +725,12 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
     @overload  # type: ignore[override]
     @override
     def __lt__(  # pyrefly: ignore[bad-override]
+        self: Index[bool],
+        other: _BoolIndexOrderingOperand,
+        /,
+    ) -> np_1darray_bool: ...
+    @overload
+    def __lt__(
         self: Index[float],
         other: _FloatIndexOrderingOperand,
         /,
@@ -721,6 +742,12 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
     @overload  # type: ignore[override]
     @override
     def __gt__(  # pyrefly: ignore[bad-override]
+        self: Index[bool],
+        other: _BoolIndexOrderingOperand,
+        /,
+    ) -> np_1darray_bool: ...
+    @overload
+    def __gt__(
         self: Index[float],
         other: _FloatIndexOrderingOperand,
         /,
@@ -858,7 +885,7 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
     ) -> Index: ...
     @overload
     def __sub__(self, other: Index[Never], /) -> Index: ...
-    # Must precede `Supports_ProtoSub`: mypy and pyrefly match it for `bool` (python/mypy#20061, facebook/pyrefly#5089)
+    # Must precede `Supports_ProtoSub`: pyrefly matches it for `bool` (facebook/pyrefly#5089)
     @overload
     def __sub__(self: Index[bool], other: bool | SequenceNotStr[bool], /) -> Never: ...
     @overload
@@ -906,7 +933,7 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
     ) -> Index: ...
     @overload
     def __rsub__(self, other: Index[Never], /) -> Index: ...
-    # Must precede `Supports_ProtoRSub`: mypy and pyrefly match it for `bool` (python/mypy#20061, facebook/pyrefly#5089)
+    # Must precede `Supports_ProtoRSub`: pyrefly matches it for `bool` (facebook/pyrefly#5089)
     @overload
     def __rsub__(self: Index[bool], other: bool | SequenceNotStr[bool], /) -> Never: ...
     @overload
@@ -1017,6 +1044,8 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
         ),
         /,
     ) -> Index[S2_NSDT]: ...
+    @overload
+    def __mul__(self: Index[int], other: Index[_str], /) -> Index[_str]: ...
     @overload
     def __rmul__(
         self: Index[Never], other: complex | ArrayLike | SequenceNotStr[S1] | Index, /
@@ -1247,6 +1276,8 @@ class Index(IndexOpsMixin[S1], ElementOpsMixin[S1]):
         other: float | Sequence[float] | np_ndarray_float | Index[float],
         /,
     ) -> Index[float]: ...
+    @overload
+    def __floordiv__(self: Index[bool], other: Index[float], /) -> Index[float]: ...
     @overload
     def __rfloordiv__(  # type: ignore[overload-overlap]
         self: Index[Never], other: ScalarArrayIndexReal, /

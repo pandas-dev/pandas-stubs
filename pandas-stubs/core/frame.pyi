@@ -539,7 +539,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     @overload
     def __rmatmul__(
         self,
-        other: np_1darray | Sequence[SupportsSelfMul[Any]],
+        other: Series | np_1darray | Sequence[SupportsSelfMul[Any]],
         /,
     ) -> Series: ...
     @overload
@@ -2228,6 +2228,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         inclusive: IntervalClosedType = "both",
         axis: Axis | None = None,
     ) -> Self: ...
+    @final
     def bfill(
         self,
         *,
@@ -2357,6 +2358,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         min_periods: int = 1,
         method: CalculationMethod = "single",
     ) -> Expanding[Self]: ...
+    @final
     def ffill(
         self,
         *,
@@ -2414,13 +2416,14 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     def head(self, n: int = 5) -> Self: ...
     @final
     def infer_objects(self) -> Self: ...
+    @final
     def interpolate(
         self,
         method: InterpolateOptions = ...,
         *,
         axis: Axis = 0,
         limit: int | None = ...,
-        limit_direction: Literal["forward", "backward", "both"] = ...,
+        limit_direction: Literal["forward", "backward", "both"] | None = None,
         limit_area: Literal["inside", "outside"] | None = ...,
         inplace: bool = False,
         **kwargs: Any,
@@ -2429,19 +2432,12 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     def kurt(
         self,
         *,
-        axis: Axis | None = ...,
-        skipna: _bool | None = True,
+        axis: Axis | None = 0,
+        skipna: _bool = True,
         numeric_only: _bool = False,
         **kwargs: Any,
     ) -> Series: ...
-    def kurtosis(
-        self,
-        *,
-        axis: Axis | None = ...,
-        skipna: _bool | None = True,
-        numeric_only: _bool = False,
-        **kwargs: Any,
-    ) -> Series: ...
+    kurtosis = kurt
     @final
     def last_valid_index(self) -> Scalar: ...
     def le(
@@ -2585,7 +2581,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         self,
         *,
         axis: Axis | None = 0,
-        skipna: _bool | None = True,
+        skipna: _bool = True,
         numeric_only: _bool = False,
         min_count: int = 0,
         **kwargs: Any,
@@ -2733,7 +2729,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         self,
         *,
         axis: Axis | None = 0,
-        skipna: _bool | None = True,
+        skipna: _bool = True,
         ddof: int = 1,
         numeric_only: _bool = False,
         **kwargs: Any,

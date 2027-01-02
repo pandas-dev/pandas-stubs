@@ -371,4 +371,4 @@ class DecimalArray(OpsMixin, ExtensionArray):
     def _add_logical_ops(cls) -> None: ...
 
 
-DecimalArray._add_arithmetic_ops()
+DecimalArray._add_arithmetic_ops()  # pyrefly: ignore[protected-access]

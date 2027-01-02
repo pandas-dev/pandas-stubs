@@ -44,8 +44,7 @@ DF_DTI = DataFrame(data=np.random.standard_normal(700), index=IDX)
 
 
 def _s_mean(s: Series) -> float:
-    # TODO: remove ty ignore astral-sh/ty#4360 astral-sh/ty#4135
-    return s.mean()  # ty: ignore[unsound-return]
+    return float(s.mean())
 
 
 def _np_mean_s_0(s: Series) -> np_ndarray:

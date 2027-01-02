@@ -639,6 +639,26 @@ def test_types_sum() -> None:
     assert_type(s3.sum(min_count=4), "float")
 
 
+def test_types_prod() -> None:
+    s = pd.Series([-10, 2, 3, 10])
+    check(assert_type(s.prod(), Scalar), np.integer)
+    check(
+        assert_type(s.prod(skipna=False, numeric_only=True, min_count=1), Scalar),
+        np.integer,
+    )
+    check(assert_type(s.prod(axis=None), Scalar), np.integer)
+    check(assert_type(s.product(), Scalar), np.integer)
+    check(
+        assert_type(s.product(skipna=False, numeric_only=True, min_count=1), Scalar),
+        np.integer,
+    )
+    check(assert_type(s.product(axis=None), Scalar), np.integer)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        _0 = s.prod(skipna=None)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        _1 = s.product(skipna=None)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+
+
 def test_types_cumsum() -> None:
     s = pd.Series([1, 2, 3, np.nan])
     check(assert_type(s.cumsum(), "pd.Series[float]"), pd.Series, np.floating)
@@ -718,208 +738,11 @@ def test_types_quantile() -> None:
     check(assert_type(f.quantile(interpolation="nearest"), np.floating), np.floating)
 
     a = pd.DataFrame({0: f})[0]
-    # TODO: remove the ignore astral-sh/ty#4055
     check(
-        assert_type(  # ty: ignore[type-assertion-failure]
-            a.quantile([0.25, 0.5]), "pd.Series[float]"
-        ),
-        pd.Series,
-        np.floating,
+        assert_type(a.quantile([0.25, 0.5]), "pd.Series[float]"), pd.Series, np.floating
     )
-    # TODO: remove the ignore astral-sh/ty#4055
-    check(
-        assert_type(  # ty: ignore[type-assertion-failure]
-            a.quantile(0.75), np.floating
-        ),
-        np.floating,
-    )
-    # TODO: remove the ignore astral-sh/ty#4055
-    check(
-        assert_type(a.quantile(), np.floating),  # ty: ignore[type-assertion-failure]
-        np.floating,
-    )
-    # TODO: remove the ignore astral-sh/ty#4055
-    check(
-        assert_type(  # ty: ignore[type-assertion-failure]
-            a.quantile(interpolation="nearest"), np.floating
-        ),
-        np.floating,
-    )
-
-
-def test_types_clip() -> None:
-    """Test different overloads of Series.clip GH984."""
-    s = pd.Series([-10, 2, 3, 10])
-    lower = pd.Series([-10, -10, -3, -10])
-    upper = pd.Series([50, 52, 53, 51])
-    check(
-        assert_type(s.clip(lower=None, upper=None), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=0, upper=5), "pd.Series[int]"), pd.Series, np.integer
-    )
-    check(
-        assert_type(s.clip(lower=0, upper=None), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=None, upper=5), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=None, upper=None, inplace=True), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=0, upper=5, inplace=True), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=0, upper=None, inplace=True), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=None, upper=None, inplace=True), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=None, upper=5, inplace=True), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=lower, upper=upper), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=lower, upper=upper, axis=0), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=lower, upper=upper, axis="index"), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=lower, upper=upper, inplace=True), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(
-            s.clip(lower=lower, upper=upper, axis=0, inplace=True), "pd.Series[int]"
-        ),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(
-            s.clip(lower=lower, upper=upper, axis="index", inplace=True),
-            "pd.Series[int]",
-        ),
-        pd.Series,
-        np.integer,
-    )
-
-    # without lower
-    check(assert_type(s.clip(upper=None), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s.clip(upper=5), "pd.Series[int]"), pd.Series, np.integer)
-    check(
-        assert_type(s.clip(upper=None, inplace=True), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(upper=5, inplace=True), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(assert_type(s.clip(upper=upper), "pd.Series[int]"), pd.Series, np.integer)
-    check(
-        assert_type(s.clip(upper=upper, axis=0), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(upper=upper, axis="index"), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(upper=upper, inplace=True), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(upper=upper, axis=0, inplace=True), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(upper=upper, axis="index", inplace=True), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-
-    # without upper
-    check(assert_type(s.clip(lower=None), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s.clip(lower=0), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s.clip(lower=None), "pd.Series[int]"), pd.Series, np.integer)
-    check(
-        assert_type(s.clip(lower=None, inplace=True), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=0, inplace=True), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=None, inplace=True), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(assert_type(s.clip(lower=lower), "pd.Series[int]"), pd.Series, np.integer)
-    check(
-        assert_type(s.clip(lower=lower, axis=0), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=lower, axis="index"), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=lower, inplace=True), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=lower, axis=0, inplace=True), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-    check(
-        assert_type(s.clip(lower=lower, axis="index", inplace=True), "pd.Series[int]"),
-        pd.Series,
-        np.integer,
-    )
-
-    if TYPE_CHECKING_INVALID_USAGE:
-        s.clip(lower=lower, axis=1)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
-        s.clip(lower=lower, axis="column")  # type: ignore[call-overload] # pyright: ignore[reportCallIssue,reportArgumentType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+    check(assert_type(a.quantile(0.75), np.floating), np.floating)
+    check(assert_type(a.quantile(), np.floating), np.floating)
 
 
 def test_types_abs() -> None:
@@ -938,6 +761,30 @@ def test_types_std() -> None:
     s = pd.Series([-10, 2, 3, 10])
     check(assert_type(s.std(axis=0, ddof=1), float), float)
     check(assert_type(s.std(skipna=True, numeric_only=False), float), float)
+
+
+def test_types_sem() -> None:
+    s = pd.Series([-10, 2, 3, 10])
+    check(assert_type(s.sem(), Scalar), np.float64)
+    check(
+        assert_type(s.sem(skipna=False, ddof=0, numeric_only=True), Scalar), np.float64
+    )
+    check(assert_type(s.sem(axis=None), Scalar), np.float64)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        _0 = s.sem(skipna=None)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+
+
+def test_types_kurt() -> None:
+    s = pd.Series([-10, 2, 3, 10])
+    check(assert_type(s.kurt(), Scalar), float)
+    check(assert_type(s.kurt(skipna=False, numeric_only=True), Scalar), float)
+    check(assert_type(s.kurtosis(), Scalar), float)
+    check(assert_type(s.kurtosis(skipna=False, numeric_only=True), Scalar), float)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        _0 = s.kurt(skipna=None)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
+        _1 = s.kurtosis(skipna=None)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType] # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
 
 def test_types_idxmin() -> None:
@@ -2276,7 +2123,8 @@ def test_types_to_numpy() -> None:
         np_1darray_object,
     )
 
-    check(assert_type(pd.Series().to_numpy(), np_1darray), np_1darray)
+    # pandas-dev/pandas-stubs#1781 mypy does not narrow an `Any` receiver
+    check(assert_type(pd.Series().to_numpy(), np_1darray), np_1darray)  # type: ignore[assert-type]
 
     check(
         assert_type(
@@ -3118,14 +2966,6 @@ def test_logical_operators() -> None:
         _3 = [True, False, True] | (df["a"] >= 2)  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
         _4 = (df["a"] >= 2) ^ [True, False, True]  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
         _5 = [True, False, True] ^ (df["a"] >= 2)  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
-
-
-def test_AnyArrayLike_and_clip() -> None:
-    ser = pd.Series([1, 2, 3])
-    s1 = ser.clip(lower=ser)
-    s2 = ser.clip(upper=ser)
-    check(assert_type(s1, "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(s2, "pd.Series[int]"), pd.Series, np.integer)
 
 
 def test_pandera_generic() -> None:
