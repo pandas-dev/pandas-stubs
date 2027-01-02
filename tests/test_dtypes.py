@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import (
     timedelta,
     timezone,
+    tzinfo,
 )
 from typing import (
     TYPE_CHECKING,
@@ -61,7 +62,8 @@ def test_datetimetz_dtype() -> None:
         pd.DatetimeTZDtype,
     )
     assert assert_type(dttz_dt.unit, TimeUnit) == "ns"
-    check(assert_type(dttz_dt.tz, timezone), timezone)
+    check(assert_type(dttz_dt.tz, tzinfo), timezone)
+    check(assert_type(pd.DatetimeTZDtype(tz="Asia/Tokyo").tz, tzinfo), ZoneInfo)
     assert assert_type(dttz_dt.name, str) == "datetime64[ns, UTC]"
     check(assert_type(dttz_dt.na_value, NaTType), NaTType)
 
