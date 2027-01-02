@@ -31,6 +31,7 @@ import numpy as np
 from numpy import typing as npt
 import pandas as pd
 from pandas.core.arrays import (
+    BooleanArray,
     ExtensionArray,
     IntegerArray,
 )
@@ -1037,7 +1038,7 @@ DTypeLike: TypeAlias = type[Any] | tuple[Any, Any] | list[Any] | str
 
 if TYPE_CHECKING:
     IndexType: TypeAlias = slice | np_ndarray_anyint | Index | list[int] | Series[int]
-    MaskType: TypeAlias = Series[bool] | np_ndarray_bool | list[bool]
+    MaskType: TypeAlias = BooleanArray | Series[bool] | np_ndarray_bool | list[bool]
 
 # Scratch types for generics
 

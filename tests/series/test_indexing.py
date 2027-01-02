@@ -154,6 +154,11 @@ def test_types_boolean_indexing() -> None:
     s[s > 1]
     s[s]
 
+    nullable_mask = pd.array([True, False, False], dtype="boolean")
+    check(assert_type(s[nullable_mask], "pd.Series[int]"), pd.Series, np.integer)
+    check(assert_type(s.loc[nullable_mask], "pd.Series[int]"), pd.Series, np.integer)
+    check(assert_type(s.iloc[nullable_mask], "pd.Series[int]"), pd.Series, np.integer)
+
 
 def test_series_loc_setitem() -> None:
     s = pd.Series([1, 2, 3, 4, 5])

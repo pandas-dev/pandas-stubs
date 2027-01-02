@@ -51,7 +51,6 @@ from pandas._typing import (
     Dtype,
     Frequency,
     IntervalClosedType,
-    MaskType,
     NDFrameT,
     P,
     RandomState,
@@ -65,6 +64,7 @@ from pandas._typing import (
     WindowingEngineKwargs,
     np_1darray_anyint,
     np_1darray_int64,
+    np_ndarray_bool,
     np_ndarray_dt,
 )
 
@@ -424,7 +424,15 @@ class BaseGroupBy(GroupByIndexingMixin, Generic[NDFrameT]):
     @overload
     def __getitem__(
         self: BaseGroupBy[Series[S1]],
-        idx: list[str] | Index | Series[S1] | MaskType | tuple[Hashable | slice, ...],
+        idx: (
+            list[str]
+            | Index
+            | Series[S1]
+            | Series[bool]
+            | np_ndarray_bool
+            | list[bool]
+            | tuple[Hashable | slice, ...]
+        ),
         /,
     ) -> SeriesGroupBy[Any, Any]: ...
     @overload

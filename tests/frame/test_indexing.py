@@ -257,6 +257,10 @@ def test_types_boolean_indexing() -> None:
     check(assert_type(df[df > 1], pd.DataFrame), pd.DataFrame)
     check(assert_type(df[~(df > 1.0)], pd.DataFrame), pd.DataFrame)
 
+    nullable_mask = pd.array([True, False], dtype="boolean")
+    check(assert_type(df.loc[nullable_mask], pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.iloc[nullable_mask], pd.DataFrame), pd.DataFrame)
+
     row_mask = df["col1"] >= 2
     col_mask = df.columns.isin(["col2"])
     check(assert_type(df.loc[row_mask], pd.DataFrame), pd.DataFrame)
