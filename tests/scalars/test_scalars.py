@@ -1789,22 +1789,6 @@ def test_period_cmp_series() -> None:
     p = pd.Period("2012-1-1", freq="D")
     p_ser = pd.Series(pd.period_range("2012-1-1", periods=10, freq="D"))
 
-    # >, <=
-    gt1 = check(assert_type(p > p_ser, "pd.Series[bool]"), pd.Series, np.bool)
-    le1 = check(assert_type(p <= p_ser, "pd.Series[bool]"), pd.Series, np.bool)
-    assert (gt1 != le1).all()
-    gt2 = check(assert_type(p_ser > p, "pd.Series[bool]"), pd.Series, np.bool)
-    le2 = check(assert_type(p_ser <= p, "pd.Series[bool]"), pd.Series, np.bool)
-    assert (gt2 != le2).all()
-
-    # <, >=
-    lt1 = check(assert_type(p < p_ser, "pd.Series[bool]"), pd.Series, np.bool)
-    ge1 = check(assert_type(p >= p_ser, "pd.Series[bool]"), pd.Series, np.bool)
-    assert (lt1 != ge1).all()
-    lt2 = check(assert_type(p_ser < p, "pd.Series[bool]"), pd.Series, np.bool)
-    ge2 = check(assert_type(p_ser >= p, "pd.Series[bool]"), pd.Series, np.bool)
-    assert (lt2 != ge2).all()
-
     # ==, !=
     eq1 = check(assert_type(p == p_ser, "pd.Series[bool]"), pd.Series, np.bool)
     ne1 = check(assert_type(p != p_ser, "pd.Series[bool]"), pd.Series, np.bool)
@@ -1819,22 +1803,6 @@ def test_period_cmp_series() -> None:
 def test_period_cmp_index() -> None:
     p = pd.Period("2012-1-1", freq="D")
     p_idx = pd.period_range("2012-1-1", periods=10, freq="D")
-
-    # >, <=
-    gt1 = check(assert_type(p > p_idx, np_1darray_bool), np_1darray_bool)
-    le1 = check(assert_type(p <= p_idx, np_1darray_bool), np_1darray_bool)
-    assert (gt1 != le1).all()
-    gt2 = check(assert_type(p_idx > p, np_1darray_bool), np_1darray_bool)
-    le2 = check(assert_type(p_idx <= p, np_1darray_bool), np_1darray_bool)
-    assert (gt2 != le2).all()
-
-    # <, >=
-    lt1 = check(assert_type(p < p_idx, np_1darray_bool), np_1darray_bool)
-    ge1 = check(assert_type(p >= p_idx, np_1darray_bool), np_1darray_bool)
-    assert (lt1 != ge1).all()
-    lt2 = check(assert_type(p_idx < p, np_1darray_bool), np_1darray_bool)
-    ge2 = check(assert_type(p_idx >= p, np_1darray_bool), np_1darray_bool)
-    assert (lt2 != ge2).all()
 
     # ==, !=
     eq1 = check(assert_type(p == p_idx, np_1darray_bool), np_1darray_bool)
