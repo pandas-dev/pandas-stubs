@@ -51,6 +51,8 @@ from pandas._stubs_only import (
     PivotTableColumnsTypes,
     PivotTableIndexTypes,
     PivotTableValuesTypes,
+    ScalarArrayIndexSeriesReal,
+    ScalarArrayIndexSeriesTimedelta,
     SupportsSelfMul,
 )
 from pandas.core.arraylike import OpsMixin
@@ -2321,7 +2323,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     ) -> Self: ...
     def truediv(
         self,
-        other: complex | ListLike | DataFrame,
+        other: complex | dt.timedelta | np.timedelta64 | ListLike | DataFrame,
         axis: Axis | None = "columns",
         level: Level | None = None,
         fill_value: float | None = None,
@@ -2385,7 +2387,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     def first_valid_index(self) -> Scalar: ...
     def floordiv(
         self,
-        other: float | ListLike | DataFrame,
+        other: float | dt.timedelta | np.timedelta64 | ListLike | DataFrame,
         axis: Axis | None = "columns",
         level: Level | None = None,
         fill_value: float | None = None,
@@ -2541,7 +2543,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     ) -> Series: ...
     def mod(
         self,
-        other: float | ListLike | DataFrame,
+        other: float | dt.timedelta | np.timedelta64 | ListLike | DataFrame,
         axis: Axis | None = "columns",
         level: Level | None = None,
         fill_value: float | None = None,
@@ -2654,14 +2656,14 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     ) -> Self: ...
     def rfloordiv(
         self,
-        other: complex | ListLike | DataFrame,
+        other: complex | dt.timedelta | np.timedelta64 | ListLike | DataFrame,
         axis: Axis = "columns",
         level: Level | None = None,
         fill_value: float | None = None,
     ) -> Self: ...
     def rmod(
         self,
-        other: complex | ListLike | DataFrame,
+        other: complex | dt.timedelta | np.timedelta64 | ListLike | DataFrame,
         axis: Axis = "columns",
         level: Level | None = None,
         fill_value: float | None = None,
@@ -2708,7 +2710,7 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     ) -> Self: ...
     def rtruediv(
         self,
-        other: complex | ListLike | DataFrame,
+        other: complex | dt.timedelta | np.timedelta64 | ListLike | DataFrame,
         axis: Axis = "columns",
         level: Level | None = None,
         fill_value: float | None = None,
@@ -2941,19 +2943,23 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
     # floordiv overload
     def __floordiv__(
         self,
-        other: float | DataFrame | Series[int] | Series[float] | Sequence[float],
+        other: ScalarArrayIndexSeriesReal | ScalarArrayIndexSeriesTimedelta | DataFrame,
         /,
     ) -> Self: ...
     def __rfloordiv__(
         self,
-        other: float | DataFrame | Series[int] | Series[float] | Sequence[float],
+        other: ScalarArrayIndexSeriesReal | ScalarArrayIndexSeriesTimedelta | DataFrame,
         /,
     ) -> Self: ...
     def __truediv__(
-        self, other: float | DataFrame | Series | Sequence[Any], /
+        self,
+        other: complex | dt.timedelta | np.timedelta64 | ListLike | DataFrame,
+        /,
     ) -> Self: ...
     def __rtruediv__(
-        self, other: float | DataFrame | Series | Sequence[Any], /
+        self,
+        other: complex | dt.timedelta | np.timedelta64 | ListLike | DataFrame,
+        /,
     ) -> Self: ...
     @final
     def __bool__(self) -> NoReturn: ...
