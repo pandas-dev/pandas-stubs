@@ -132,14 +132,28 @@ class Categorical(NDArrayBackedExtensionArray, Generic[CategoricalValueT]):
     def tolist(self) -> list[CategoricalValueT]: ...
     @overload
     @classmethod
-    def from_codes(
+    def from_codes(  # pyright: ignore[reportOverlappingOverload]
         cls,
         codes: Series[int] | Index[int] | np_ndarray_anyint | Sequence[int],
-        categories: Index[CategoricalValueT1],
+        categories: (
+            SequenceNotStr[CategoricalValueT1]
+            | Series[CategoricalValueT1]
+            | Index[CategoricalValueT1]
+        ),
         ordered: bool | None = ...,
         dtype: CategoricalDtype[CategoricalValueT1] | None = ...,
         validate: bool = True,
     ) -> Categorical[CategoricalValueT1]: ...
+    @overload
+    @classmethod
+    def from_codes(
+        cls,
+        codes: Series[int] | Index[int] | np_ndarray_anyint | Sequence[int],
+        categories: SequenceNotStr[Hashable] | AnyArrayLike,
+        ordered: bool | None = ...,
+        dtype: None = ...,
+        validate: bool = True,
+    ) -> Categorical: ...
     @overload
     @classmethod
     def from_codes(
