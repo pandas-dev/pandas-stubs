@@ -1207,12 +1207,20 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         keep_equal: bool = ...,
         result_names: Suffixes = ...,
     ) -> DataFrame: ...
+    @overload
     def combine(
         self,
-        other: Series[S1],
+        other: Series | Hashable,
+        func: Callable[..., S2],
+        fill_value: Scalar | None = None,
+    ) -> Series[S2]: ...
+    @overload
+    def combine(
+        self,
+        other: Series | Hashable,
         func: Callable[..., Any],
-        fill_value: Scalar | None = ...,
-    ) -> Series[S1]: ...
+        fill_value: Scalar | None = None,
+    ) -> Series: ...
     def combine_first(self, other: Series[S1]) -> Series[S1]: ...
     def update(self, other: Series[S1] | Sequence[S1] | Mapping[int, S1]) -> None: ...
     @overload
