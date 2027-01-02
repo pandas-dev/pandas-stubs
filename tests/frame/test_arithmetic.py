@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import datetime as dt
 from typing import (
     assert_type,
     cast,
@@ -9,7 +10,10 @@ import numpy as np
 import numpy.typing as npt
 import pandas as pd
 
-from tests import check
+from tests import (
+    TYPE_CHECKING_INVALID_USAGE,
+    check,
+)
 
 
 def test_types_element_wise_arithmetic() -> None:
@@ -84,6 +88,66 @@ def test_types_scalar_arithmetic() -> None:
     check(assert_type(df**0, pd.DataFrame), pd.DataFrame)
     check(assert_type(df**0.213, pd.DataFrame), pd.DataFrame)
     check(assert_type(df.pow(0.5), pd.DataFrame), pd.DataFrame)
+
+
+def test_types_array_division() -> None:
+    df = pd.DataFrame(data={"col1": [2, 1], "col2": [3, 4]})
+    arr = np.array([1, 2], np.int64)
+    idx = pd.Index([1, 2])
+
+    check(assert_type(df / arr, pd.DataFrame), pd.DataFrame)
+    check(assert_type(df // arr, pd.DataFrame), pd.DataFrame)
+    check(assert_type(df / idx, pd.DataFrame), pd.DataFrame)
+    check(assert_type(df // idx, pd.DataFrame), pd.DataFrame)
+    check(assert_type(idx / df, pd.DataFrame), pd.DataFrame)
+    check(assert_type(idx // df, pd.DataFrame), pd.DataFrame)
+    check(assert_type(df / 1j, pd.DataFrame), pd.DataFrame)
+    check(assert_type(1j / df, pd.DataFrame), pd.DataFrame)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        _0 = df // ["a", "b"]  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
+        _1 = df // 1j  # type: ignore[operator] # pyright: ignore[reportOperatorIssue,reportUnknownVariableType] # pyrefly: ignore[unsupported-operation] # ty: ignore[unsupported-operator]
+
+
+def test_types_timedelta_division() -> None:
+    df = pd.DataFrame(data={"col1": pd.to_timedelta(["1h", "2h"])})
+    td = pd.Timedelta("1h")
+    pytd = dt.timedelta(hours=1)
+    nptd = np.timedelta64(1, "h")
+
+    check(assert_type(df / td, pd.DataFrame), pd.DataFrame)
+    check(assert_type(td / df, pd.DataFrame), pd.DataFrame)
+    check(assert_type(df // td, pd.DataFrame), pd.DataFrame)
+    check(assert_type(td // df, pd.DataFrame), pd.DataFrame)
+
+    check(assert_type(df / pytd, pd.DataFrame), pd.DataFrame)
+    check(assert_type(pytd / df, pd.DataFrame), pd.DataFrame)
+    check(assert_type(df // pytd, pd.DataFrame), pd.DataFrame)
+    check(assert_type(pytd // df, pd.DataFrame), pd.DataFrame)
+
+    check(assert_type(df / nptd, pd.DataFrame), pd.DataFrame)
+    check(assert_type(nptd / df, pd.DataFrame), pd.DataFrame)
+    check(assert_type(df // nptd, pd.DataFrame), pd.DataFrame)
+    check(assert_type(nptd // df, pd.DataFrame), pd.DataFrame)
+
+    check(assert_type(df.div(td), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.div(pytd), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.div(nptd), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.rdiv(td), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.rdiv(pytd), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.rdiv(nptd), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.floordiv(td), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.floordiv(pytd), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.floordiv(nptd), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.rfloordiv(td), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.rfloordiv(pytd), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.rfloordiv(nptd), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.mod(td), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.mod(pytd), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.mod(nptd), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.rmod(td), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.rmod(pytd), pd.DataFrame), pd.DataFrame)
+    check(assert_type(df.rmod(nptd), pd.DataFrame), pd.DataFrame)
 
 
 def test_types_dot() -> None:
