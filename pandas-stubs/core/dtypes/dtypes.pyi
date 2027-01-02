@@ -1,4 +1,4 @@
-from datetime import timezone
+from datetime import tzinfo
 from typing import (
     Any,
     Generic,
@@ -83,7 +83,7 @@ class DatetimeTZDtype(PandasExtensionDtype):
     @property
     def unit(self) -> _dt_units: ...
     @property
-    def tz(self) -> timezone: ...
+    def tz(self) -> tzinfo: ...
     @property
     @override
     def na_value(self) -> NaTType: ...
