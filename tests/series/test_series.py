@@ -1354,6 +1354,38 @@ def test_to_markdown() -> None:
 
 
 # compare() method added in 1.1.0 https://pandas.pydata.org/docs/whatsnew/v1.1.0.html
+def test_types_combine() -> None:
+    s1 = pd.Series([1, 5, 3])
+    s2 = pd.Series([4, 2, 6])
+    s3 = pd.Series(["a", "b", "c"])
+
+    def add(left: int, right: int) -> int:
+        return left + right
+
+    def is_less(left: int, right: int) -> bool:
+        return left < right
+
+    def repeat(left: str, right: int) -> str:
+        return left * right
+
+    check(assert_type(s1.combine(s2, add), "pd.Series[int]"), pd.Series, np.integer)
+    check(
+        assert_type(s1.combine(s2, add, fill_value=0), "pd.Series[int]"),
+        pd.Series,
+        np.integer,
+    )
+    check(assert_type(s1.combine(s2, is_less), "pd.Series[bool]"), pd.Series, np.bool_)
+    check(assert_type(s3.combine(s1, repeat), "pd.Series[str]"), pd.Series, str)
+
+    check(assert_type(s1.combine(5, add), "pd.Series[int]"), pd.Series, np.integer)
+    check(assert_type(s3.combine(2, repeat), "pd.Series[str]"), pd.Series, str)
+
+    check(assert_type(s1.combine(s2, np.minimum), pd.Series), pd.Series, np.integer)
+
+    if TYPE_CHECKING_INVALID_USAGE:
+        _0 = s1.combine([4, 2, 6], add)  # type: ignore[call-overload] # pyright: ignore[reportArgumentType,reportCallIssue,reportUnknownVariableType] # pyrefly: ignore[no-matching-overload] # ty: ignore[no-matching-overload]
+
+
 def test_types_compare() -> None:
     s1 = pd.Series([0, 1, 1, 0, 5, 1, -10])
     s2 = pd.Series([0, 2, 12, -4, 7, 9, 2])
