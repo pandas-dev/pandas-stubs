@@ -717,6 +717,66 @@ def test_plot_keywords(close_figures: None) -> None:
         Axes,
     )
 
+    s = pd.Series([1, 2, 3, 4, 5])
+    limits = [0.0, 4.0]
+    lim = [0, None]
+    check(
+        assert_type(
+            df.plot(kind="bar", xlim=lim, ylim=lim),
+            Axes,
+        ),
+        Axes,
+    )
+    check(
+        assert_type(
+            df.plot(kind="pie", y="A", xlim=lim, ylim=lim),
+            Axes,
+        ),
+        Axes,
+    )
+    check(
+        assert_type(
+            df.plot(kind="hist", xlim=lim, ylim=lim),
+            Axes,
+        ),
+        Axes,
+    )
+    check(
+        assert_type(
+            df.plot(subplots=True, xlim=lim, ylim=lim),
+            np_1darray_object,
+        ),
+        np_1darray_object,
+    )
+    check(
+        assert_type(
+            df.plot(subplots=True, layout=(1, 5), xlim=lim, ylim=lim),
+            np_2darray_object,
+        ),
+        np_2darray_object,
+    )
+    check(
+        assert_type(
+            df.plot(kind="box", subplots=True, xlim=lim, ylim=lim),
+            pd.Series,
+        ),
+        pd.Series,
+    )
+    check(
+        assert_type(
+            s.plot(xlim=(0.0, None), ylim=(None, 30.0)),
+            Axes,
+        ),
+        Axes,
+    )
+    check(
+        assert_type(
+            s.plot(xlim=limits),
+            Axes,
+        ),
+        Axes,
+    )
+
 
 def test_plot_subplot_changes_150() -> None:
     df = pd.DataFrame(np.random.standard_normal((25, 4)), columns=["a", "b", "c", "d"])
