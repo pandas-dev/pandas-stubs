@@ -229,7 +229,7 @@ class DecimalArray(OpsMixin, ExtensionArray):
 
     @override
     def take(
-        self, indexer: TakeIndexer, *, allow_fill: bool = False, fill_value: Any = None
+        self, indices: TakeIndexer, *, allow_fill: bool = False, fill_value: Any = None
     ) -> DecimalArray:
         from pandas.api.extensions import take
 
@@ -237,7 +237,7 @@ class DecimalArray(OpsMixin, ExtensionArray):
         if allow_fill and fill_value is None:
             fill_value = self.dtype.na_value
 
-        result = take(data, indexer, fill_value=fill_value, allow_fill=allow_fill)
+        result = take(data, indices, fill_value=fill_value, allow_fill=allow_fill)
         return self._from_sequence(result)
 
     @override

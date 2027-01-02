@@ -117,7 +117,7 @@ class ExtensionArray:
     ) -> Self: ...
     def take(
         self,
-        indexer: TakeIndexer,
+        indices: TakeIndexer,
         *,
         allow_fill: bool = False,
         fill_value: Any = None,
