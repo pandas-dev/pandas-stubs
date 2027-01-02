@@ -33,6 +33,7 @@ from typing import (
     NoReturn,
     Self,
     TypeAlias,
+    TypeVar,
     final,
     overload,
     type_check_only,
@@ -364,6 +365,7 @@ class _CatDescriptor:
     @overload
     def __get__(self, instance: Series, owner: Any, /) -> CategoricalAccessor[Any]: ...
 
+_DateTimePeriodT = TypeVar("_DateTimePeriodT", bound=Timestamp | Timedelta | Period)
 _StrOrPattern: TypeAlias = _str | Pattern[_str]
 _ReplaceValueStr: TypeAlias = (
     _StrOrPattern
@@ -1083,7 +1085,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
     ) -> Hashable: ...
     def round(self, decimals: int = 0, *args: Any, **kwargs: Any) -> Series[S1]: ...
     @overload
-    def quantile(  # type: ignore[overload-overlap]
+    def quantile(  # type: ignore[overload-overlap] # pyright: ignore[reportOverlappingOverload]
         self: Series[Never],
         q: float = 0.5,
         interpolation: QuantileInterpolation = "linear",
@@ -1109,7 +1111,7 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         interpolation: QuantileInterpolation = "linear",
     ) -> np.floating: ...
     @overload
-    def quantile(  # type: ignore[overload-overlap]
+    def quantile(  # type: ignore[overload-overlap] # pyright: ignore[reportOverlappingOverload]
         self: Series[Never],
         q: ListLike,
         interpolation: QuantileInterpolation = "linear",
@@ -1130,6 +1132,18 @@ class Series(IndexOpsMixin[S1], ElementOpsMixin[S1], NDFrame):
         q: ListLike,
         interpolation: QuantileInterpolation = "linear",
     ) -> Series[float]: ...
+    @overload
+    def quantile(
+        self: Series[_DateTimePeriodT],
+        q: float = 0.5,
+        interpolation: QuantileInterpolation = "linear",
+    ) -> _DateTimePeriodT: ...
+    @overload
+    def quantile(
+        self: Series[_DateTimePeriodT],
+        q: ListLike,
+        interpolation: QuantileInterpolation = "linear",
+    ) -> Series[_DateTimePeriodT]: ...
     def corr(
         self,
         other: Series[S1],

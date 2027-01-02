@@ -738,11 +738,88 @@ def test_types_quantile() -> None:
     check(assert_type(f.quantile(interpolation="nearest"), np.floating), np.floating)
 
     a = pd.DataFrame({0: f})[0]
+    # pandas-dev/pandas-stubs#1781 mypy does not narrow an `Any` receiver
+    # TODO: remove the ty ignores astral-sh/ty#4055
     check(
-        assert_type(a.quantile([0.25, 0.5]), "pd.Series[float]"), pd.Series, np.floating
+        assert_type(  # type: ignore[assert-type] # ty: ignore[type-assertion-failure]
+            a.quantile([0.25, 0.5]), "pd.Series[float]"
+        ),
+        pd.Series,
+        np.floating,
     )
-    check(assert_type(a.quantile(0.75), np.floating), np.floating)
-    check(assert_type(a.quantile(), np.floating), np.floating)
+    check(
+        assert_type(  # type: ignore[assert-type] # ty: ignore[type-assertion-failure]
+            a.quantile(0.75), np.floating
+        ),
+        np.floating,
+    )
+    check(
+        assert_type(a.quantile(), np.floating),  # type: ignore[assert-type] # ty: ignore[type-assertion-failure]
+        np.floating,
+    )
+
+
+def test_types_quantile_timestamp() -> None:
+    s = pd.Series(pd.date_range("2020-01-01", periods=3))
+
+    check(assert_type(s.quantile(), pd.Timestamp), pd.Timestamp)
+    check(assert_type(s.quantile(0.25), pd.Timestamp), pd.Timestamp)
+    check(assert_type(s.quantile(0.25, "lower"), pd.Timestamp), pd.Timestamp)
+    check(
+        assert_type(s.quantile([0.25, 0.5]), "pd.Series[pd.Timestamp]"),
+        pd.Series,
+        pd.Timestamp,
+    )
+    check(
+        assert_type(
+            s.quantile(np.array([0.25, 0.5]), interpolation="nearest"),
+            "pd.Series[pd.Timestamp]",
+        ),
+        pd.Series,
+        pd.Timestamp,
+    )
+
+
+def test_types_quantile_timedelta() -> None:
+    s = pd.Series(pd.timedelta_range("1 day", periods=3))
+
+    check(assert_type(s.quantile(), pd.Timedelta), pd.Timedelta)
+    check(assert_type(s.quantile(0.25), pd.Timedelta), pd.Timedelta)
+    check(assert_type(s.quantile(0.25, "lower"), pd.Timedelta), pd.Timedelta)
+    check(
+        assert_type(s.quantile([0.25, 0.5]), "pd.Series[pd.Timedelta]"),
+        pd.Series,
+        pd.Timedelta,
+    )
+    check(
+        assert_type(
+            s.quantile(np.array([0.25, 0.5]), interpolation="nearest"),
+            "pd.Series[pd.Timedelta]",
+        ),
+        pd.Series,
+        pd.Timedelta,
+    )
+
+
+def test_types_quantile_period() -> None:
+    s = pd.Series(pd.period_range("2020-01-01", periods=3, freq="D"))
+
+    check(assert_type(s.quantile(), pd.Period), pd.Period)
+    check(assert_type(s.quantile(0.25), pd.Period), pd.Period)
+    check(assert_type(s.quantile(0.25, "lower"), pd.Period), pd.Period)
+    check(
+        assert_type(s.quantile([0.25, 0.5]), "pd.Series[pd.Period]"),
+        pd.Series,
+        pd.Period,
+    )
+    check(
+        assert_type(
+            s.quantile(np.array([0.25, 0.5]), interpolation="nearest"),
+            "pd.Series[pd.Period]",
+        ),
+        pd.Series,
+        pd.Period,
+    )
 
 
 def test_types_abs() -> None:
