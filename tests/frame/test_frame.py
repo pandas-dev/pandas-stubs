@@ -1850,14 +1850,22 @@ def test_types_mode() -> None:
 
 def test_types_idxmin() -> None:
     df = pd.DataFrame(data={"col1": [2, 1], "col2": [3, 4]})
-    check(assert_type(df.idxmin(), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(df.idxmin(axis=0), "pd.Series[int]"), pd.Series, np.integer)
+    check(assert_type(df.idxmin(), pd.Series), pd.Series, np.integer)
+    check(assert_type(df.idxmin(axis=0), pd.Series), pd.Series, np.integer)
+    check(assert_type(df.idxmin(axis=1), pd.Series), pd.Series, str)
+
+    labeled = pd.DataFrame(data={"col1": [2, 1]}, index=["a", "b"])
+    check(assert_type(labeled.idxmin(), pd.Series), pd.Series, str)
 
 
 def test_types_idxmax() -> None:
     df = pd.DataFrame(data={"col1": [2, 1], "col2": [3, 4]})
-    check(assert_type(df.idxmax(), "pd.Series[int]"), pd.Series, np.integer)
-    check(assert_type(df.idxmax(axis=0), "pd.Series[int]"), pd.Series, np.integer)
+    check(assert_type(df.idxmax(), pd.Series), pd.Series, np.integer)
+    check(assert_type(df.idxmax(axis=0), pd.Series), pd.Series, np.integer)
+    check(assert_type(df.idxmax(axis=1), pd.Series), pd.Series, str)
+
+    labeled = pd.DataFrame(data={"col1": [2, 1]}, index=["a", "b"])
+    check(assert_type(labeled.idxmax(), pd.Series), pd.Series, str)
 
 
 # This was added in 1.1.0 https://pandas.pydata.org/docs/whatsnew/v1.1.0.html

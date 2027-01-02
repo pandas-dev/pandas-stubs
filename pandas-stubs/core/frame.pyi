@@ -1832,13 +1832,13 @@ class DataFrame(NDFrame, OpsMixin, _GetItemHack):
         axis: Axis = 0,
         skipna: _bool = True,
         numeric_only: _bool = False,
-    ) -> Series[int]: ...
+    ) -> Series: ...
     def idxmin(
         self,
         axis: Axis = 0,
         skipna: _bool = True,
         numeric_only: _bool = False,
-    ) -> Series[int]: ...
+    ) -> Series: ...
     def mode(
         self,
         axis: Axis = 0,
